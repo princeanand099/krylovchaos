@@ -133,6 +133,7 @@ lemma partialTraceSubset_empty {N : ℕ} (A : QubitOp N) :
 
 lemma partialTraceSubset_insert {N : ℕ} (x : Fin N) (U : Finset (Fin N)) (A : QubitOp N) :
     partialTraceSubset (insert x U) A = partialTraceSite x (partialTraceSubset U A) := by
+  -- Both sides are linear; verify on the Pauli-string basis.
   rw [pauli_expansion_concrete A]
   have hlinL : ∀ (s : Finset (Fin N → Fin 4)) (c : (Fin N → Fin 4) → ℂ),
       partialTraceSubset (insert x U) (∑ a ∈ s, c a • pauliString a) =
@@ -191,12 +192,13 @@ lemma partialTraceSubset_insert {N : ℕ} (x : Fin N) (U : Finset (Fin N)) (A : 
           have hp0 : pauliMat 0 = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
             ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMat]
           rw [hp0, Matrix.one_mul, Matrix.mul_one]
-      simp_rw [hterm_eq, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      ext i j; simp; ring
+      simp_rw [hterm_eq, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+      rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul]; norm_num
     · have hnot : ¬ ∀ y ∈ insert x U, a y = 0 := fun h ↦ hax (h x (Finset.mem_insert_self x U))
       rw [if_neg hnot]
+      -- `partialTraceSite x (pauliString a) = 0` when `a x ≠ 0`.
       symm
-      unfold partialTraceSite
+      unfold partialTraceSite pauliString pauliSite
       have hp0 : pauliMat 0 = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
         ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMat]
       have hsum_single : ∑ α : Fin 4, pauliMat α * pauliMat (a x) * pauliMat α = 0 := by
@@ -253,6 +255,7 @@ lemma lemma_7_3_multisite_conditioning {N : ℕ} (s s' : Fin N → Fin 6) (U : F
     prodDepolNormSq s s' Y ≤
       (9 / 16 : ℝ) ^ U.card *
         (Matrix.trace (globalDepolPReplaceSet s U * Yᴴ * globalDepolPReplaceSet s' U * Y)).re := by
+  -- Helper: single-site replacement on an arbitrary `U` with `x ∉ U`.
   have hstep : ∀ (V : Finset (Fin N)) (x : Fin N) (hx : x ∉ V),
       (1 / 16 : ℝ) *
         (Matrix.trace (globalDepolPReplaceSet s (insert x V) * Yᴴ *
@@ -409,6 +412,7 @@ lemma lemma_7_3_multisite_conditioning {N : ℕ} (s s' : Fin N → Fin 6) (U : F
     · have ha := hup_L Rd; rw [← hRd] at ha
       have hb := hup_R L1; rw [← hL1] at hb
       linarith
+  -- Induct on `U`.
   induction U using Finset.induction_on with
   | empty =>
     have hempty : ∀ t : Fin N → Fin 6, globalDepolPReplaceSet t ∅ = globalDepolP N t := fun t ↦ by
@@ -442,6 +446,7 @@ lemma lemma_7_3_multisite_conditioning {N : ℕ} (s s' : Fin N → Fin 6) (U : F
               (Matrix.trace (globalDepolPReplaceSet s (insert x V) * Yᴴ *
                 globalDepolPReplaceSet s' (insert x V) * Y)).re := by ring
 
+set_option maxHeartbeats 800000 in
 private lemma partialTraceSubset_comm_kron {N : ℕ} (U : Finset (Fin N))
     (M₁ M₂ : Fin N → Matrix (Fin 2) (Fin 2) ℂ)
     (hM₁ : ∀ x ∈ U, M₁ x = 1) (hM₂ : ∀ x ∈ U, M₂ x = 1) (X : QubitOp N) :
@@ -496,7 +501,8 @@ private lemma partialTraceSubset_self_adj {N : ℕ} (U : Finset (Fin N)) (A B : 
       Matrix.trace_smul, Matrix.trace_smul, smul_eq_mul, smul_eq_mul]
     have hstar : star ((2 ^ N : ℂ)⁻¹ * (pauliString a * A).trace) =
         (2 ^ N : ℂ)⁻¹ * (Aᴴ * pauliString a).trace := by
-      rw [star_mul', star_inv₀, star_pow, Complex.star_def, map_ofNat, ← Matrix.trace_conjTranspose,
+      have h2 : star (2 : ℂ) = (2 : ℂ) := by simp
+      rw [star_mul', star_inv₀, star_pow, h2, ← Matrix.trace_conjTranspose,
         Matrix.conjTranspose_mul, pauliString_herm, mul_comm]
     rw [hstar]; ring
   · simp
@@ -533,7 +539,7 @@ lemma globalDepolPReplaceSet_sub_partialTrace_le {N : ℕ} (s s' : Fin N → Fin
     calc Matrix.trace ((L * L) * Xᴴ * (R * R) * X)
         = Matrix.trace (L * (L * Xᴴ * R * R * X)) := by simp only [Matrix.mul_assoc]
       _ = Matrix.trace ((L * Xᴴ * R * R * X) * L) := Matrix.trace_mul_comm _ _
-      _ = Matrix.trace (L * Xᴴ * R * (R * X * L)) := by simp only [Matrix.mul_assoc]
+      _ = Matrix.trace (L * (Xᴴ * R) * (R * X * L)) := by simp only [Matrix.mul_assoc]
   rw [htr_hs, htr_hs]
   set Z : QubitOp N := R * Y * L
   have hZ_sub : R * (Y - partialTraceSubset U Y) * L = Z - partialTraceSubset U Z := by
@@ -591,6 +597,7 @@ theorem lemma_7_3_part1_eq_7_10 {N : ℕ} (s s' : Fin N → Fin 6) (U : Finset (
       ∑ x ∈ U, prodDepolDistSq s s' (singleSiteTrivialSubmodule N x) A ∧
     prodDepolNormSq s s' (A - partialTraceSubset U A) ≤
       (9 : ℝ) ^ U.card * ∑ x ∈ U, prodDepolDistSq s s' (singleSiteTrivialSubmodule N x) A := by
+  -- Part 1: `‖(1 - E_U) A‖_{s,s'}² ≤ 9^{|U|} dist²(A, V_{(U^c)})`.
   have h1 : prodDepolNormSq s s' (A - partialTraceSubset U A) ≤
       (9 : ℝ) ^ U.card * prodDepolDistSq s s' (subsetTrivialSubmodule N U) A := by
     have hbound_B : ∀ B ∈ subsetTrivialSubmodule N U,
@@ -629,6 +636,7 @@ theorem lemma_7_3_part1_eq_7_10 {N : ℕ} (s s' : Fin N → Fin 6) (U : Finset (
         rw [inv_mul_le_iff₀ h9pos]
         exact hbound_B B hB
     exact (inv_mul_le_iff₀ h9pos).mp hdiv
+  -- Part 2: `dist²(A, V_{(U^c)}) ≤ ∑_{x ∈ U} dist²(A, V_{(x)})` via `prodDepolBasis`.
   have h2 : prodDepolDistSq s s' (subsetTrivialSubmodule N U) A ≤
       ∑ x ∈ U, prodDepolDistSq s s' (singleSiteTrivialSubmodule N x) A := by
     let c : (Fin N → Fin 4) → ℂ := fun a ↦ prodDepolInner s s' (prodDepolBasis s s' a) A
@@ -638,14 +646,18 @@ theorem lemma_7_3_part1_eq_7_10 {N : ℕ} (s s' : Fin N → Fin 6) (U : Finset (
       refine Submodule.sum_mem _ fun a _ ↦ ?_
       split_ifs with ha
       · refine Submodule.smul_mem _ _ ?_
+        -- `prodDepolBasis s s' a ∈ subsetTrivialSubmodule N U` when `∀ x ∈ U, a x = 0`.
         have hmem_all : ∀ x ∈ U, prodDepolBasis s s' a ∈ singleSiteTrivialSubmodule N x :=
           fun x hx ↦ prodDepolBasis_mem_singleSiteTrivial s s' x (ha x hx)
+        -- Express `prodDepolBasis s s' a` as a `kronOp` and expand in `pauliString`:
+        -- `singleDepolBasis (s x) (s' x) 0 = c₀ • pauliMat 0`, so every `x ∈ U` only has `0`.
         rw [pauli_expansion_concrete (prodDepolBasis s s' a)]
         refine Submodule.sum_mem _ fun b _ ↦ ?_
         by_cases hb : ∀ x ∈ U, b x = 0
         · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨b, hb, rfl⟩)
         · push Not at hb
           rcases hb with ⟨x, hxU, hbx⟩
+          -- Since `prodDepolBasis s s' a ∈ singleSiteTrivialSubmodule N x`, its `b`-th Pauli coeff is 0.
           have hzero : (2 ^ N : ℂ)⁻¹ * (pauliString b * prodDepolBasis s s' a).trace = 0 := by
             have htr0 : ∀ Z ∈ singleSiteTrivialSubmodule N x, (pauliString b * Z).trace = 0 := by
               intro Z hZ
@@ -657,6 +669,7 @@ theorem lemma_7_3_part1_eq_7_10 {N : ℕ} (s s' : Fin N → Fin 6) (U : Finset (
               · intro X Y _ _ hX hY; rw [Matrix.mul_add, Matrix.trace_add, hX, hY, add_zero]
               · intro k X _ hX; rw [Matrix.mul_smul, Matrix.trace_smul, hX, smul_zero]
             rw [htr0 _ (hmem_all x hxU), mul_zero]
+          -- Notice `pauliString_expansion` uses `((2^N : ℂ)⁻¹ * (pauliString b * _).trace)`.
           have hterm0 : ((1 / (2 : ℂ) ^ N) * (pauliString b * prodDepolBasis s s' a).trace) • pauliString b = 0 := by
             rw [one_div, hzero, zero_smul]
           rw [hterm0]; exact Submodule.zero_mem (subsetTrivialSubmodule N U)
@@ -725,6 +738,7 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
           ∏ e ∈ γ, μ e ≤
         multiTypeTreeSum F supp μ h e₀ := by
   classical
+  -- Decompose any `S ⊆ F` into maximal support-disjoint connected components.
   have hcomp_decomp : ∀ S : Finset ι, S ⊆ F →
       ∃ I : Finset (Finset ι),
         (∀ C ∈ I, C ∈ multiTypeConnectedPolymers F supp) ∧
@@ -806,6 +820,7 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
       (multiTypeConnectedPolymers F supp).filter (fun C ↦ e' ∈ C ∧ C.card ≤ h + 1)
     let dom := (multiTypeConnectedPolymers F supp).filter (fun γ ↦ e₀ ∈ γ ∧ γ.card ≤ h + 2)
     let target := N₀.powerset.sigma (fun T ↦ T.pi Fam)
+    -- Map each `γ ∈ dom` to `(T, g) ∈ target` using its connected components of `γ.erase e₀`.
     let rep : Finset ι → ι := fun C ↦
       if hneCN : (C ∩ N₀).Nonempty then hneCN.choose else e₀
     have hmap : ∀ γ ∈ dom,
@@ -922,14 +937,15 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
             (fun _ _ ↦ rfl)
         rw [← Finset.mul_prod_erase γ μ he₀γ, hprod_er]
       · rw [hbiUnion_eq, Finset.insert_erase he₀γ]
+    -- Choose the map `φ : dom → target` and sum over `target`.
     let φ : Finset ι → Sigma (fun T : Finset ι ↦ ∀ e' ∈ T, Finset ι) := fun γ ↦
       if hγ : γ ∈ dom then (hmap γ hγ).choose else ⟨∅, fun _ h ↦ absurd h (Finset.notMem_empty _)⟩
     have hφ_mem : ∀ γ ∈ dom, φ γ ∈ target := fun γ hγ ↦ by
       dsimp only [φ]; rw [dif_pos hγ]; exact (hmap γ hγ).choose_spec.1
     have hφ_inj : Set.InjOn φ (dom : Set (Finset ι)) := by
       intro γ₁ hγ₁ γ₂ hγ₂ heq
-      have h1 := (hmap γ₁ (Finset.mem_coe.mp hγ₁)).choose_spec.2.2
-      have h2 := (hmap γ₂ (Finset.mem_coe.mp hγ₂)).choose_spec.2.2
+      have h1 := (hmap γ₁ hγ₁).choose_spec.2.2
+      have h2 := (hmap γ₂ hγ₂).choose_spec.2.2
       have heq' : (hmap γ₁ (Finset.mem_coe.mp hγ₁)).choose = (hmap γ₂ (Finset.mem_coe.mp hγ₂)).choose := by
         dsimp only [φ] at heq; rwa [dif_pos (Finset.mem_coe.mp hγ₁), dif_pos (Finset.mem_coe.mp hγ₂)] at heq
       rw [h1, h2, heq']
@@ -955,6 +971,7 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
             have hCF : p.2 e'.1 e'.2 ⊆ F :=
               Finset.mem_powerset.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hp2).1).1
             exact hμ_nn e (hCF he)
+    -- Factor the sum over `target = N₀.powerset.sigma (fun T ↦ T.pi Fam)`.
     have hfactor : ∑ p ∈ target, ∏ e' ∈ p.1.attach, ∏ e ∈ p.2 e'.1 e'.2, μ e =
         ∏ e' ∈ N₀, (1 + ∑ C ∈ Fam e', ∏ e ∈ C, μ e) := by
       dsimp only [target]
@@ -970,6 +987,7 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
       linarith
     · linarith [ih e' (Finset.mem_filter.mp he').1]
 
+set_option maxHeartbeats 800000 in
 /-- **Lemma A.3 — Literal Multi-Type Connected-Polymer Sum Eq. (A.4)**:
 For any finite multi-type hypergraph `F : Finset ι` with nonempty supports `supp : ι → Finset (Fin N)`
 and nonnegative weights `μ : ι → ℝ` satisfying the heterogeneous pinning condition
@@ -993,6 +1011,7 @@ theorem lemma_A_3_multiType_connected_polymer_sum {N : ℕ} {ι : Type*} [Decida
       ≤ ∑ e₀ ∈ F.filter (fun e ↦ y ∈ supp e),
           ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ e₀ ∈ γ ∧ γ.card ≤ F.card + 1),
             ∏ e ∈ γ, μ e := by
+        -- Each `γ` with `y ∈ γ.biUnion supp` contains at least one `e₀ ∈ F` with `y ∈ supp e₀`.
         have hstep : ∀ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
             ∏ e ∈ γ, μ e ≤
               ∑ e₀ ∈ F.filter (fun e ↦ y ∈ supp e),
@@ -1080,6 +1099,7 @@ private lemma majCausalSupp_card_le {n r : ℕ} (hr : 1 ≤ r)
       have hmul : (k + 1) * (r - 1) = k * (r - 1) + (r - 1) := by ring
       omega
 
+open Classical in
 private lemma majFwdCausalSum_le {n r : ℕ} (hr : 1 ≤ r)
     (E : Finset (Finset (Fin (2 * n)))) (hcard : ∀ X ∈ E, X.card ≤ r)
     (w : Finset (Fin (2 * n)) → ℝ) (hw : ∀ X ∈ E, 0 ≤ w X)
@@ -1211,6 +1231,7 @@ private lemma opNorm_iterCommMajorana_le {n : ℕ} (h : Finset (Fin (2 * n)) →
         _ = (2 : ℝ) ^ (k + 1) * (∏ j : Fin (k + 1), opNorm (h (f j))) * opNorm W := by
             rw [hprod, pow_succ]; ring
 
+open Classical in
 /-- Causal nested-commutator expansion for even-parity `r`-local Majorana Hamiltonians
 `H = ∑ X ∈ E, h X` acting on `W ∈ majoranaSupportedSubmodule n U₀`. -/
 lemma adPowMat_eq_sum_causal_majorana {n : ℕ} (E : Finset (Finset (Fin (2 * n))))
@@ -1234,8 +1255,9 @@ lemma adPowMat_eq_sum_causal_majorana {n : ℕ} (E : Finset (Finset (Fin (2 * n)
       let f' : Fin k → Finset (Fin (2 * n)) := fun j ↦ f j.castSucc
       have ih' := ih f'
       have hcomm_mem : matComm (h (f (Fin.last k))) (iterCommMajorana h f' W) ∈
-          majoranaSupportedSubmodule n (majCausalSupp U₀ f' ∪ f (Fin.last k)) :=
-        majoranaSupported_comm_union (hsupp (f (Fin.last k))) ih'.1
+          majoranaSupportedSubmodule n (majCausalSupp U₀ f' ∪ f (Fin.last k)) := by
+        rw [Finset.union_comm]
+        exact majoranaSupported_comm_union (hsupp (f (Fin.last k))) ih'.1
       refine ⟨hcomm_mem, fun hnot ↦ ?_⟩
       dsimp only [iterCommMajorana]
       by_cases hf' : isMajCausal U₀ f'
@@ -1298,6 +1320,7 @@ lemma adPowMat_eq_sum_causal_majorana {n : ℕ} (E : Finset (Finset (Fin (2 * n)
         · simp
         · congr 1; funext i; simp)
 
+set_option maxHeartbeats 800000 in
 /-- **Lemma 2.1(2)–(3) (Concrete Majorana `heisenbergEvol` Bound)**:
 For any even-parity `r`-local Majorana Hamiltonian `H = ∑ X ∈ E, h X` (`r ≥ 2`, site norm `≤ Jsite`)
 and any `W ∈ majoranaSupportedSubmodule n U₀` (`|U₀| ≤ sW`), for all `0 ≤ κ' < κ`:
@@ -1588,6 +1611,7 @@ theorem theorem_1_2c_majorana_otoc_strip {r sW sV : ℕ} (hr : 2 ≤ r)
     have hr1 : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
     positivity
   have hS_pos : 0 < S := by dsimp only [S]; linarith
+  -- Uniform shift bound for any `s`-local Majorana operator `O_n`.
   have hshift_maj : ∀ (sO : ℕ) (C_O : ℝ) (hCO : 0 ≤ C_O)
       (U_O : (n : ℕ) → Finset (Fin (2 * n))) (hUO : ∀ n, (U_O n).card ≤ sO)
       (O : (n : ℕ) → QubitOp n) (hOherm : ∀ n, (O n).IsHermitian)
