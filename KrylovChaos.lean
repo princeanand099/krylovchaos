@@ -1,4 +1,5 @@
 import KrylovChaos.AllTimeLiebRobinson
+import KrylovChaos.AnalyticStripAndSmearing
 import KrylovChaos.Araki1DConcrete
 import KrylovChaos.ArakiOneDim
 import KrylovChaos.ArakiOneDimAllTemp
@@ -54,6 +55,7 @@ import KrylovChaos.Milestone3Sections678
 import KrylovChaos.Milestone4Section9AppB
 import KrylovChaos.Milestone4StructuralNecessity
 import KrylovChaos.MultiSiteCommutator
+import KrylovChaos.MultiSiteConditioningAndPolymers
 import KrylovChaos.OperatorBridges
 import KrylovChaos.OperatorGlauberAndLanczosFiltration
 import KrylovChaos.PolymerExpansionConcrete
