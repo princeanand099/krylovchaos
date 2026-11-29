@@ -182,7 +182,7 @@ theorem prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized (μ : Measur
     ext s hs
     dsimp only [μ', μ_σ]
     rw [withDensity_apply _ hs, Measure.smul_apply, withDensity_apply _ hs,
-      lintegral_smul_measure, smul_eq_mul]
+      Measure.restrict_smul, lintegral_smul_measure]
   rw [hwd_smul, integral_smul_measure, ENNReal.toReal_ofReal hc_pos.le, smul_eq_mul]
   exact hmom_eq n
 
@@ -230,12 +230,9 @@ theorem prop_9_1_part1_concrete_2d_otoc_isLittleO
       hΔ_tend.atTop_add tendsto_const_nhds
     have hsq : Tendsto (fun ε ↦ (Δt ε - σ ^ 2 * (lamL / 2)) ^ 2 / (2 * σ ^ 2))
         (nhdsWithin 0 (Set.Ioi 0)) atTop := by
-      have hmul : Tendsto (fun ε ↦ (Δt ε - σ ^ 2 * (lamL / 2)) * (Δt ε - σ ^ 2 * (lamL / 2)))
-          (nhdsWithin 0 (Set.Ioi 0)) atTop :=
-        hshift.atTop_mul_atTop hshift
       have hsq' : Tendsto (fun ε ↦ (Δt ε - σ ^ 2 * (lamL / 2)) ^ 2)
-          (nhdsWithin 0 (Set.Ioi 0)) atTop := by
-        simpa [sq] using hmul
+          (nhdsWithin 0 (Set.Ioi 0)) atTop :=
+        (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp hshift
       exact hsq'.atTop_div_const (by positivity)
     have hexp0 : Tendsto (fun ε ↦ Real.exp (-((Δt ε - σ ^ 2 * (lamL / 2)) ^ 2) / (2 * σ ^ 2)))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
@@ -257,7 +254,8 @@ theorem prop_9_1_part1_concrete_2d_otoc_isLittleO
   have ht2 : K₁ * Real.exp (-(Δt ε ^ 2) / (2 * σ ^ 2)) ≤ (c / 3) * |ε| := by
     calc K₁ * Real.exp (-(Δt ε ^ 2) / (2 * σ ^ 2))
         ≤ K₁ * ((c / (3 * (K₁ + 1))) * |ε|) := mul_le_mul_of_nonneg_left h2ε hK₁_nn
-      _ = (K₁ / (K₁ + 1)) * ((c / 3) * |ε|) := by ring
+      _ = (K₁ / (K₁ + 1)) * ((c / 3) * |ε|) := by
+          rw [div_mul_eq_div_div]; ring
       _ ≤ 1 * ((c / 3) * |ε|) := by
           refine mul_le_mul_of_nonneg_right ?_ (by positivity)
           rw [div_le_one (by linarith)]; linarith
@@ -272,6 +270,7 @@ theorem prop_9_1_part1_concrete_2d_otoc_isLittleO
     dsimp only [K₂]; ring
   have hrew2 : 2 * (M_bound + |F_d|) * Real.exp (-(Δt ε ^ 2) / (2 * σ ^ 2)) =
       K₁ * Real.exp (-(Δt ε ^ 2) / (2 * σ ^ 2)) := rfl
+  change _ ≤ c * |ε|
   linarith
 
 end KrylovChaos
