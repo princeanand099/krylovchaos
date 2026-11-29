@@ -616,6 +616,23 @@ theorem theorem_1_1a_infinite_chain_complete_ereal (b : ℕ → ℝ) {α γ : �
     (hb_nn : ∀ n, 1 ≤ n → 0 ≤ b n)
     (hb_lin : ∀ n, 1 ≤ n → b n ≤ α * (n : ℝ) + γ) :
     ∃ φ : ℕ → ℝ → ℝ,
+      ((∀ m, φ m 0 = if m = 0 then 1 else 0) ∧
+       (∀ m, Continuous (φ m)) ∧
+       (∀ m t, HasDerivAt (φ m) (b m * φ (m - 1) t - b (m + 1) * φ (m + 1) t) t) ∧
+       (∀ t : ℝ, Summable (fun m : ℕ ↦ (φ m t) ^ 2) ∧ ∑' m : ℕ, (φ m t) ^ 2 = 1)) ∧
+      (∀ (ψ : ℕ → ℝ → ℝ) (T C : ℝ), 0 ≤ T → 0 ≤ C →
+        (∀ m s, HasDerivAt (ψ m) (b m * ψ (m - 1) s - b (m + 1) * ψ (m + 1) s) s) →
+        (∀ m, ψ m 0 = if m = 0 then 1 else 0) →
+        (∀ s ∈ Set.Icc 0 T, Summable (fun m ↦ (ψ m s) ^ 2) ∧ ∑' m, (ψ m s) ^ 2 ≤ C) →
+        ∀ t ∈ Set.Icc 0 T, ∀ m : ℕ, ψ m t = φ m t) ∧
+      (∀ θ₀ : ℝ, 0 < θ₀ → ∀ t ≥ 0,
+        Summable (fun m : ℕ ↦ (m : ℝ) * (φ m t) ^ 2) ∧
+        (∀ n : ℕ, ∑' m : ℕ, (φ (n + m) t) ^ 2 ≤
+          Real.exp ((1 / 2 + γ / α) * θ₀) *
+            Real.exp (-4 * Real.tanh (θ₀ / 4) * (n : ℝ) * Real.exp (-2 * α * t))) ∧
+        (∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2 ≤
+          (Real.exp ((1 / 2 + γ / α) * θ₀) / (4 * Real.exp 1 * Real.tanh (θ₀ / 4))) *
+            Real.exp (2 * α * t))) ∧
       Filter.limsup
         (fun t : ℝ ↦ ((Real.log (∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2) / t : ℝ) : EReal))
         Filter.atTop ≤ ((2 * α : ℝ) : EReal) := by
