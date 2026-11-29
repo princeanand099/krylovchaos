@@ -1,10 +1,9 @@
 cff-version: 1.2.0
-message: "If you use this Lean 4 formalization, please cite it using the metadata below."
-type: software
-title: "KrylovChaos: Lean 4 Formalization of Finite-Temperature Bounds on Operator Growth and Quantum Chaos"
+message: "If you use this Lean 4 formalization, please cite it as below."
+title: "Finite-Temperature Bounds on Operator Growth and Quantum Chaos (Lean 4 Formalization)"
 authors:
-  - family-names: Anand
-    given-names: Prince
-date-released: "2026-11-29"
-license: Apache-2.0
+  - family-names: "Anand"
+    given-names: "Prince"
+date-released: 2026-11-29
+license: "Apache-2.0"
 repository-code: "https://github.com/princeanand099/krylovchaos"

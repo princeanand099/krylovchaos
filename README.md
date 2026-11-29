@@ -1,35 +1,67 @@
-# KrylovChaos — Lean 4 Formalization
+# Finite-Temperature Bounds on Operator Growth and Quantum Chaos
 
-Ground-up Lean 4 (`v4.35.0`) formalization of **Prince Anand**, *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* (2026), built strictly on standard Mathlib `v4.35.0` with **zero custom axioms**, **zero `sorry`s**, and **zero external literature hypotheses**.
+Prince Anand · November 2026
 
-- Manuscript PDF: [`FiniteTempKrylovChaos.pdf`](FiniteTempKrylovChaos.pdf)
-- Manuscript TeX: [`finite_temp_krylov_chaos.tex`](finite_temp_krylov_chaos.tex)
-- Toolchain: `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`, `leanprover/comparator` `v4.35.0`
-- Coverage: **86** library modules imported in `KrylovChaos.lean` (**87** `.lean` files under `KrylovChaos/` including `AuditAxioms.lean`, with **15** concrete non-vacuity checks in `KrylovChaos/SanityChecks.lean`), **346** headline theorems verified via `#print axioms` in `KrylovChaos/AuditAxioms.lean`, and **51** locked headline theorems verified by `lake comparator`.
-- Axioms: Strictly a subset of `[propext, Classical.choice, Quot.sound]`.
-- Scope note: Section 10 / Table 1 of the manuscript consists of floating-point numerical benchmarks and lies outside the scope of the Lean 4 formalization.
+Microscopic bounds relate the quantum Lyapunov exponent $\lambda_{L,T}$ of thermally regulated out-of-time-order correlators to the Wightman Lanczos growth rate $\alpha_T^{(W)}$ for $r$-local many-body Hamiltonians. Using a method-of-characteristics inequality on the Krylov chain and a Wightman-orthogonalized operator-size filtration, we obtain non-asymptotic exponential tail bounds and reduce $\lambda_{L,T} \le 2\alpha_T^{(W)}$ at arbitrary $\beta \ge 0$ to a static equilibrium estimate on the Gibbs state. By Dyck-path comparison with the Meixner chain, we establish $2\liminf_{n\to\infty} b_{n,T}^{(W)}/n \le 2\pi/(\beta+2\kappa) < 2\pi/\beta$ ($\beta > 0$) without smoothness hypotheses, together with holomorphy of the regulated four-point correlator on $|\operatorname{Im}z| < \frac{1}{2}\max(r_W, r_V)$. For arbitrary non-commuting $r$-local qubit Hamiltonians in any spatial dimension $d \ge 1$ at $\beta \in [0, \beta_{\mathrm{wc}}]$, a depolarized projective $2$-design cluster expansion yields a global quantum reverse-Poincaré inequality and, under uniform linear domination of the finite-volume Wightman Lanczos coefficients, proves $\lambda_{L,T} \le 2\alpha_T^{(W)} \le 2\pi/(\beta+2\kappa)$ for both Wightman-commutator and Maldacena–Shenker–Stanford regulated correlators.
 
-## Headline Theorem-to-Lean Mapping
+## Manuscript
 
-| Manuscript Result | Concrete Lean Declaration(s) | Module(s) | Locked in `comparator` |
-|---|---|---|---|
-| Thm. 1.1(a), Lemma 3.1 (Infinite-chain Krylov ODE, Carleman uniqueness, Eqs. 1.12–1.13, `limsup ≤ 2α`) | `theorem_1_1a_infinite_chain_complete`, `theorem_1_1a_infinite_chain_complete_ereal`, `theorem_1_1a_limsup_rate_bound_nonneg_ereal`, `theorem_1_1a_finite_tail`, `theorem_1_1a_finite_complexity` | `InfiniteChainUnconditional.lean`, `KrylovTail.lean`, `LatticeAndAsymptoticExtensions.lean` | Yes (6) |
-| Prop. 2.2, Prop. 2.3, Lemma 2.1 (Wightman isometry, Eq. 2.8, Majorana Eq. 2.10, qubit & Majorana `heisenbergEvol` bounds) | `prop_2_2_wightman_isometry_inner`, `eq_2_8_hs_commutator_size_identity`, `prop_2_3_part2_majorana_from_even_H`, `lemma_2_1_qubit_exp_bound`, `lemma_2_1_majorana_exp_bound_complex`, `lemma_2_1_majorana_imag_time_bound` | `QubitAlgebra.lean`, `WightmanIsometry.lean`, `MajoranaAlgebra.lean`, `CausalNormBounds.lean`, `MultiSiteConditioningAndPolymers.lean`, `LatticeAndAsymptoticExtensions.lean` | — |
-| Prop. 4.1, Lemma 4.2, Prop. 4.3, Thm. 1.1(b), Eq. (1.11) (Krylov filtration, product-state bound, Hermitian `sSup`, static reduction) | `prop_4_1_krylov_filtration`, `theorem_1_1b_static_reduction`, `prop_4_3_product_state_static_bound`, `prop_4_3_lambdaMSS_arbitrary_product_state_normalized`, `lambdaMSS_eq_sSup_hermitian` | `Filtration.lean`, `ProductStateLambdaMSS.lean`, `Theorem11bConcrete.lean`, `TightenedTheoremPackaging.lean` | Yes (3) |
-| Thm. 1.2(a) (Concrete qubit & Majorana `exp((β/2 + κ') |ω|)` integrability, Eq. 1.15, `β/2 + κ ≤ r_W`) | `theorem_1_2a_concrete_family_exp_bound`, `theorem_1_2a_majorana_family_holoStrip`, `theorem_1_2a_concrete_family_holoStrip`, `theorem_1_2a_laplace_identity`, `theorem_1_2a_even_exp_moment` | `AnalyticStripAndSmearing.lean`, `MultiSiteConditioningAndPolymers.lean`, `ConcreteSpectralStrip.lean`, `SpectralDyck.lean` | Yes (4) |
-| Thm. 1.2(b), Lemma 5.1 (Integral differentiation, Meixner `sech` identity, Eq. 1.16 `EReal`, finite `r_W`, convergent rate, Majorana) | `iteratedDeriv_holo_eq_spectral_moment`, `theorem_1_2b_from_holoStripHalfWidth_ereal`, `theorem_1_2b_from_holoStripHalfWidth_finite`, `theorem_1_2b_convergent_rate_chain_ereal`, `theorem_1_2b_majorana_family_rate_bound` | `MainTheoremPackaging.lean`, `AnalyticStripAndSmearing.lean`, `MultiSiteConditioningAndPolymers.lean`, `LatticeAndAsymptoticExtensions.lean`, `MeixnerMomentIdentity.lean`, `SpectralDyck.lean` | Yes (6) |
-| Thm. 1.2(c) (Three-way Eq. 1.17 `liminf`, `S_OTOC = (1/2) max(r_W, r_V)`, one-sided extensions, Majorana strip) | `theorem_1_2c_general_otoc_strip_complete`, `theorem_1_2c_thermo_limit_otoc_strip_three_way`, `theorem_1_2c_majorana_general_otoc_strip`, `theorem_1_2c_otoc_dominance` | `AnalyticStripAndSmearing.lean`, `MultiSiteConditioningAndPolymers.lean`, `MainTheoremPackaging.lean`, `TimeOrderedOTOC.lean` | Yes (3) |
-| Lemmas 6.1–6.3, Prop. 6.2 & 6.4, Cor. 6.5 (Sharp `3/2` bound, product-exp cumulant, entropic decoupling, all-time LR, concrete `ℤ^d`) | `prop_6_2_sharp_r_local_high_temp`, `lemma_6_3_product_exp_cumulant_bound`, `normalizedTrace_exp_mul_exp_eq_polymerZ`, `prop_6_4_part2_extended`, `prop_6_4_decoupling_combine`, `cor_6_5_all_time_eq_6_10`, `cor_6_5_all_time_Zd_lattice` | `HighTempSharpBounds.lean`, `ProductExpCumulant.lean`, `EntropicDecoupling.lean`, `Cor65LatticeBound.lean`, `LatticeAndAsymptoticExtensions.lean` | Yes (1) |
-| Lemmas 7.1–7.3, Thm. 1.3(a)–(c) (Multi-site Eq. 7.10, exact Eq. 1.20, static/dynamical `54`/`216`, Eq. 1.24, `sSup` Lyapunov bound) | `lemma_7_2_high_temp_normalized`, `lemma_7_3_part1_eq_7_10`, `theorem_1_3a_high_temp_eq_1_20`, `theorem_1_3b_static_high_temp`, `theorem_1_3b_high_temp_clean`, `theorem_1_3c_concrete_family_with_eq_1_24`, `theorem_1_3c_sSup_lyapunov_bound` | `HighTempParams.lean`, `MultiSiteConditioningAndPolymers.lean`, `MainTheoremPackaging.lean`, `TightenedTheoremPackaging.lean` | Yes (6) |
-| Prop. 8.1, Lemma 8.2, Prop. 8.3 (All-temp 1D Araki `(r, R)`, active-edge Ising Eq. 8.4 `cosh²`) | `prop_8_1_araki_1d_independent_r_R`, `lemma_8_2_hubbard_stratonovich_identity`, `prop_8_3_ising_explicit_eq_8_4_cosh`, `prop_8_3_product_bernoulli_reverse_poincare` | `ArakiOneDimAllTemp.lean`, `ClassicalIsingConcrete.lean`, `MainTheoremPackaging.lean` | Yes (4) |
-| Prop. 9.1(1)–(3), Lemma B.1 (Infinite-vol Gaussian entireness, normalized geom-mean, complex OTOC smearing, bimodal Eq. 9.1, `D × D` double-well Eq. 9.3, `O(E_B⁻²)` rates, literal Eq. B.2, exact spectral counts & simplicity) | `prop_9_1_part1_infinite_vol_entire`, `prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized`, `prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0`, `prop_9_1_part1_concrete_2d_otoc_smearing_complex`, `prop_9_1_part2_eq91_violates_H2_eventually`, `prop_9_1_part3_doubleWell_end_to_end_eq_9_3`, `lemma_B_1_eq_B2_explicit`, `lemma_B_1_part1_complete_with_simple` | `AnalyticStripAndSmearing.lean`, `GaussianSmearingBridge.lean`, `TightenedTheoremPackaging.lean`, `DoubleWellKrylovLimit.lean`, `Section9EndToEnd.lean`, `LatticeAndAsymptoticExtensions.lean` | Yes (12) |
-| Appendix A & Classical Foundations (Multi-type connected-polymer Eq. A.4 `≤ Φ`, Carleman, Kotecký–Preiss, Vitali/Montel, Araki 1D) | `lemma_A_3_multiType_connected_polymer_sum_eq_A4`, `lemma_A_3_multiType_connected_polymer_sum`, `carleman_deficiency_zero`, `kotecky_preiss_convergence`, `vitali_power_series_convergence`, `araki_1d_entire_expansional` | `MultiSiteConditioningAndPolymers.lean`, `CarlemanJacobi.lean`, `KoteckyPreiss.lean`, `VitaliAnalytic.lean`, `ArakiOneDim.lean` | Yes (6) |
-| Non-vacuity witnesses & concrete small-case checks | **15** concrete checks (`Nmax = 1, b 1 = 1`; interacting `N = 2, H = Z₀ Z₁, A = X₀`; `N = 4, Δ = 2`; `D = 4`; `r = 2`) | `KrylovChaos/SanityChecks.lean` | — |
+- **PDF**: [`FiniteTempKrylovChaos.pdf`](FiniteTempKrylovChaos.pdf)
+- **LaTeX source**: [`finite_temp_krylov_chaos.tex`](finite_temp_krylov_chaos.tex)
 
-## Check It Yourself
+## Lean formalization
+
+The Lean 4 development (pinned to `v4.35.0` in `lean-toolchain`, with Mathlib4 and `leanprover/comparator` pinned in `lakefile.toml`) formalizes Theorems 1.1(a)–(b), 1.2(a)–(c), and 1.3(a)–(c), Propositions 2.2–2.3, 4.1, 4.3, 6.2, 6.4, 8.1, 8.3, and 9.1(1)–(3), Lemmas 2.1, 3.1, 4.2, 5.1, 6.1, 6.3, 7.1–7.3, 8.2, A.1–A.3, and B.1, and Corollary 6.5. Section 10 (finite-size numerical benchmarks) lies outside the Lean formalization.
+
+| Manuscript Result | Lean Declaration | Module |
+| :--- | :--- | :--- |
+| Theorem 1.1(a) & Lemma 3.1 (Infinite-chain Krylov ODE, tails, complexity) | `KrylovChaos.theorem_1_1a_infinite_chain_complete`, `KrylovChaos.theorem_1_1a_infinite_chain_complete_ereal` | `KrylovChaos/InfiniteChainUnconditional.lean`, `KrylovChaos/LatticeAndAsymptoticExtensions.lean` |
+| Theorem 1.1(b), Prop. 4.1, Lemma 4.2, Prop. 4.3 (Filtration & static reduction) | `KrylovChaos.prop_4_1_krylov_filtration`, `KrylovChaos.theorem_1_1b_static_reduction`, `KrylovChaos.prop_4_3_lambdaMSS_arbitrary_product_state_normalized` | `KrylovChaos/Filtration.lean`, `KrylovChaos/TightenedTheoremPackaging.lean` |
+| Section 2 (Lemma 2.1, Propositions 2.2–2.3) | `KrylovChaos.lemma_2_1_qubit_exp_bound`, `KrylovChaos.lemma_2_1_majorana_exp_bound`, `KrylovChaos.prop_2_2_wightman_isometry_inner`, `KrylovChaos.prop_2_3_part2_majorana_from_even_H` | `KrylovChaos/CausalNormBounds.lean`, `KrylovChaos/WightmanIsometry.lean`, `KrylovChaos/MultiSiteConditioningAndPolymers.lean` |
+| Theorem 1.2(a) (Wightman spectral exponential integrability & strip width) | `KrylovChaos.theorem_1_2a_concrete_family_exp_bound`, `KrylovChaos.theorem_1_2a_majorana_family_holoStrip` | `KrylovChaos/AnalyticStripAndSmearing.lean`, `KrylovChaos/MultiSiteConditioningAndPolymers.lean` |
+| Theorem 1.2(b) & Lemma 5.1 (Meixner comparison & Lanczos growth bound) | `KrylovChaos.theorem_1_2b_from_holoStripHalfWidth_ereal`, `KrylovChaos.theorem_1_2b_from_holoStripHalfWidth_finite`, `KrylovChaos.theorem_1_2b_majorana_family_rate_bound` | `KrylovChaos/MainTheoremPackaging.lean`, `KrylovChaos/MeixnerMomentIdentity.lean`, `KrylovChaos/LatticeAndAsymptoticExtensions.lean` |
+| Theorem 1.2(c) (Regulated four-point correlator strip & three-way dominance) | `KrylovChaos.theorem_1_2c_general_otoc_strip_complete`, `KrylovChaos.theorem_1_2c_thermo_limit_otoc_strip_three_way`, `KrylovChaos.theorem_1_2c_majorana_otoc_strip` | `KrylovChaos/AnalyticStripAndSmearing.lean`, `KrylovChaos/MainTheoremPackaging.lean`, `KrylovChaos/MultiSiteConditioningAndPolymers.lean` |
+| Section 6 (Lemmas 6.1, 6.3, Propositions 6.2, 6.4, Corollary 6.5) | `KrylovChaos.prop_6_2_sharp_r_local_high_temp`, `KrylovChaos.lemma_6_3_product_exp_cumulant_bound`, `KrylovChaos.prop_6_4_part2_extended`, `KrylovChaos.cor_6_5_all_time_Zd_lattice` | `KrylovChaos/HighTempSharpBounds.lean`, `KrylovChaos/ProductExpCumulant.lean`, `KrylovChaos/EntropicDecoupling.lean`, `KrylovChaos/LatticeAndAsymptoticExtensions.lean` |
+| Theorem 1.3(a)–(c) & Lemmas 7.1–7.3 (High-temperature reverse Poincaré & chaos bound) | `KrylovChaos.theorem_1_3a_high_temp_eq_1_20`, `KrylovChaos.theorem_1_3b_static_high_temp`, `KrylovChaos.theorem_1_3b_high_temp_clean`, `KrylovChaos.theorem_1_3c_sSup_lyapunov_bound` | `KrylovChaos/MainTheoremPackaging.lean`, `KrylovChaos/TightenedTheoremPackaging.lean` |
+| Section 8 (Proposition 8.1, Lemma 8.2, Proposition 8.3) | `KrylovChaos.prop_8_1_araki_1d_independent_r_R`, `KrylovChaos.lemma_8_2_hubbard_stratonovich_identity`, `KrylovChaos.prop_8_3_ising_explicit_eq_8_4_cosh` | `KrylovChaos/MainTheoremPackaging.lean`, `KrylovChaos/ClassicalIsing.lean` |
+| Section 9 & Appendix B (Proposition 9.1(1)–(3), Lemma B.1) | `KrylovChaos.prop_9_1_part1_infinite_vol_entire`, `KrylovChaos.prop_9_1_part2_eq91_violates_H2_eventually`, `KrylovChaos.prop_9_1_part3_doubleWell_end_to_end_eq_9_3`, `KrylovChaos.lemma_B_1_part1_complete_with_simple` | `KrylovChaos/AnalyticStripAndSmearing.lean`, `KrylovChaos/TightenedTheoremPackaging.lean`, `KrylovChaos/DoubleWellKrylovLimit.lean`, `KrylovChaos/LatticeAndAsymptoticExtensions.lean` |
+| Appendix A & Classical Foundations (Lemmas A.1–A.3, Carleman, Kotecký–Preiss, Vitali, Araki 1D) | `KrylovChaos.lemma_A_3_multiType_connected_polymer_sum_eq_A4`, `KrylovChaos.carleman_deficiency_zero`, `KrylovChaos.kotecky_preiss_convergence`, `KrylovChaos.vitali_power_series_convergence`, `KrylovChaos.araki_1d_entire_expansional` | `KrylovChaos/MultiSiteConditioningAndPolymers.lean`, `KrylovChaos/CarlemanJacobi.lean`, `KrylovChaos/KoteckyPreiss.lean`, `KrylovChaos/VitaliAnalytic.lean`, `KrylovChaos/ArakiOneDim.lean` |
+
+## Setup
+
+Install `elan` if `lake` is not already available, then clone and build:
 
 ```bash
-lake build
+git clone https://github.com/princeanand099/krylovchaos.git
+cd krylovchaos
+lake exe cache get
+lake build KrylovChaos Solution
+```
+
+## Verification
+
+```bash
 lake env lean KrylovChaos/AuditAxioms.lean
 lake comparator
+```
+
+`KrylovChaos/AuditAxioms.lean` checks axiom dependencies across 346 declarations (`propext`, `Classical.choice`, `Quot.sound`); `lake comparator` checks the 51 standalone challenge statements in `comparator/Challenge.lean` against `comparator/Solution.lean`.
+
+## Repository Documentation
+
+- [`PROOF-PATH.md`](PROOF-PATH.md): Module dependency structure and proof architecture.
+- [`PROGRESS.md`](PROGRESS.md): Module inventory (87 library modules).
+- [`EXTERNAL-AXIOMS.md`](EXTERNAL-AXIOMS.md): Axiom dependency record.
+- [`ATTRIBUTION.md`](ATTRIBUTION.md) and [`CITATION.cff`](CITATION.cff): References and citation metadata.
+
+## Citation
+
+```bibtex
+@misc{Anand2026KrylovChaos,
+  author       = {Prince Anand},
+  title        = {{Finite-Temperature Bounds on Operator Growth and Quantum Chaos}},
+  howpublished = {\url{https://github.com/princeanand099/krylovchaos}},
+  month        = {November},
+  year         = {2026}
+}
 ```

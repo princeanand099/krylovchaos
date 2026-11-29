@@ -1,20 +1,93 @@
-# Formalization Progress
+# Module Inventory
 
-- **Status**: Complete — all **86** library modules imported in `KrylovChaos.lean` (**87** `.lean` files under `KrylovChaos/` including `AuditAxioms.lean`, with **15** concrete non-vacuity checks in `KrylovChaos/SanityChecks.lean`), `KrylovChaos/AuditAxioms.lean` (**346** verified headline theorems), and **51** locked `comparator` theorems compile and pass with **zero `sorry`s** and **zero custom axioms**.
-- **Toolchain**: `leanprover/lean4:v4.35.0` + Mathlib `v4.35.0` + `leanprover/comparator` `v4.35.0`.
+87 library modules under `KrylovChaos/` (86 imported in `KrylovChaos.lean` plus `KrylovChaos/AuditAxioms.lean`), together with standalone comparator modules under `comparator/`.
 
-## Section-by-Section Coverage Against `finite_temp_krylov_chaos.tex`
-
-- **Sections 1–3 (Theorem 1.1(a), Lemma 2.1, Propositions 2.2–2.3, Lemma 3.1, Eq. 1.11)**:
-  - Concrete Gibbs states, `jBeta` bijectivity/`LinearEquiv`, Wightman Lanczos recursion Eq. (2.6) & ODE Eq. (2.7) with `(-i)^n` phase, qubit & Majorana `heisenbergEvol` cluster bounds for arbitrary `z : ℂ` and `±i τ/4` (`CausalNormBounds.lean`, `MultiSiteConditioningAndPolymers.lean`, `LatticeAndAsymptoticExtensions.lean`), `isEvenParity H → isEvenParity ρQuarter` wired into Prop. 2.3(2) Eq. (2.10), unconditional infinite Krylov ODE satisfaction, Carleman $\ell^2$-uniqueness, single-exponential Fatou Eqs. (1.12)–(1.13), `ℝ` and `EReal` `limsup` rate bounds (`InfiniteChainUnconditional.lean`, `LatticeAndAsymptoticExtensions.lean`), and Hermitian `sSup` equivalence for `lambdaMSS` (`TightenedTheoremPackaging.lean`).
-- **Section 4 (Proposition 4.1, Lemma 4.2, Proposition 4.3, Theorem 1.1(b))**:
-  - Concrete qubit and Majorana Prop. 4.1(1)–(2) Eq. (4.2), Lemma 4.2 Eq. (4.3), concrete and family-level Theorem 1.1(b), and normalized arbitrary product-state Prop. 4.3 concluding both `G.ρβ = kronOp ρ` and Eq. (4.4) (`TightenedTheoremPackaging.lean`).
-- **Section 5 (Theorem 1.2(a)–(c), Lemma 5.1)**:
-  - Concrete qubit & Majorana `exp((β/2 + κ') |ω|)` integrability, Eq. (1.15) & `β/2 + κ ≤ holoStripHalfWidth μ` (`AnalyticStripAndSmearing.lean`, `MultiSiteConditioningAndPolymers.lean`), differentiation under the integral sign & unconditional `EReal`, finite-`r_W`, convergent-rate, and qubit/Majorana family Theorem 1.2(b) Eq. (1.16) (`MainTheoremPackaging.lean`, `AnalyticStripAndSmearing.lean`, `LatticeAndAsymptoticExtensions.lean`, `MeixnerMomentIdentity.lean`), concrete three-way Eq. (1.17) `liminf` dominance, one-sided extensions, `S_OTOC = (1/2) max(r_W, r_V)` strip analyticity, and Majorana OTOC strip (`AnalyticStripAndSmearing.lean`, `MultiSiteConditioningAndPolymers.lean`).
-- **Sections 6–7 & Appendix A (Lemmas 6.1–6.3, 7.1–7.3, A.1–A.3, Propositions 6.2 & 6.4, Corollary 6.5, Theorem 1.3(a)–(c))**:
-  - High-temperature parameter bridge (`HighTempParams.lean`), sharp `3/2` Prop. 6.2 (`HighTempSharpBounds.lean`), literal multi-site Eq. (7.10) (`MultiSiteConditioningAndPolymers.lean`), exact two-sided Theorem 1.3(a) Eq. (1.20) (`MainTheoremPackaging.lean`), static Eq. (1.21) (`54` & `216`) & clean dynamical Eq. (1.22) Theorem 1.3(b) (`TightenedTheoremPackaging.lean`), exact product-exponential Lemma 6.3 (`ProductExpCumulant.lean`), entropic decoupling Prop. 6.4(2) Eq. (6.7) (`EntropicDecoupling.lean`), concrete Eq. (1.24) + scrambling-time `sSup` Lyapunov Theorem 1.3(c) (`TightenedTheoremPackaging.lean`), sharpened multi-type connected-polymer Lemma A.3 Eq. (A.4) `≤ Φ` (`MultiSiteConditioningAndPolymers.lean`), and all-time Duhamel Lieb–Robinson & concrete `Λ ⊂ ℤ^d` Corollary 6.5 Eq. (6.10) (`AllTimeLiebRobinson.lean`, `Cor65LatticeBound.lean`, `LatticeAndAsymptoticExtensions.lean`).
-- **Section 8 (Propositions 8.1 & 8.3)**:
-  - All-temperature 1D finite-range Araki complex-time bound and independent `(r, R)` Proposition 8.1 Eq. (8.1) (`ArakiOneDimAllTemp.lean`, `MainTheoremPackaging.lean`).
-  - Strict `i < j` Classical Ising Gibbs measure with active-edge vertex degree `Δ`, sharp `cosh²(β H_max + (Δ/2) ln 2)` Eq. (8.4) bound (`MainTheoremPackaging.lean`), and diagonal qubit $L^2$ bridge.
-- **Section 9 & Appendix B (Proposition 9.1(1)–(3), Lemma B.1)**:
-  - Infinite-volume Gaussian-smeared entireness, normalized-moment `liminf = 0`, `b 0`-free normalized geometric-mean bound, combined complex-norm & `IsLittleO` 2D Gaussian OTOC convolution (`AnalyticStripAndSmearing.lean`, `GaussianSmearingBridge.lean`, `LatticeAndAsymptoticExtensions.lean`), exact bimodal matrix wiring & uniform `∀ N ≥ N₀, ∀ ε ∈ (0, 1/4]` Eq. (9.1) violation (`TightenedTheoremPackaging.lean`), and `D × D` double-well Sturm simplicity, eigenvalue injectivity (`doubleWellTridiag_eigenvalues_injective`), parity, exact spectral partition (`card = 2` and `card = D - 2`), literal Eq. (B.2) decay, explicit `O(E_B^{-2})` rates, 2D Lanczos inner-product complexity, and end-to-end Prop. 9.1(3) Eq. (9.3) (`DoubleWellKrylovLimit.lean`, `Section9EndToEnd.lean`, `TightenedTheoremPackaging.lean`, `LatticeAndAsymptoticExtensions.lean`).
+| Module | Contents |
+| :--- | :--- |
+| `KrylovChaos.Basic` | `invLocalityScale`, `betaWC`, Catalan and factorial bounds, elementary real inequalities |
+| `KrylovChaos.WightmanIsometry` | `wightmanInner`, `jBeta`, Liouvillian self-adjointness, Propositions 2.2–2.3 |
+| `KrylovChaos.QubitAlgebra` | `QubitOp`, `pauliString`, `pauliSite`, `partialTraceSite`, `siteSizeOp`, Eq. (2.8) |
+| `KrylovChaos.MajoranaAlgebra` | Concrete $2^n$-dimensional Majorana operators, CAR relations, parity grading |
+| `KrylovChaos.ManyBodySetup` | Local Hamiltonian sums, support submodules, bimodal state definitions |
+| `KrylovChaos.GibbsConstruction` | `hermFunc`, `gibbsPartitionFn`, `gibbsRhoHalf`, `gibbsRhoQuarter`, `heisenbergEvol` |
+| `KrylovChaos.SupportAndDualFrame` | `supportedOn`, operator norm `opNorm`, single-site dual frame algebra |
+| `KrylovChaos.WightmanProjectors` | `concreteWightmanSubspaceProj`, `concreteWightmanQ`, `concreteQuantumGlauberGen` |
+| `KrylovChaos.OperatorBridges` | Algebraic bridges between abstract and concrete operator spaces |
+| `KrylovChaos.KrylovTail` | `charU`, `charTheta`, Lemma 3.1, finite-chain and Fatou Krylov tail and complexity bounds |
+| `KrylovChaos.CarlemanJacobi` | `carleman_deficiency_zero`, Carleman uniqueness for tridiagonal Jacobi operators |
+| `KrylovChaos.JacobiSemigroup` | Finite-truncation unitary propagator and ODE generation on `Fin (Nmax + 1)` |
+| `KrylovChaos.InfiniteChainLimit` | Convergence of finite-truncation Krylov wavefunctions to the infinite-chain solution |
+| `KrylovChaos.Milestone1InfiniteChain` | Infinite-chain ODE satisfaction, normalization, and Carleman uniqueness |
+| `KrylovChaos.InfiniteChainUnconditional` | `theorem_1_1a_infinite_chain_complete`, `theorem_1_1a_limsup_rate_bound_nonneg` |
+| `KrylovChaos.Filtration` | `prop_4_1_krylov_filtration`, `lemma_4_2_thermal_size_truncation`, `theorem_1_1b_static_reduction` |
+| `KrylovChaos.OperatorGlauberAndLanczosFiltration` | Concrete Lanczos filtration containment and operator-level Glauber identities |
+| `KrylovChaos.ProductState` | `prodSigma`, `prodQ`, `singleSiteM`, `prop_4_3_product_state_static_bound` |
+| `KrylovChaos.ProductStateDerivation` | Gram–Schmidt Wightman basis and single-site matrix elements for product states |
+| `KrylovChaos.ProductStateMultiSite` | Multi-site product-state thermal-size reduction |
+| `KrylovChaos.ProductStateLambdaMSS` | `lambdaMSS` bound for product states |
+| `KrylovChaos.Theorem11bConcrete` | Operator-level Theorem 1.1(b) on `QubitOp N` |
+| `KrylovChaos.Milestone1CoreRemediation` | Core Section 2–4 wiring and norm bridges |
+| `KrylovChaos.Milestone1Majorana` | Majorana filtration containment and Theorem 1.1(b) |
+| `KrylovChaos.EndToEndTheorems` | Early end-to-end packaging of Sections 3–4 |
+| `KrylovChaos.ConcreteEndToEndWiring` | Concrete operator-level Proposition 4.1, Lemma 4.2, and exact infinite-chain constant |
+| `KrylovChaos.CausalExpansion` | Ordered causal commutator sequences $\mathcal{C}_k(U)$ |
+| `KrylovChaos.CausalNormBounds` | `lemma_2_1_qubit_exp_bound`, `NormedSpace.exp` bridge for `heisenbergEvol` |
+| `KrylovChaos.SpectralDyck` | `theorem_1_2a_laplace_identity`, `theorem_1_2a_even_exp_moment`, Lemma 5.1, `theorem_1_2b_lanczos_rate_bound` |
+| `KrylovChaos.LanczosMoments` | `jacobiMat`, Dyck-path expansion of tridiagonal matrix moments |
+| `KrylovChaos.MeixnerMomentIdentity` | Exact $\eta = 1$ Meixner $\operatorname{sech}$ spectral measure and Euler secant moment identity |
+| `KrylovChaos.SpectralMeasure` | `concreteWightmanSpectralMeasure`, finite-volume Fourier–Stieltjes representation |
+| `KrylovChaos.VitaliAnalytic` | `vitali_power_series_convergence`, local uniform convergence of holomorphic families |
+| `KrylovChaos.ThermodynamicKMS` | Weak-limit spectral measure bounds and strip analyticity helpers |
+| `KrylovChaos.Milestone2AnalyticFoundations` | Parametric integral holomorphy and dominated convergence for spectral strips |
+| `KrylovChaos.Milestone2SpectralAndVitali` | Montel/Vitali strip extension and Cauchy derivative estimates |
+| `KrylovChaos.Theorem12Concrete` | Concrete finite-volume Theorem 1.2(a)–(b) estimates |
+| `KrylovChaos.TimeOrderedOTOC` | `concreteOTOC`, `concreteTimeOrderedT`, `theorem_1_2c_otoc_dominance`, finite-volume Eq. (1.17) |
+| `KrylovChaos.ConcreteSpectralStrip` | `holoStripHalfWidth`, `piDivEReal`, `theorem_1_2a_concrete_family_holoStrip` |
+| `KrylovChaos.ConcreteOTOCStrip` | Thermodynamic-limit OTOC strip analyticity |
+| `KrylovChaos.AnalyticStripAndSmearing` | `theorem_1_2a_concrete_family_exp_bound`, `theorem_1_2c_general_otoc_strip_complete`, `prop_9_1_part1_infinite_vol_entire` |
+| `KrylovChaos.PolymerTrees` | Plane-tree, Cayley root-reversal, and unordered spanning-tree estimates (Lemmas A.1–A.3) |
+| `KrylovChaos.KoteckyPreiss` | `polymerZ`, `kpActivity`, `kotecky_preiss_convergence` |
+| `KrylovChaos.ConcreteCombinatorics` | Concrete hypergraph tree and Catalan counting (`catalan_le_four_pow`) |
+| `KrylovChaos.GlauberDecoupling` | Lemma 6.1, Proposition 6.2, and Proposition 6.4 decoupling algebra |
+| `KrylovChaos.DepolarizedFrame` | Six-element depolarized projective $2$-design frame (Lemma 7.1) and Theorem 1.3(b) constants |
+| `KrylovChaos.HighTempConditioning` | Product-space conditioning bounds for depolarized mixtures |
+| `KrylovChaos.HighTempReversePoincare` | Concrete reverse-Poincaré assembly on `QubitOp N` |
+| `KrylovChaos.PolymerExpansionConcrete` | Concrete polymer expansion of $\rho_{\beta/2}$ in the depolarized $2$-design basis |
+| `KrylovChaos.Lemma72Concrete` | Positive convex separability of $\rho_{\beta/2}$ (Lemma 7.2) and Theorem 1.3(a) |
+| `KrylovChaos.HighTempParams` | `highTempBetaWC`, parameter discharge for Lemma 7.2 and Theorem 1.3 |
+| `KrylovChaos.HighTempSharpBounds` | `prop_6_2_sharp_r_local_high_temp`, sharp high-temperature bounds |
+| `KrylovChaos.ShiftedThermalSize` | Three-term decomposition $\mathcal{S}_\beta(A) = \mathrm{I}(A) + \mathrm{II}(A) + \mathrm{III}(A)$ |
+| `KrylovChaos.MultiSiteCommutator` | Multi-site causal commutator expansion of $\sigma_i^\alpha(-i\beta/4)$ |
+| `KrylovChaos.ShiftedCommutatorAndThm13c` | `otocI`, $\mathrm{I}(A) \le 216 (A \mid \mathcal{Q}^{(\beta)} \mid A)_\beta^W$, Theorem 1.3(c) scaffolding |
+| `KrylovChaos.HighTempPolymerZ` | Complex-parameter polymer partition function analyticity and Schwarz-lemma bound |
+| `KrylovChaos.ProductExpCumulant` | `normalizedTrace_exp_mul_exp_eq_polymerZ`, `lemma_6_3_product_exp_cumulant_bound` (Eq. 6.3) |
+| `KrylovChaos.HighTempCumulant` | Combined-exponential cumulant bound used in the variational decoupling route |
+| `KrylovChaos.ClusterCumulantAndDecoupling` | Cluster cumulant bridge to background thermal-size concentration |
+| `KrylovChaos.EntropicDecoupling` | `prop_6_4_part2_unconditional`, `prop_6_4_part2_extended` (Eq. 6.7) |
+| `KrylovChaos.HighTempChaosBound` | Asymptotic Lyapunov exponent reduction for Theorem 1.3(c) |
+| `KrylovChaos.HighTempChaosFull` | `theorem_1_3c_concrete_family_complete` |
+| `KrylovChaos.AllTimeLiebRobinson` | All-time Duhamel Lieb–Robinson commutator bound |
+| `KrylovChaos.Cor65LatticeBound` | `cor_6_5_all_time_eq_6_10` (Corollary 6.5) |
+| `KrylovChaos.Milestone3Bridges` | Section 6–8 interface bridges |
+| `KrylovChaos.Milestone3Sections678` | Consolidated Section 6–8 theorem assembly |
+| `KrylovChaos.MultiSiteConditioningAndPolymers` | `lemma_7_3_part1_eq_7_10`, `lemma_A_3_multiType_connected_polymer_sum_eq_A4`, Majorana Lemma 2.1 and Theorems 1.2(a)–(c) |
+| `KrylovChaos.ArakiOneDim` | `araki_1d_entire_expansional`, abstract 1D entire expansional estimate |
+| `KrylovChaos.Araki1DConcrete` | Concrete 1D spin-chain causal expansion |
+| `KrylovChaos.ArakiOneDimAllTemp` | `araki1DM`, all-temperature 1D imaginary-time norm bound and Proposition 8.1 |
+| `KrylovChaos.ClassicalIsing` | `hsPhi`, `lemma_8_2_hubbard_stratonovich_identity`, `prop_8_3_product_bernoulli_reverse_poincare` |
+| `KrylovChaos.ClassicalIsingConcrete` | `isingGibbsMeasure`, `glauberDirichlet`, `degreeFiltrationQ`, Proposition 8.3 Eq. (8.4) |
+| `KrylovChaos.StructuralNecessity` | Gaussian kernel bound, `prop_9_1_no_linear_lower_bound`, Neumann tail sum |
+| `KrylovChaos.Milestone4StructuralNecessity` | Section 9 obstruction helpers |
+| `KrylovChaos.Milestone4Section9AppB` | Double-well spectral and Gaussian smearing foundations |
+| `KrylovChaos.SpectralSmearingAndDoubleWell` | `doubleWellTridiag`, `parityMat`, `lemma_B_1_bulk_eigenvalues_in_band`, Neumann decay |
+| `KrylovChaos.GaussianSmearingBridge` | `gaussianSmearedMeasure`, normalized geometric-mean bound, 2D Gaussian OTOC convolution |
+| `KrylovChaos.BimodalExact` | Exact Pauli-basis computation of Eq. (9.1) bimodal operator size |
+| `KrylovChaos.BimodalFullRank` | Full-rank perturbation $\rho_\varepsilon = (1-\varepsilon)\rho + \varepsilon I/2^N$ |
+| `KrylovChaos.DoubleWellTunneling` | Schur-complement ground-state pair $(\phi_+, \phi_-)$, parity, Eq. (B.1)–(B.2) |
+| `KrylovChaos.DoubleWellKrylovLimit` | 2D Lanczos evolution and `prop_9_1_part3_doubleWell_end_to_end_eq_9_3` |
+| `KrylovChaos.Section9EndToEnd` | Consolidated Section 9 & Appendix B theorems |
+| `KrylovChaos.MainTheoremPackaging` | `iteratedDeriv_holo_eq_spectral_moment`, Theorem 1.2(b)–(c), Theorem 1.3(a), Propositions 8.1 and 8.3 |
+| `KrylovChaos.TightenedTheoremPackaging` | `lambdaMSS_eq_sSup_hermitian`, `theorem_1_3b_static_high_temp`, `theorem_1_3b_high_temp_clean`, `theorem_1_3c_sSup_lyapunov_bound`, `prop_9_1_part2_eq91_violates_H2_eventually` |
+| `KrylovChaos.LatticeAndAsymptoticExtensions` | `theorem_1_2b_majorana_family_rate_bound`, `cor_6_5_all_time_Zd_lattice`, `doubleWellTridiag_eigenvalues_injective`, `theorem_1_1a_infinite_chain_complete_ereal`, `prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0` |
+| `KrylovChaos.SanityChecks` | Instantiation checks on concrete small-volume systems ($N = 2, 4$, $D = 4$, $r = 2$) |
+| `KrylovChaos.AuditAxioms` | `#print axioms` audit across 346 declarations |

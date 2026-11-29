@@ -1,8 +1,11 @@
 # Attribution
 
-- **Manuscript & Formalization Author**: Prince Anand (2026), *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* ([`FiniteTempKrylovChaos.pdf`](FiniteTempKrylovChaos.pdf), [`finite_temp_krylov_chaos.tex`](finite_temp_krylov_chaos.tex)).
-- **Proof Assistant & Libraries**:
-  - [Lean 4](https://lean-lang.org/) (`v4.35.0`)
-  - [Mathlib4](https://github.com/leanprover-community/mathlib4) (`v4.35.0`)
-  - [leanprover/comparator](https://github.com/leanprover/comparator) (`v4.35.0`)
-- **License**: Apache License 2.0 (see [`LICENSE`](LICENSE)).
+## Manuscript
+
+Prince Anand, *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* (November 2026): [`FiniteTempKrylovChaos.pdf`](FiniteTempKrylovChaos.pdf) | [`finite_temp_krylov_chaos.tex`](finite_temp_krylov_chaos.tex).
+
+## Lean 4 Formalization
+
+Formalized in Lean 4 (`v4.35.0`) with Mathlib4 (`v4.35.0`) and `leanprover/comparator` (`v4.35.0`), following the proof architecture of the manuscript (method-of-characteristics Krylov tail bounds, Wightman-orthogonalized filtration reduction, Dyck-path Meixner comparison, complex-time OTOC strip analyticity, depolarized projective $2$-design cluster expansion, entropic background decoupling, all-temperature 1D and classical Ising bounds, and Section 9 structural necessity obstructions).
+
+Licensed under Apache-2.0 (see `LICENSE`).
