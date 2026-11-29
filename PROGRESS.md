@@ -34,7 +34,7 @@
 | `KrylovChaos.CausalNormBounds` | `lemma_2_1_qubit_exp_bound`, `NormedSpace.exp` bridge for `heisenbergEvol` |
 | `KrylovChaos.SpectralDyck` | `theorem_1_2a_laplace_identity`, `theorem_1_2a_even_exp_moment`, Lemma 5.1, `theorem_1_2b_lanczos_rate_bound` |
 | `KrylovChaos.LanczosMoments` | `jacobiMat`, Dyck-path expansion of tridiagonal matrix moments |
-| `KrylovChaos.MeixnerMomentIdentity` | Exact $\eta = 1$ Meixner $\operatorname{sech}$ spectral measure and Euler secant moment identity |
+| `KrylovChaos.MeixnerMomentIdentity` | Exact $\eta = 1$ Meixner $\mathrm{sech}$ spectral measure and Euler secant moment identity |
 | `KrylovChaos.SpectralMeasure` | `concreteWightmanSpectralMeasure`, finite-volume Fourier–Stieltjes representation |
 | `KrylovChaos.VitaliAnalytic` | `vitali_power_series_convergence`, local uniform convergence of holomorphic families |
 | `KrylovChaos.ThermodynamicKMS` | Weak-limit spectral measure bounds and strip analyticity helpers |

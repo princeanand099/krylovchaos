@@ -2,7 +2,7 @@
 
 ## Manuscript
 
-Prince Anand, *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* (November 2026): [`FiniteTempKrylovChaos.pdf`](FiniteTempKrylovChaos.pdf) | [`finite_temp_krylov_chaos.tex`](finite_temp_krylov_chaos.tex).
+Prince Anand, *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* (November 2026): [`Finite Temp Krylov Chaos.pdf`](Finite%20Temp%20Krylov%20Chaos.pdf) | [`finite_temp_krylov_chaos.tex`](finite_temp_krylov_chaos.tex).
 
 ## Lean 4 Formalization
 
