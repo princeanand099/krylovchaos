@@ -286,7 +286,7 @@ theorem sanity_prop_6_2_and_1_3a_interacting_N2 :
     norm_num; linarith
   have h62 := prop_6_2_sharp_r_local_high_temp (N := 2) (r := 2) (by omega) E hcard h hsupp hH
     (Jsite := 1) (β := β) (by norm_num) hsite hβ0 hβ_lt A
-  have h13a := theorem_1_3a_high_temp_two_sided (N := 2) (r := 2) (by omega) E hne hcard h hsupp hH
+  have h13a := theorem_1_3a_high_temp_eq_1_20 (N := 2) (r := 2) (by omega) E hne hcard h hsupp hH
     (Jsite := 1) (β := β) (by norm_num) hsite hβ0 le_rfl A
   exact ⟨h62, h13a.1, h13a.2⟩
 
