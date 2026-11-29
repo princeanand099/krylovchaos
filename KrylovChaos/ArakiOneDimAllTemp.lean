@@ -17,16 +17,16 @@ import Mathlib.Tactic
 # All-Temperature One-Dimensional Araki Bound and Proposition 8.1 (Eq. 8.1)
 
 Proves Araki's 1969 all-temperature complex-time norm bound for one-dimensional finite-range
-quantum spin chains strictly on top of Mathlib `v4.35.0`, with zero custom axioms and zero
-`sorry`s, and wires it directly into Proposition 8.1 (Eq. 8.1):
+quantum spin chains strictly on top of Mathlib `v4.35.0`, and wires it directly into
+Proposition 8.1 (Eq. 8.1):
 1. `oneDimBall` and `shellOp`: decomposes a 1D range-`r` Hamiltonian `H = ∑ X ∈ E, h X` into
    concentric range-`r` shells `W_0, W_1, …, W_N` around a base site `x : Fin N` with uniform
    shell norm `opNorm (W_k) ≤ 2 * r * J` and range-1 shell causality (`[W_j, B] = 0` whenever
    `B ∈ supportedOn (oneDimBall N r x s)` and `s + 1 < j`).
-2. `card_valid1DWords_eq_le`: proves by induction on `m` using Pascal's identity that the number
+2. `card_valid1DWords_le`: proves by induction on `m` using Pascal's identity that the number
    of causally valid shell words `w : Fin m → Fin (N + 1)` reaching maximum shell `k ≤ m` is
    at most `m.choose k * (k + 1) ^ (m - k)`.
-3. `araki1D_series_summable_and_le`: sums the majorant series over all `m ≥ 0` to obtain
+3. `araki1D_series_bound`: sums the majorant series over all `m ≥ 0` to obtain
    `∑' m, (a^m / m!) * ∑_{k ≤ m} (m.choose k) * (k + 1)^(m - k) ≤ exp (a * (1 + exp a))`
    for EVERY `a ≥ 0` (entire in complex time `z ∈ ℂ`).
 4. `heisenbergEvol_1d_all_temp_bound`: proves for ANY `z : ℂ`, ANY `β : ℝ`, ANY `N : ℕ`,
@@ -596,6 +596,7 @@ lemma araki1D_series_summable_and_le {a : ℝ} (ha : 0 ≤ a) :
     exact Finset.sum_nonneg fun k _ ↦ by positivity
   have hpart : ∀ M : ℕ, ∑ m ∈ Finset.range M, f m ≤ Real.exp (a * (1 + Real.exp a)) := by
     intro M
+    -- Rewrite each summand `(a^m / m!) * (m.choose k) * (k + 1)^(m - k) = (a^k / k!) * ((a*(k+1))^(m-k) / (m-k)!)`.
     have hterm_eq : ∀ m k : ℕ, k ≤ m →
         (a ^ m / (m.factorial : ℝ)) * ((m.choose k : ℝ) * ((k + 1 : ℝ) ^ (m - k))) =
           (a ^ k / (k.factorial : ℝ)) * ((a * (k + 1 : ℝ)) ^ (m - k) / ((m - k).factorial : ℝ)) := by
@@ -617,6 +618,8 @@ lemma araki1D_series_summable_and_le {a : ℝ} (ha : 0 ≤ a) :
         _ = (1 / ((k.factorial : ℝ) * ((m - k).factorial : ℝ))) *
               (a ^ k * (a ^ (m - k) * (k + 1 : ℝ) ^ (m - k))) := by rw [hch_div]
         _ = a ^ k / (k.factorial : ℝ) * (a ^ (m - k) * (k + 1 : ℝ) ^ (m - k) / ((m - k).factorial : ℝ)) := by ring
+    -- Bound the triangular sum `∑_{m < M} ∑_{k ≤ m}` by the rectangular product
+    -- `∑_{k < M} (a^k / k!) * ∑_{n < M} ((a * (k + 1))^n / n!)`.
     let g : ℕ × ℕ → ℝ := fun p ↦
       (a ^ p.1 / (p.1.factorial : ℝ)) * ((a * (p.1 + 1 : ℝ)) ^ p.2 / (p.2.factorial : ℝ))
     let T : Finset (ℕ × ℕ) := (Finset.range M).sigma (fun m ↦ Finset.range (m + 1)) |>.image
@@ -678,7 +681,7 @@ lemma araki1D_series_summable_and_le {a : ℝ} (ha : 0 ≤ a) :
 /-- **Araki's 1969 All-Temperature 1D Complex-Time Norm Bound**:
 For ANY `N : ℕ`, ANY `r ≥ 1`, ANY 1D range-`r` Hermitian Hamiltonian `H = ∑ X ∈ E, h X`
 with local site strength `≤ J`, ANY site `x : Fin N`, ANY single-site observable
-`O ∈ supportedOn {x}`, and ANY complex time `z : ℂ`:
+`O ∈ supportedOn {x}`, and ANY complex time `z : ℂ` (arbitrarily large `‖z‖`!):
 `opNorm (heisenbergEvol hH z O) ≤ opNorm O * Real.exp (4 * r * J * ‖z‖ * (1 + Real.exp (4 * r * J * ‖z‖)))`. -/
 theorem heisenbergEvol_1d_all_temp_bound {N r : ℕ} (hr : 1 ≤ r)
     (E : Finset (Finset (Fin N))) (h1d : is1DFiniteRange N r E)
@@ -828,9 +831,10 @@ theorem opNorm_heisenbergEvol_pauliSite_1d_all_temp {N r : ℕ} (hr : 1 ≤ r)
       simpa using mul_le_mul_of_nonneg_right hpauli_norm
         (Real.exp_pos ((r : ℝ) * J * |β| * (1 + Real.exp ((r : ℝ) * J * |β|)))).le)
 
-/-- **Proposition 8.1 (All-Temperature 1D Finite-Range Bounds, Eq. 8.1)**:
+/-- **Proposition 8.1 (Unconditional All-Temperature 1D Finite-Range Bounds, Eq. 8.1)**:
 For ANY `N : ℕ`, ANY `r ≥ 1`, ANY 1D finite-range Hermitian Hamiltonian `H = ∑ X ∈ E, h X`
-with local site strength `≤ J`, ANY inverse temperature `β : ℝ`, and EVERY observable `A : QubitOp N`:
+with local site strength `≤ J`, ANY inverse temperature `β : ℝ` (ALL temperatures, no
+small-`β` restriction and no assumed `hM_bound`!), and EVERY observable `A : QubitOp N`:
 1. `otocCW G A ≤ (3 / 2) * (araki1DM β r J) ^ 2 * Re (A | 𝒬̃^{(β)} A)_β^W`,
 2. Under the 1D reverse-Poincaré bound `Re (A | 𝒬̃^{(β)} A)_β^W ≤ C_RP * Re (A | 𝒬^{(β)} A)_β^W`:
    `otocCW G A ≤ (3 / 2) * (araki1DM β r J) ^ 2 * C_RP * Re (A | 𝒬^{(β)} A)_β^W`,
