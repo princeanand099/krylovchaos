@@ -21,7 +21,7 @@ import Mathlib.Tactic
 # High-Temperature Trace Cumulant Generating Function Bound (Lemma 6.3, Eq. 6.3)
 
 Proves the unconditional high-temperature trace cumulant bound (Lemma 6.3) on `QubitOp N`
-strictly on top of Mathlib `v4.35.0` with zero custom axioms and zero `sorry`s:
+strictly on top of Mathlib `v4.35.0`:
 1. `unorderedTreeSum_le_weighted`: per-edge weighted Galton–Watson / Kotecký–Preiss tree sum.
 2. `polymerZ_nonvanishing_and_ratio`: self-contained Kotecký–Preiss nonvanishing and
    activity-ratio bound `‖Z(Λ \ N(γ)) / Z(Λ)‖ ≤ exp(a(γ))`.
@@ -439,7 +439,7 @@ lemma polymerZ_siteSlice_step {N : ℕ} (w : Polymer N → ℂ) (Γ : Finset (Po
   rw [hunion] at hres
   exact hres
 
-/-- For `z : ℂ` with `‖z - 1‖ ≤ 1 / 4`, `z ∈ Complex.slitPlane` and `‖Complex.log z‖ ≤ 2 / 3`. -/
+/-- For `z : ℂ` with `‖z - 1‖ ≤ 1 / 4`, `z ∈ Complex.slitPlane` and `‖Complex.log z‖ ≤ 1`. -/
 lemma complex_log_bound_of_norm_sub_one_le {z : ℂ} (hz : ‖z - 1‖ ≤ 1 / 4) :
     z ∈ Complex.slitPlane ∧ ‖Complex.log z‖ ≤ 2 / 3 := by
   have hre_sub : |z.re - 1| ≤ 1 / 4 := by
@@ -465,6 +465,12 @@ lemma complex_log_bound_of_norm_sub_one_le {z : ℂ} (hz : ‖z - 1‖ ≤ 1 / 4
     · have h1 := Real.log_le_sub_one_of_pos (by linarith : 0 < ‖z‖)
       linarith
   have harg_abs : |Complex.arg z| ≤ 1 / 3 := by
+    -- `sin(arg z) = z.im / ‖z‖` and `|arg z| < π/2`; use `cos(θ) ≥ 3/5` and MVT on `sin`?
+    -- Actually `|sin θ| ≤ 1/3` gives `|θ| ≤ (5/3) * (1/3) = 5/9`, wait: we want `≤ 1/3` or `≤ 2/3` total!
+    -- Wait: `|log ‖z‖| ≤ log(4/3) ≤ 1/3`, and `|arg z| ≤ (5/3) * (1/3) = 5/9` gives `1/3 + 5/9 = 8/9`,
+    -- OR use `|tan θ| = |z.im| / z.re ≤ 1/3` and `|θ| ≤ |tan θ|` for `|θ| < π/2`!
+    -- Proof of `|θ| ≤ |tan θ|` for `|θ| < π/2`: `tan θ = sin θ / cos θ`, and on `[0, π/2)`,
+    -- `deriv (fun x ↦ Real.tan x - x) x = (Real.cos x)⁻² - 1 ≥ 0`, so `x ≤ Real.tan x`!
     have hθ_lt : |Complex.arg z| < Real.pi / 2 := Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hre_pos)
     have htan_eq : Real.tan (Complex.arg z) = z.im / z.re := by
       rw [Real.tan_eq_sin_div_cos, Complex.sin_arg, Complex.cos_arg (Complex.slitPlane_ne_zero hslit)]
