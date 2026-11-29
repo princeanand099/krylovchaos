@@ -42,7 +42,17 @@
     "lemma_B_1_part1_complete",
     "lemma_A_3_multiType_connected_polymer_sum",
     "lemma_A_3_multiType_connected_polymer_sum_eq_A4",
-    "theorem_1_3b_static_high_temp_CW"
+    "theorem_1_3b_static_high_temp_CW",
+    "theorem_1_3b_static_high_temp",
+    "theorem_1_2c_general_otoc_strip_complete",
+    "theorem_1_1a_infinite_chain_complete_ereal",
+    "theorem_1_1a_limsup_rate_bound_nonneg_ereal",
+    "theorem_1_2b_convergent_rate_chain_ereal",
+    "doubleWellTridiag_eigenvalues_injective",
+    "lemma_B_1_part1_complete_with_simple",
+    "prop_9_1_part1_liminf_zero_from_gaussian_measure",
+    "prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized",
+    "prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0"
   ],
   "definition_names": [],
   "permitted_axioms": [
