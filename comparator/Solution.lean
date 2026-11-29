@@ -186,8 +186,12 @@ theorem theorem_1_3b_constants {r : ℕ} {β Jsite : ℝ}
     2 * β * (3 : ℝ) ^ (r - 1) * Real.exp 1 * (r : ℝ) * Jsite ≤ 1 / 2 ∧
     (3 / 8 : ℝ) * (24 : ℝ) ^ 2 = 216 :=
   by
-    have h := KrylovChaos.theorem_1_3b_constants hr hJ hβ0
-      (by simpa only [betaWC, KrylovChaos.betaWC] using hβ)
+    have hβ' : β ≤ KrylovChaos.betaWC r Jsite := by
+      simp only [betaWC, KrylovChaos.betaWC] at hβ ⊢
+      have hden : (4 : ℝ) * (6 : ℝ) ^ r * Real.exp 2 * (r : ℝ) * Jsite =
+          4 * Real.exp 2 * (r : ℝ) * (6 : ℝ) ^ r * Jsite := by ring
+      rwa [← hden]
+    have h := KrylovChaos.theorem_1_3b_constants hr hJ hβ0 hβ'
     simpa only [invLocalityScale, KrylovChaos.invLocalityScale] using h
 
 theorem theorem_1_3c_mss_lyapunov_bound {α lamL A B C : ℝ}
@@ -481,7 +485,10 @@ theorem prop_9_1_part3_doubleWell_end_to_end_eq_9_3 {D : ℕ} (hD : 4 ≤ D) :
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro E_B hEB
       rw [hK_eq E_B hEB]
-      exact hmain.1 E_B hEB
+      have hK := hmain.1 E_B hEB
+      dsimp only at hK
+      rw [dif_pos hEB] at hK
+      exact hK
     · refine hmain.2.1.congr' ?_
       filter_upwards [Filter.eventually_gt_atTop (2 : ℝ)] with E_B hEB
       simp only [Ep, Em, φp, φm, dif_pos hEB, KrylovChaos.doubleWellSigma0,
