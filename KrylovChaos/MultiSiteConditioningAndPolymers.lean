@@ -17,11 +17,12 @@ This module provides:
    `‖(1 - E_U) A‖_{s,s'}² ≤ 9^{|U|} ‖(1 - P_{U,0}^{(s,s')}) A‖_{s,s'}² ≤ 9^{|U|} ∑_{x ∈ U} ‖(1 - P_{x,0}^{(s,s')}) A‖_{s,s'}²`.
 2. **Lemma A.3 (Literal Multi-Type Connected-Polymer Sum Eq. A.4)**: the multi-type
    connected-polymer-to-tree bridge
-   `∑_{γ ⊆ F connected, y ∈ U_γ} ∏_{e ∈ γ} μ(e) ≤ ∑_{e ∈ F, y ∈ supp e} multiTypeTreeSum F supp μ F.card e ≤ c₀`.
+   `∑_{γ ⊆ F connected, y ∈ U_γ} ∏_{e ∈ γ} μ(e) ≤ ∑_{e ∈ F, y ∈ supp e} multiTypeTreeSum F supp μ F.card e ≤ Φ`.
 3. **Majorana Fermion Lemma 2.1(2)–(3) & Theorem 1.2(a)–(c)**: concrete `heisenbergEvol`
    cluster bound (`lemma_2_1_majorana_exp_bound`), Majorana thermodynamic-limit spectral
    strip (`theorem_1_2a_majorana_family_holoStrip`), Lanczos rate bound (`theorem_1_2b_majorana_rate_bound`),
-   and Majorana three-way OTOC strip analyticity (`theorem_1_2c_majorana_otoc_strip`).
+   and Majorana three-way OTOC strip analyticity (`theorem_1_2c_majorana_otoc_strip`,
+   `theorem_1_2c_majorana_general_otoc_strip`).
 -/
 
 namespace KrylovChaos
@@ -988,23 +989,26 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
     · linarith [ih e' (Finset.mem_filter.mp he').1]
 
 set_option maxHeartbeats 800000 in
-/-- **Lemma A.3 — Literal Multi-Type Connected-Polymer Sum Eq. (A.4)**:
+/-- **Lemma A.3 — Sharp Multi-Type Connected-Polymer Sum Eq. (A.4) (`≤ Φ`)**:
 For any finite multi-type hypergraph `F : Finset ι` with nonempty supports `supp : ι → Finset (Fin N)`
 and nonnegative weights `μ : ι → ℝ` satisfying the heterogeneous pinning condition
-`∀ y, ∑ e ∈ F.filter (fun e ↦ y ∈ supp e), μ e * exp(c₀ |supp e|) ≤ c₀`:
+`∀ y, ∑ e ∈ F.filter (fun e ↦ y ∈ supp e), μ e * exp(c₀ |supp e|) ≤ Φ` with `Φ ≤ c₀`:
 for every site `y : Fin N`,
-`∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ), ∏ e ∈ γ, μ e ≤ c₀`. -/
-theorem lemma_A_3_multiType_connected_polymer_sum {N : ℕ} {ι : Type*} [DecidableEq ι]
+`∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ), ∏ e ∈ γ, μ e ≤ Φ`. -/
+theorem lemma_A_3_multiType_connected_polymer_sum_eq_A4 {N : ℕ} {ι : Type*} [DecidableEq ι]
     (F : Finset ι) (supp : ι → Finset (Fin N))
     (hne : ∀ e ∈ F, (supp e).Nonempty)
-    (μ : ι → ℝ) (hμ_nn : ∀ e ∈ F, 0 ≤ μ e) {c₀ : ℝ} (hc₀ : 0 ≤ c₀)
+    (μ : ι → ℝ) (hμ_nn : ∀ e ∈ F, 0 ≤ μ e) {c₀ Φ : ℝ} (hc₀ : 0 ≤ c₀) (hΦ_le : Φ ≤ c₀)
     (hpin : ∀ y : Fin N,
-      ∑ e ∈ F.filter (fun e ↦ y ∈ supp e), μ e * Real.exp (c₀ * ((supp e).card : ℝ)) ≤ c₀)
+      ∑ e ∈ F.filter (fun e ↦ y ∈ supp e), μ e * Real.exp (c₀ * ((supp e).card : ℝ)) ≤ Φ)
     (y : Fin N) :
     ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
-        ∏ e ∈ γ, μ e ≤ c₀ := by
+        ∏ e ∈ γ, μ e ≤ Φ := by
   classical
-  have htree := lemma_A_3_multiType_unordered_tree_sum F supp μ hμ_nn hc₀ hpin F.card
+  have hpin_c0 : ∀ y' : Fin N,
+      ∑ e ∈ F.filter (fun e ↦ y' ∈ supp e), μ e * Real.exp (c₀ * ((supp e).card : ℝ)) ≤ c₀ :=
+    fun y' ↦ le_trans (hpin y') hΦ_le
+  have htree := lemma_A_3_multiType_unordered_tree_sum F supp μ hμ_nn hc₀ hpin_c0 F.card
   have hbridge := sum_multiTypeConnectedPolymers_le_treeSum F supp hne μ hμ_nn F.card
   calc ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
           ∏ e ∈ γ, μ e
@@ -1061,7 +1065,19 @@ theorem lemma_A_3_multiType_connected_polymer_sum {N : ℕ} {ι : Type*} [Decida
         Finset.sum_le_sum fun e₀ he₀ ↦ hbridge e₀ (Finset.mem_filter.mp he₀).1
     _ ≤ ∑ e₀ ∈ F.filter (fun e ↦ y ∈ supp e), μ e₀ * Real.exp (c₀ * ((supp e₀).card : ℝ)) :=
         Finset.sum_le_sum fun e₀ he₀ ↦ htree e₀ (Finset.mem_filter.mp he₀).1
-    _ ≤ c₀ := hpin y
+    _ ≤ Φ := hpin y
+
+/-- **Lemma A.3 — Multi-Type Connected-Polymer Sum (`Φ = c₀` specialization)**. -/
+theorem lemma_A_3_multiType_connected_polymer_sum {N : ℕ} {ι : Type*} [DecidableEq ι]
+    (F : Finset ι) (supp : ι → Finset (Fin N))
+    (hne : ∀ e ∈ F, (supp e).Nonempty)
+    (μ : ι → ℝ) (hμ_nn : ∀ e ∈ F, 0 ≤ μ e) {c₀ : ℝ} (hc₀ : 0 ≤ c₀)
+    (hpin : ∀ y : Fin N,
+      ∑ e ∈ F.filter (fun e ↦ y ∈ supp e), μ e * Real.exp (c₀ * ((supp e).card : ℝ)) ≤ c₀)
+    (y : Fin N) :
+    ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
+        ∏ e ∈ γ, μ e ≤ c₀ :=
+  lemma_A_3_multiType_connected_polymer_sum_eq_A4 F supp hne μ hμ_nn hc₀ le_rfl hpin y
 
 /-! ### 3. Majorana Fermion Setting: Lemma 2.1(2)–(3) `heisenbergEvol` & Theorem 1.2(a)–(c) -/
 
@@ -1527,7 +1543,8 @@ theorem theorem_1_2a_majorana_family_holoStrip {r sW : ℕ} (hr : 2 ≤ r)
     linarith
 
 /-- **Theorem 1.2(b) — Majorana Lanczos Rate Bound**:
-Directly chains `theorem_1_2a_majorana_family_holoStrip` with `theorem_1_2b_from_holoStripHalfWidth_ereal`. -/
+Directly chains `theorem_1_2a_majorana_family_holoStrip` with `theorem_1_2b_from_holoStripHalfWidth_ereal`
+for Wightman-normalized Majorana observables (`‖W_n‖_{β,W}² = 1`). -/
 theorem theorem_1_2b_majorana_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
     {Jsite β C_W : ℝ} (hJ : 0 < Jsite) (hβ : 0 < β) (hCW : 0 ≤ C_W)
     (E : (n : ℕ) → Finset (Finset (Fin (2 * n))))
@@ -1539,6 +1556,7 @@ theorem theorem_1_2b_majorana_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
     (U₀ : (n : ℕ) → Finset (Fin (2 * n))) (hU₀ : ∀ n, (U₀ n).card ≤ sW)
     (W : (n : ℕ) → QubitOp n) (hWherm : ∀ n, (W n).IsHermitian)
     (hW : ∀ n, W n ∈ majoranaSupportedSubmodule n (U₀ n)) (hW_norm : ∀ n, opNorm (W n) ≤ C_W)
+    (_hW_norm_W : ∀ n, gibbsWightmanNormSq (concreteGibbsData (hH n) β) (W n) = 1)
     (μ : Measure ℝ) [IsFiniteMeasure μ]
     (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
       Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (W n)))
@@ -1687,5 +1705,122 @@ theorem theorem_1_2c_majorana_otoc_strip {r sW sV : ℕ} (hr : 2 ≤ r)
   · intro τ hτ
     rcases hshift_maj sV C_V hCV U_V hUV V hVherm hV hV_norm τ hτ with ⟨B, hB⟩
     exact ⟨B, fun n ↦ hB n (-τ) (by rw [abs_neg])⟩
+
+/-- **Theorem 1.2(c) — Majorana General Strip `S_OTOC = (1/2) max(r_W, r_V)` Extension with `EReal` 3-Way Eq. (1.17)**:
+Extends Majorana thermodynamic-limit OTOC analyticity to the full strip `S_OTOC = halfEReal (max r_W r_V)`
+(satisfying `β/4 + κ/2 ≤ S_OTOC`) and establishes the three-way `EReal` `Filter.liminf` bound Eq. (1.17)
+uniformly throughout `stripEReal S_OTOC`. -/
+theorem theorem_1_2c_majorana_general_otoc_strip {r sW sV : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W C_V : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W) (hCV : 0 ≤ C_V)
+    (E : (n : ℕ) → Finset (Finset (Fin (2 * n))))
+    (hcard : ∀ n, ∀ X ∈ E n, X.card ≤ r)
+    (h : (n : ℕ) → Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ n X, h n X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : ∀ n, (∑ X ∈ E n, h n X).IsHermitian)
+    (hsite : ∀ n, ∀ x : Fin (2 * n), ∑ X ∈ (E n).filter (fun X ↦ x ∈ X), opNorm (h n X) ≤ Jsite)
+    (U_W U_V : (n : ℕ) → Finset (Fin (2 * n)))
+    (hUW : ∀ n, (U_W n).card ≤ sW) (hUV : ∀ n, (U_V n).card ≤ sV)
+    (W V : (n : ℕ) → QubitOp n)
+    (hWherm : ∀ n, (W n).IsHermitian) (hVherm : ∀ n, (V n).IsHermitian)
+    (hW : ∀ n, W n ∈ majoranaSupportedSubmodule n (U_W n))
+    (hV : ∀ n, V n ∈ majoranaSupportedSubmodule n (U_V n))
+    (hW_norm : ∀ n, opNorm (W n) ≤ C_W) (hV_norm : ∀ n, opNorm (V n) ≤ C_V)
+    (μ_W μ_V : Measure ℝ) [IsFiniteMeasure μ_W] [IsFiniteMeasure μ_V]
+    (hweakW : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (W n)))
+        atTop (nhds (∫ ω, f ω ∂μ_W)))
+    (hweakV : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (V n)))
+        atTop (nhds (∫ ω, f ω ∂μ_V)))
+    (hshiftW_unif : ∀ R : ℝ, 0 < R → (R : EReal) < halfEReal (holoStripHalfWidth μ_W) →
+      ∃ B : ℝ, ∀ n, ∀ τ : ℝ, |τ| ≤ R → concreteWightmanNormAtShift (hH n) β (W n) τ 0 ≤ B)
+    (hshiftV_unif : ∀ R : ℝ, 0 < R → (R : EReal) < halfEReal (holoStripHalfWidth μ_V) →
+      ∃ B : ℝ, ∀ n, ∀ τ : ℝ, |τ| ≤ R → concreteWightmanNormAtShift (hH n) β (V n) (-τ) 0 ≤ B)
+    (F_real : ℝ → ℂ)
+    (hreal_lim : ∀ t : ℝ, Tendsto (fun n ↦ concreteOTOC (hH n) β (W n) (V n) (t : ℂ))
+      atTop (nhds (F_real t))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let rW : EReal := holoStripHalfWidth μ_W
+    let rV : EReal := holoStripHalfWidth μ_V
+    let S_OTOC : EReal := halfEReal (max rW rV)
+    let F : ℂ → ℂ := fun z ↦ limUnder atTop (fun n ↦ concreteOTOC (hH n) β (W n) (V n) z)
+    ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC ∧
+    DifferentiableOn ℂ F (stripEReal S_OTOC) ∧
+    (∀ t : ℝ, F (t : ℂ) = F_real t) ∧
+    TendstoLocallyUniformlyOn (fun n z ↦ concreteOTOC (hH n) β (W n) (V n) z) F atTop
+      (stripEReal S_OTOC) ∧
+    (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < S_OTOC →
+      ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) ≤
+        min (Filter.liminf (fun n ↦ ((C_V ^ 2 * concreteWightmanNormAtShift (hH n) β (W n) τ 0 : ℝ) : EReal)) atTop)
+          (min (Filter.liminf (fun n ↦ ((C_W ^ 2 * concreteWightmanNormAtShift (hH n) β (V n) (-τ) 0 : ℝ) : EReal)) atTop)
+            (Filter.liminf (fun n ↦ ((concreteTimeOrderedT (hH n) β (W n) (V n) t τ : ℝ) : EReal)) atTop))) := by
+  intro κ rW rV S_OTOC F
+  have hκ_pos : 0 < κ := by
+    dsimp only [κ]
+    have hr1 : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
+    positivity
+  have hrW_ge : ((β / 2 + κ : ℝ) : EReal) ≤ rW :=
+    (theorem_1_2a_majorana_family_holoStrip hr hJ hβ hCW E hcard h hsupp hH hsite
+      U_W hUW W hWherm hW hW_norm μ_W hweakW).2
+  have hrV_ge : ((β / 2 + κ : ℝ) : EReal) ≤ rV :=
+    (theorem_1_2a_majorana_family_holoStrip hr hJ hβ hCV E hcard h hsupp hH hsite
+      U_V hUV V hVherm hV hV_norm μ_V hweakV).2
+  have hSW_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ halfEReal rW := by
+    have h1 := halfEReal_mono hrW_ge
+    rw [halfEReal_coe] at h1
+    convert h1 using 2; ring
+  have hSV_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ halfEReal rV := by
+    have h1 := halfEReal_mono hrV_ge
+    rw [halfEReal_coe] at h1
+    convert h1 using 2; ring
+  have hSW_pos : (0 : EReal) < halfEReal rW :=
+    lt_of_lt_of_le (EReal.coe_pos.mpr (by linarith)) hSW_ge
+  have hSV_pos : (0 : EReal) < halfEReal rV :=
+    lt_of_lt_of_le (EReal.coe_pos.mpr (by linarith)) hSV_ge
+  have hS_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC := by
+    dsimp only [S_OTOC]; rw [halfEReal_max]; exact le_trans hSW_ge (le_max_left _ _)
+  have hW_ext := theorem_1_2c_one_sided_W_strip hSW_pos hCV
+    (fun n ↦ ∑ X ∈ E n, h n X) W V hH hWherm hVherm hV_norm hshiftW_unif F_real hreal_lim
+  have hV_ext := theorem_1_2c_one_sided_V_strip hSV_pos hCW
+    (fun n ↦ ∑ X ∈ E n, h n X) W V hH hWherm hVherm hW_norm hshiftV_unif F_real hreal_lim
+  have hlu : TendstoLocallyUniformlyOn (fun n z ↦ concreteOTOC (hH n) β (W n) (V n) z) F atTop
+      (stripEReal S_OTOC) := by
+    rcases le_total (halfEReal rW) (halfEReal rV) with hle | hle
+    · have heq : S_OTOC = halfEReal rV := by dsimp only [S_OTOC]; rw [halfEReal_max, max_eq_right hle]
+      rw [heq]; exact hV_ext.2.2.1
+    · have heq : S_OTOC = halfEReal rW := by dsimp only [S_OTOC]; rw [halfEReal_max, max_eq_left hle]
+      rw [heq]; exact hW_ext.2.2.1
+  refine ⟨hS_ge, ?_, hW_ext.2.1, hlu, ?_⟩
+  · have hU : stripEReal S_OTOC = stripEReal (halfEReal rW) ∪ stripEReal (halfEReal rV) := by
+      dsimp only [S_OTOC]; rw [halfEReal_max, stripEReal_max]
+    rw [hU]
+    intro z hz
+    rcases hz with hzW | hzV
+    · exact ((hW_ext.1 z hzW).differentiableAt ((isOpen_stripEReal _).mem_nhds hzW)).differentiableWithinAt
+    · exact ((hV_ext.1 z hzV).differentiableAt ((isOpen_stripEReal _).mem_nhds hzV)).differentiableWithinAt
+  · intro t τ hτ
+    have hz_mem : ((t : ℂ) + Complex.I * (τ : ℂ)) ∈ stripEReal S_OTOC := by
+      simpa [stripEReal] using hτ
+    have hpt : Tendsto (fun n ↦ concreteOTOC (hH n) β (W n) (V n) ((t : ℂ) + Complex.I * (τ : ℂ)))
+        atTop (nhds (F ((t : ℂ) + Complex.I * (τ : ℂ)))) :=
+      hlu.tendsto_at hz_mem
+    have hnorm_ereal : Tendsto (fun n ↦ ((‖concreteOTOC (hH n) β (W n) (V n) ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal))
+        atTop (nhds ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) :=
+      EReal.tendsto_coe.mpr hpt.norm
+    have hlim_eq : ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) =
+        Filter.liminf (fun n ↦ ((‖concreteOTOC (hH n) β (W n) (V n) ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) atTop :=
+      hnorm_ereal.liminf_eq.symm
+    rw [hlim_eq]
+    refine le_min ?_ (le_min ?_ ?_)
+    · refine Filter.liminf_le_liminf (Eventually.of_forall fun n ↦ EReal.coe_le_coe_iff.mpr ?_)
+      have h3 := (concreteOTOC_three_way_eq_1_17 (hH n) (hWherm n) (hVherm n) β t τ).1
+      have hVsq : (opNorm (V n)) ^ 2 ≤ C_V ^ 2 := by nlinarith [opNorm_nonneg (V n), hV_norm n]
+      exact le_trans h3 (mul_le_mul_of_nonneg_right hVsq (gibbsWightmanNormSq_nonneg _ _))
+    · refine Filter.liminf_le_liminf (Eventually.of_forall fun n ↦ EReal.coe_le_coe_iff.mpr ?_)
+      have h3 := (concreteOTOC_three_way_eq_1_17 (hH n) (hWherm n) (hVherm n) β t τ).2.1
+      have hWsq : (opNorm (W n)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W n), hW_norm n]
+      exact le_trans h3 (mul_le_mul_of_nonneg_right hWsq (gibbsWightmanNormSq_nonneg _ _))
+    · refine Filter.liminf_le_liminf (Eventually.of_forall fun n ↦ EReal.coe_le_coe_iff.mpr ?_)
+      exact (concreteOTOC_three_way_eq_1_17 (hH n) (hWherm n) (hVherm n) β t τ).2.2
 
 end KrylovChaos
