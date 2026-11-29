@@ -11,7 +11,7 @@ import KrylovChaos.OperatorGlauberAndLanczosFiltration
 # and Lattice Lieb–Robinson Propagation (Corollary 6.5)
 
 Closes Open Sub-Gap 3 strictly on top of Mathlib `v4.35.0` with zero custom axioms,
-zero `sorry`s, and zero hypothesis-laundering:
+complete Mathlib-only proofs:
 1. **Concrete Power-Series Schwarz Lemma** (`power_series_schwarz_bound`) and
    **Normalized Trace Polymer Expansion** (`normalizedTrace`, `normalizedTrace_mul_of_disjoint`,
    `norm_normalizedTrace_le`, `lemma_6_3_trace_polymer_kp` via `KoteckyPreiss.kotecky_preiss_convergence`
