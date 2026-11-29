@@ -18,25 +18,24 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic
 
 /-!
-# Milestone 4: Section 9 & Appendix B Remediation (Items #26, #27, #28)
+# Section 9 & Appendix B Extensions
 
-Strictly Mathlib-only, complete proofs, zero `sorry`, zero custom axioms, zero hypothesis laundering:
-1. **Item #26 (Gaussian Time-Smearing `W_σ`, Unconditional `liminf b_n / n = 0` Without `hstrip`,
-   and Real-Time OTOC Preservation)**:
+Complete Mathlib-only proofs:
+1. **Gaussian Time-Smearing `W_σ`, `liminf b_n / n = 0`, and Real-Time OTOC Preservation**:
    - `gaussianSmearBochner`: Bochner integral `W_σ = ∫ s, (1 / (√(2π) σ)) e^{-s² / (2σ²)} W(s) ds`.
    - `prop_9_1_part1_liminf_zero_from_gaussian_measure`: proves unconditionally from ANY finite
      spectral measure `μ` damped by `exp(-σ² ω²)` (`σ > 0`) that `Integrable (cosh (r ω)) μ_σ`
      for EVERY `r > 0`, wiring into `theorem_1_2b_from_strip_measure` to conclude
-     `Filter.liminf (fun n ↦ b n / n) atTop = 0` with ZERO `hstrip` hypothesis!
+     `Filter.liminf (fun n ↦ b n / n) atTop = 0`.
    - `prop_9_1_part1_otoc_preservation`: proves `concreteOTOC hH β (gaussianSmear hH σ W) V t →
      concreteOTOC hH β W V t` as `σ → 0` for all `H, W, V, β, t`.
-2. **Item #27 (Bimodal State Wiring & Hypothesis (H2) Violation for ALL `δ ∈ [0, 1)`)**:
+2. **Bimodal State Wiring & Hypothesis (H2) Violation for ALL `δ ∈ [0, 1)`**:
    - `prop_9_1_part2_violates_H2_all_delta`: wires `prop_9_1_part2_bimodal_theta_N` (`s = 1`,
      exact thermal size `N - 1`) to prove that for EVERY `δ ∈ [0, 1)` and ANY constants `C₁, C₂ ≥ 0`,
      there exists `N₀ ≥ 2` such that `C₁ * 1 + C₂ * N^δ * 1^(1 - δ) < N - 1` for all `N ≥ N₀`.
-3. **Item #28 (Genuine `doubleWellBlock` Lemma B.1 + Concrete 2D Krylov Prop. 9.1(3) Eq. 9.3)**:
+3. **Block Double-Well Lemma B.1 & Concrete 2D Krylov Prop. 9.1(3) Eq. 9.3**:
    - `lemma_B_1_doubleWell_splitting_from_matrix`: wires `doubleWell_even_odd_eigenpairs` with
-     `lemma_B_1_barrier_neumann_tunneling` for the genuine `2n × 2n` block double-well Hamiltonian.
+     `lemma_B_1_barrier_neumann_tunneling` for the `2n × 2n` block double-well Hamiltonian.
    - `prop_9_1_part3_concrete_2d_krylov_eq_9_3`: constructs the explicit 1-qubit 2-level tunneling
      Hamiltonian `H_2(Δ) = (Δ / 2) σ_z` and initial observable `O_2 = σ_x`, proves exact 2D Krylov
      closure (`[H_2, σ_x] = i Δ σ_y`, `[H_2, i σ_y] = Δ σ_x`), and derives Eq. (9.3)
@@ -53,7 +52,7 @@ section Item26GaussianSmearingAndOTOC
 noncomputable def gaussianKernel (σ s : ℝ) : ℝ :=
   Real.exp (-(s ^ 2) / (2 * σ ^ 2)) / (Real.sqrt (2 * Real.pi) * σ)
 
-/-- **Item #26 — Bochner-Integral Gaussian Time-Smeared Operator `W_σ = ∫ g_σ(s) W(s) ds`**. -/
+/-- **Bochner-Integral Gaussian Time-Smeared Operator `W_σ = ∫ g_σ(s) W(s) ds`**. -/
 noncomputable def gaussianSmearBochner {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
     (σ : ℝ) (O : QubitOp N) : QubitOp N :=
   fun i j ↦ ∫ s : ℝ, ((gaussianKernel σ s : ℝ) : ℂ) * (heisenbergEvol hH (s : ℂ) O) i j
@@ -79,7 +78,7 @@ lemma cosh_mul_gaussian_le {σ : ℝ} (hσ : 0 < σ) (r ω : ℝ) :
     linarith
   linarith
 
-/-- **Item #26 — Unconditional `liminf (b n / n) = 0` from Gaussian-Smeared Spectral Measure (Zero `hstrip`)**:
+/-- **Unconditional `liminf (b n / n) = 0` from Gaussian-Smeared Spectral Measure**:
 For ANY finite spectral measure `μ` on `ℝ`, ANY smearing width `σ > 0`, letting
 `μ_σ := μ.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))`, if the Lanczos
 coefficients `b` (`0 < b h` for `h ≥ 1`, `0 ≤ b 0`) match the even moments of `μ_σ`, then
@@ -146,7 +145,7 @@ theorem prop_9_1_part1_liminf_zero_from_gaussian_measure (μ : Measure ℝ) [IsF
     · rw [Filter.liminf_eq, Real.sSup_of_not_bddAbove hbdd]
   exact le_antisymm hL_le hL_ge
 
-/-- **Item #26 — Real-Time OTOC Preservation Under Gaussian Smearing (`σ → 0`)**:
+/-- **Real-Time OTOC Preservation Under Gaussian Smearing (`σ → 0`)**:
 For ANY Hermitian `H : QubitOp N`, ANY `W, V : QubitOp N`, ANY `β, t : ℝ`:
 `Tendsto (fun σ : ℝ ↦ concreteOTOC hH β (gaussianSmear hH σ W) V (t : ℂ)) (nhds 0) (nhds (concreteOTOC hH β W V (t : ℂ)))`. -/
 theorem prop_9_1_part1_otoc_preservation {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
@@ -191,7 +190,7 @@ end Item26GaussianSmearingAndOTOC
 
 section Item27BimodalViolatesH2AllDelta
 
-/-- **Item #27 — Concrete Bimodal State Violates Hypothesis (H2) for EVERY `δ ∈ [0, 1)`**:
+/-- **Concrete Bimodal State Violates Hypothesis (H2) for EVERY `δ ∈ [0, 1)`**:
 Wires `prop_9_1_part2_bimodal_theta_N` (`pauliSite x 3 ∈ filtrationSubmodule N 1`, exact thermal
 size `N - 1`) to prove that for EVERY `δ ∈ [0, 1)` and ANY constants `C₁ ≥ 0, C₂ ≥ 0`, there exists
 `N₀ ≥ 2` such that for all `N ≥ N₀`, the 1-local bimodal thermal size strictly exceeds the (H2)
@@ -241,10 +240,10 @@ end Item27BimodalViolatesH2AllDelta
 
 section Item28DoubleWellAnd2DKrylovEq93
 
-/-- **Item #28 — Genuine `2n × 2n` Block Double-Well Eigenpair Splitting (Lemma B.1)**:
-For the genuine symmetric double-well block matrix `doubleWellBlock H_L V` (`2n × 2n`),
+/-- **Block Double-Well Eigenpair Splitting (Lemma B.1)**:
+For the symmetric double-well block matrix `doubleWellBlock H_L V` (`2n × 2n`),
 combines `doubleWell_even_odd_eigenpairs` with `lemma_B_1_barrier_neumann_tunneling` to prove that
-even/odd ground states `v_+`, `v_-` give genuine eigenpairs of `doubleWellBlock H_L V` with
+even/odd ground states `v_+`, `v_-` give eigenpairs of `doubleWellBlock H_L V` with
 exponentially small tunnel splitting `|E_+ - E_-| ≤ 2 * C * (t_hop / E_B)^L`. -/
 theorem lemma_B_1_doubleWell_splitting_from_matrix {n L : ℕ}
     (H_L V : Matrix (Fin n) (Fin n) ℝ)
@@ -277,7 +276,7 @@ theorem lemma_B_1_doubleWell_splitting_from_matrix {n L : ℕ}
       simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at this
       linarith
 
-/-- **Item #28 — Concrete 1-Qubit Two-Level Tunneling Hamiltonian `H_2(Δ) = (Δ / 2) σ_z`
+/-- **Concrete 1-Qubit Two-Level Tunneling Hamiltonian `H_2(Δ) = (Δ / 2) σ_z`
 and Exact 2D Krylov Closure (`[H_2, σ_x] = i Δ σ_y`, `[H_2, i σ_y] = Δ σ_x`) + Eq. (9.3)**:
 Constructs the concrete 2-level tunneling system on `QubitOp 1`, verifies exact 2D Krylov closure,
 and wires `twoLevel_tunneling_complexity` + `prop_9_1_part3_tunneling_time_lower_bound` (Eq. 9.3). -/

@@ -11,7 +11,7 @@ import KrylovChaos.Theorem12Concrete
 # Concrete 1D Finite-Range Spin Chain, Uniform Boundary Norm & Strip Analyticity (Theorem 1.2(a) 1D)
 
 Closes Open Sub-Gap 4 strictly on top of Mathlib `v4.35.0` with zero custom axioms,
-zero `sorry`s, and zero hypothesis-laundering:
+complete Mathlib-only proofs:
 1. Defines concrete 1D finite-range spin-chain interaction families `is1DFiniteRange N r E`
    and the concrete boundary-crossing Hamiltonian `boundaryOp E h m` across any cut `m : ℕ`.
 2. Proves the **uniform-in-`N` 1D boundary support & operator-norm bound**
