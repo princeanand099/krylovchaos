@@ -84,7 +84,7 @@ where $\rho_\beta := e^{-\beta H}/Z(\beta)$ is the Gibbs state. In this inner pr
 \begin{equation}\label{eq:intro-uogh}
   \lambda_{L,T} \le 2\alpha_T^{(W)} \le \frac{2\pi}{\beta}.
 \end{equation}
-Whenever $\lambda_{L,T} < 2\pi/\beta$, the left inequality of~\eqref{eq:intro-uogh} provides a microscopic tightening of~\eqref{eq:intro-mss} governed solely by the thermal two-point autocorrelation function; in the large-$q$ SYK model, it is saturated across the entire temperature range~\cite{Parker2019}. The status of~\eqref{eq:intro-uogh} at generic finite temperature has been investigated from multiple perspectives, including eigenstate thermalization~\cite{Murthy2019}, Euclidean operator growth~\cite{Avdoshkin2020}, operator-size distributions~\cite{Roberts2018,Qi2019}, all-to-all scrambling bounds~\cite{Yin2020}, deformed SYK models~\cite{Garcia2025}, hydrodynamic effective field theories~\cite{Demulder2026}, Krylov winding and holographic teleportation~\cite{Perugu2026}, and recent surveys~\cite{Baiguera2025}.
+Whenever $\lambda_{L,T} < 2\pi/\beta$, the left inequality of~\eqref{eq:intro-uogh} provides a microscopic tightening of~\eqref{eq:intro-mss} governed solely by the thermal two-point autocorrelation function; in the large-$q$ SYK model, it is saturated across the entire temperature range~\cite{Parker2019}. The status of~\eqref{eq:intro-uogh} at generic finite temperature has been investigated from multiple perspectives, including eigenstate thermalization~\cite{Murthy2019}, Euclidean operator growth~\cite{Avdoshkin2020}, operator-size distributions~\cite{Roberts2018,Qi2019}, all-to-all scrambling bounds~\cite{Yin2020}, deformed SYK models~\cite{Chapman2025}, hydrodynamic effective field theories~\cite{Demulder2026}, Krylov winding and holographic teleportation~\cite{Perugu2026}, and recent surveys~\cite{Rabinovici2025}.
 
 \subsection{Structural Obstructions at Finite Temperature}\label{subsec:obstructions}
 
@@ -178,11 +178,11 @@ Let $H = \sum_{X\in\mathcal{E}} h_X$ be an $r$-local Hamiltonian ($r\ge 2$) with
     \int_{\mathbb{R}} e^{(\frac{\beta}{2}+\kappa')|\omega|}\,d\mu_{\beta,W}^W(\omega) < \infty \qquad \forall\kappa'\in(0,\kappa).
   \end{equation}
   In particular, $r_W \ge \frac{\beta}{2}+\kappa$.
-  \item[\emph{(b)}] For any thermodynamic-limit Wightman Lanczos sequence $\{b_{n,T}^{(W)}\}_{n\ge 1}$ with $b_{n,T}^{(W)} > 0$ for all $n\ge 1$ associated with a spectral measure obeying~\eqref{eq:main-measure},
+  \item[\emph{(b)}] For any thermodynamic-limit Wightman Lanczos sequence $\{b_{n,T}^{(W)}\}_{n\ge 1}$ with $b_{n,T}^{(W)} > 0$ for all $n\ge 1$ associated with a normalized spectral measure obeying~\eqref{eq:main-measure},
   \begin{equation}\label{eq:main-right}
-    2\liminf_{n\to\infty}\frac{b_{n,T}^{(W)}}{n} \le \frac{\pi}{r_W} \le \frac{2\pi}{\beta+2\kappa} < \frac{2\pi}{\beta}.
+    2\liminf_{n\to\infty}\frac{b_{n,T}^{(W)}}{n} \le \frac{\pi}{r_W} \le \frac{2\pi}{\beta+2\kappa} \qquad \left(< \frac{2\pi}{\beta}\ \text{for }\beta > 0\right).
   \end{equation}
-  In particular, whenever $\alpha_T^{(W)} := \lim_{n\to\infty} b_{n,T}^{(W)}/n$ exists, $2\alpha_T^{(W)} \le 2\pi/(\beta+2\kappa) < 2\pi/\beta$.
+  In particular, whenever $\alpha_T^{(W)} := \lim_{n\to\infty} b_{n,T}^{(W)}/n$ exists, $2\alpha_T^{(W)} \le 2\pi/(\beta+2\kappa)$ (and strictly $< 2\pi/\beta$ for $\beta > 0$).
   \item[\emph{(c)}] The regulated four-point correlator $F_N(z) := \Tr(\rho_\beta^{1/4}W(z)\rho_\beta^{1/4}V\rho_\beta^{1/4}W(z)\rho_\beta^{1/4}V)$ satisfies, in every finite volume $N$ and for all $z = t + i\tau\in\mathbb{C}$,
   \begin{equation}\label{eq:main-otoc-bound}
     |F_N(t+i\tau)| \le \min\!\bigl(\|V\|_\infty^2 C_{\beta,W,N}^W(2i\tau),\; \|W\|_\infty^2 C_{\beta,V,N}^W(2i\tau),\; T_{\tau,N}(t)\bigr),
@@ -222,14 +222,14 @@ Let $H = \sum_{X\in\mathcal{E}} h_X$ be any (not necessarily commuting) $r$-loca
   \item[\emph{(c)}] Consider a family $\{H_N\}$ on $N$ qubits with uniform $(r,J_{\mathrm{site}})$ ($r, s_0$ independent of $N$), $s_0$-local Hermitian operators $\mathcal{O}_N$ obeying $\|\mathcal{O}_N\|_{\beta,W}=1$ and $\|\mathcal{O}_N\|_\infty = O(1)$, and Wightman Lanczos coefficients obeying $b_{n,T,N}^{(W)} \le \alpha_T^{(W)} n + \gamma$ uniformly in $N$, where $\alpha_T^{(W)} := \lim_{n\to\infty} b_{n,T,\infty}^{(W)}/n$ is the growth rate of the thermodynamic-limit sequence $b_{n,T,\infty}^{(W)} > 0$. Define $\lambda_{L,T}^{(W)}$ (respectively, $\lambda_{L,T}^{(\MSS)}$) as the supremum of all $\lambda_L > 0$ for which $C_W(\mathcal{O}_N(t_N(\epsilon))) \ge c N^{1-\epsilon}$ (respectively, $\mathcal{S}_\beta(\mathcal{O}_N(t_N(\epsilon))) \ge c N^{1-\epsilon}$) along $t_N(\epsilon) = \frac{1-\epsilon}{\lambda_L}\ln N$ for some $c>0$ and arbitrarily small $\epsilon > 0$. Then for every $\beta\in[0,\beta_{\mathrm{wc}}]$:
   \begin{itemize}
     \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-    \item the Wightman-commutator Lyapunov exponent obeys $\lambda_{L,T}^{(W)} \le 2\alpha_T^{(W)} \le 2\pi/(\beta+2\kappa) < 2\pi/\beta$;
+    \item the Wightman-commutator Lyapunov exponent obeys $\lambda_{L,T}^{(W)} \le 2\alpha_T^{(W)} \le 2\pi/(\beta+2\kappa)$ (and strictly $< 2\pi/\beta$ for $\beta > 0$);
     \item the MSS-regulated thermal operator size satisfies
     \begin{equation}\label{eq:main-Sbeta-dyn}
       \mathcal{S}_\beta(\mathcal{O}_N(t)) \le 216\bigl((r-1)K_\beta^W(t)+s_0\bigr) + C_1(\beta)\sqrt{N\bigl((r-1)K_\beta^W(t)+s_0\bigr)} + C_2(\beta)\sqrt{N}
     \end{equation}
     for all sufficiently large $N$ and all $t\in\mathbb{R}$, and hence the MSS Lyapunov exponent obeys
     \begin{equation}\label{eq:main-mss-resolved}
-      \lambda_{L,T}^{(\MSS)} \le 2\alpha_T^{(W)} \le \frac{2\pi}{\beta+2\kappa} < \frac{2\pi}{\beta}.
+      \lambda_{L,T}^{(\MSS)} \le 2\alpha_T^{(W)} \le \frac{2\pi}{\beta+2\kappa} \qquad \left(< \frac{2\pi}{\beta}\ \text{for }\beta > 0\right).
     \end{equation}
   \end{itemize}
 \end{enumerate}
@@ -964,7 +964,7 @@ Thus $\Phi := \sup_{y\in\Lambda}\sum_{E\in\mathcal{F}:\, y\in E}\mu(E)e^{c_0|E|}
   \le \Phi < \frac{1}{4r}, \qquad\text{so}\qquad
   \sum_{\gamma':\, U_{\gamma'}\cap U_\gamma\ne\emptyset} z_{\gamma'} e^{a_{\gamma'}} \le \frac{|U_\gamma|}{4r} = \frac{1}{2}a_\gamma < a_\gamma.
 \]
-By the Koteck\'y--Preiss theorem~\cite{Kotecky1986,Ueltschi2004}, the cluster expansion for $f(\zeta) := \ln\tau(e^{-\beta H}e^{\zeta X}) - \ln\tau(e^{-\beta H}) - \zeta\langle X\rangle_\beta$ converges absolutely and holomorphically on $|\zeta|\le\Lambda'_0$, with $|\ln\tau(e^{-\beta H}e^{\zeta X}) - \ln\tau(e^{-\beta H})| \le \sum_{y\in\Lambda}\frac{1}{4r}\le N$ and $|\zeta\langle X\rangle_\beta|\le N$ (since $\|X\|_\infty \le N g_X$ and $\Lambda'_0 N g_X \le N$). Thus $|f(\zeta)|\le 2N$ on $|\zeta|\le\Lambda'_0$. Since $f(0) = f'(0) = 0$, the Schwarz lemma (applied to $f(\zeta)/\zeta^2$) yields $|f(\lambda)| \le 8N\lambda^2/(\Lambda'_0)^2$ for all $|\lambda|\le\Lambda'_0/2$.
+By the Koteck\'y--Preiss theorem~\cite{Kotecky1986,Ueltschi2004}, the cluster expansion for $f(\zeta) := \ln\tau(e^{-\beta H}e^{\zeta X}) - \ln\tau(e^{-\beta H}) - \zeta\langle X\rangle_\beta$ converges absolutely and holomorphically on $|\zeta|\le\Lambda'_0$, with $|\ln\tau(e^{-\beta H}e^{\zeta X}) - \ln\tau(e^{-\beta H})| \le 2\sum_{y\in\Lambda}\frac{1}{4r} = \frac{N}{2r} \le N$ and $|\zeta\langle X\rangle_\beta|\le N$ (since $\|X\|_\infty \le N g_X$ and $\Lambda'_0 N g_X \le N$). Thus $|f(\zeta)|\le 2N$ on $|\zeta|\le\Lambda'_0$. Since $f(0) = f'(0) = 0$, the Schwarz lemma (applied to $f(\zeta)/\zeta^2$) yields $|f(\lambda)| \le 8N\lambda^2/(\Lambda'_0)^2$ for all $|\lambda|\le\Lambda'_0/2$.
 \end{proof}
 
 \begin{proposition}[Entropic Background Decoupling]\label{prop:entropic}
@@ -1401,7 +1401,7 @@ again because $2\beta\cdot 3^{r-1} e r J_{\mathrm{site}} \le \frac{1}{2}$ for $\
 \]
 establishing~\eqref{eq:main-CW-I}. Combining~\eqref{eq:main-CW-I} with Proposition~\ref{prop:q-complexity}(2) gives~\eqref{eq:main-dyn-bounds}.
 
-\emph{Part~(c).} For the Wightman-commutator OTOC at $\beta\in[0,\beta_{\mathrm{wc}}]$, combining~\eqref{eq:main-dyn-bounds} with Theorem~\ref{thm:main-tails-reduction}(a) gives $C_W(\mathcal{O}_N(t)) \le C e^{2\alpha_T^{(W)} t}$ uniformly in $N$, so $\lambda_{L,T}^{(W)} \le 2\alpha_T^{(W)}$, and Theorem~\ref{thm:main-spectral}(b) yields $2\alpha_T^{(W)} \le 2\pi/(\beta+2\kappa) < 2\pi/\beta$.
+\emph{Part~(c).} For the Wightman-commutator OTOC at $\beta\in[0,\beta_{\mathrm{wc}}]$, combining~\eqref{eq:main-dyn-bounds} with Theorem~\ref{thm:main-tails-reduction}(a) gives $C_W(\mathcal{O}_N(t)) \le C e^{2\alpha_T^{(W)} t}$ uniformly in $N$, so $\lambda_{L,T}^{(W)} \le 2\alpha_T^{(W)}$, and Theorem~\ref{thm:main-spectral}(b) yields $2\alpha_T^{(W)} \le 2\pi/(\beta+2\kappa)$ (and $< 2\pi/\beta$ for $\beta > 0$).
 
 For the MSS-regulated OTOC at $\beta\in[0,\beta_{\mathrm{wc}}]$, note that $\beta_{\mathrm{wc}} \le (8e^2 r J_{\mathrm{site}})^{-1}$ and $\beta_{\mathrm{wc}} < (erJ_{\mathrm{site}})^{-1}$, so Proposition~\ref{prop:entropic}(2) applies. Substituting $\mathrm{I}(\mathcal{O}_N(t)) \le 216((r-1)K_\beta^W(t)+s_0)$ into~\eqref{eq:entropic-decoupling} gives~\eqref{eq:main-Sbeta-dyn}. Suppose that $\mathcal{S}_\beta(\mathcal{O}_N(t_N(\epsilon))) \ge c N^{1-\epsilon}$ along $t_N(\epsilon) = \frac{1-\epsilon}{\lambda_L}\ln N$ for arbitrarily small $\epsilon > 0$. By Theorem~\ref{thm:main-tails-reduction}(a), $K_\beta^W(t_N(\epsilon)) = O(N^{2\alpha_T^{(W)}(1-\epsilon)/\lambda_L})$, so~\eqref{eq:main-Sbeta-dyn} forces
 \[
@@ -1663,7 +1663,7 @@ Table~\ref{tab:num} collects the observed numerical ratios alongside the corresp
 \toprule
 \textbf{Result / Model} & \textbf{Quantity Tested} & \textbf{Observed} & \textbf{Bound} \\
 \midrule
-Thm.~\ref{thm:main-tails-reduction}(a), Meixner $\eta=1$ & $G(\theta(t),t)/e^{\theta_0/2}$ ($\theta_0=4, t\le 1.5$) & $0.4849$ & $\le 1.0000$ \\
+Thm.~\ref{thm:main-tails-reduction}(a), Meixner $\eta=1$ & $G(\theta(t),t)/e^{\theta_0/2}$ ($\theta_0=4, t\le 1.5$) & $0.4850$ & $\le 1.0000$ \\
 Thm.~\ref{thm:main-tails-reduction}(a), staggered $b_n$ & $G(\theta(t),t)/e^{(\frac{1}{2}+\frac{\gamma}{\alpha})\theta_0}$ ($\theta_0=4, t\le 1.5$) & $0.0312$ & $\le 1.0000$ \\
 Prop.~\ref{prop:product}, product ($L=4$) & $\Lambda_\rho^{\MSS}(1)/(1 + m_{\max}\sqrt{L})$ ($m_x=0.5$) & $0.5472$ & $\le 1.0000$ \\
 Thm.~\ref{thm:main-spectral}(c), 1D Ising ($\beta=1.5$) & $|F(t+i\tau)|/\min(\|V\|_\infty^2 C_W,\|W\|_\infty^2 C_V,T_\tau)$ & $0.4942$ & $\le 1.0000$ \\
@@ -1679,7 +1679,7 @@ Thm.~\ref{thm:main-tails-reduction}(b) / (H2), 1D Ising ($L=4,\beta=2$) & $\Lamb
 \caption{Finite-size numerical diagonalization benchmarks of the analytical bounds and constructions.}\label{tab:num}
 \end{table}
 
-We conclude by noting the remaining open frontier. Theorems~\ref{thm:main-tails-reduction}--\ref{thm:main-highT} establish $\lambda_{L,T}\le 2\alpha_T^{(W)}\le 2\pi/(\beta+2\kappa) < 2\pi/\beta$ without smoothness hypotheses for arbitrary non-commuting $r$-local qubit Hamiltonians in any spatial dimension $d\ge 1$ at high temperature $\beta\in[0,\beta_{\mathrm{wc}}]$, for both the Wightman-commutator and MSS-regulated OTOCs. Combined with our all-temperature estimates for product states (Proposition~\ref{prop:product}), one-dimensional local spin chains (Proposition~\ref{prop:1D}), and classical $2$-local Ising models (Proposition~\ref{prop:ising}), the open regime is localized to two settings: (i)~low-temperature entangled quantum phases in $d\ge 2$ beyond the cluster-expansion threshold $\beta > \beta_{\mathrm{wc}}$, where one expects~\eqref{eq:intro-uogh} to hold in any pure thermal phase exhibiting exponential decay of correlations~\cite{Kliesch2014,Frohlich2015,Kato2019,Kuwahara2020b,Alhambra2023,Rouze2026}; and (ii)~dense all-to-all $q$-local models such as finite-$q$ SYK~\cite{MS2016,Roberts2018,Qi2019,Yin2020,Garcia2025}, where $J_{\mathrm{site}}$ is finite only after $N$-dependent normalization. In both settings, Theorem~\ref{thm:main-tails-reduction}(b) reduces the left inequality of~\eqref{eq:intro-uogh} to establishing the static equilibrium criterion~\eqref{eq:main-H2}.
+We conclude by noting the remaining open frontier. Theorems~\ref{thm:main-tails-reduction}--\ref{thm:main-highT} establish $\lambda_{L,T}\le 2\alpha_T^{(W)}\le 2\pi/(\beta+2\kappa)$ (and strictly $< 2\pi/\beta$ for $\beta > 0$) without smoothness hypotheses for arbitrary non-commuting $r$-local qubit Hamiltonians in any spatial dimension $d\ge 1$ at high temperature $\beta\in[0,\beta_{\mathrm{wc}}]$, for both the Wightman-commutator and MSS-regulated OTOCs. Combined with our all-temperature estimates for product states (Proposition~\ref{prop:product}), one-dimensional local spin chains (Proposition~\ref{prop:1D}), and classical $2$-local Ising models (Proposition~\ref{prop:ising}), the open regime is localized to two settings: (i)~low-temperature entangled quantum phases in $d\ge 2$ beyond the cluster-expansion threshold $\beta > \beta_{\mathrm{wc}}$, where one expects~\eqref{eq:intro-uogh} to hold in any pure thermal phase exhibiting exponential decay of correlations~\cite{Kliesch2014,Frohlich2015,Kato2019,Kuwahara2020b,Alhambra2023,Rouze2026}; and (ii)~dense all-to-all $q$-local models such as finite-$q$ SYK~\cite{MS2016,Roberts2018,Qi2019,Yin2020,Chapman2025}, where $J_{\mathrm{site}}$ is finite only after $N$-dependent normalization. In both settings, Theorem~\ref{thm:main-tails-reduction}(b) reduces the left inequality of~\eqref{eq:intro-uogh} to establishing the static equilibrium criterion~\eqref{eq:main-H2}.
 
 \appendix
 
@@ -1864,11 +1864,6 @@ A.~Avdoshkin and A.~Dymarsky,
 \textit{Euclidean operator growth and quantum chaos},
 Phys.\ Rev.\ Research \textbf{2} (2020), 043234.
 
-\bibitem{Baiguera2025}
-E.~Rabinovici, A.~S\'anchez-Garrido, R.~Shir, and J.~Sonner,
-\textit{Krylov complexity},
-arXiv:2507.06286 (2025).
-
 \bibitem{Bakshi2024}
 A.~Bakshi, A.~Liu, A.~Moitra, and E.~Tang,
 \textit{High-temperature Gibbs states are unentangled and efficiently preparable},
@@ -1884,6 +1879,11 @@ O.~Bratteli and D.~W.~Robinson,
 \textit{Operator Algebras and Quantum Statistical Mechanics 2},
 2nd ed., Springer, Berlin, 1997.
 
+\bibitem{Chapman2025}
+S.~Chapman, S.~Demulder, D.~A.~Galante, S.~U.~Sheorey, and O.~Shoval,
+\textit{Krylov complexity and chaos in deformed Sachdev--Ye--Kitaev models},
+Phys.\ Rev.\ B \textbf{111} (2025), 035141, arXiv:2407.09604.
+
 \bibitem{Chihara1978}
 T.~S.~Chihara,
 \textit{An Introduction to Orthogonal Polynomials},
@@ -1892,17 +1892,12 @@ Gordon and Breach, New York, 1978.
 \bibitem{Demulder2026}
 S.~Demulder, M.~Knysh, and A.~Rolph,
 \textit{Krylov exponents and power spectra for maximal quantum chaos: an EFT approach},
-J.\ High Energy Phys.\ (2026), arXiv:2508.05444.
+J.\ High Energy Phys.\ \textbf{04} (2026), 059, arXiv:2508.05444.
 
 \bibitem{Frohlich2015}
 J.~Fr\"ohlich and D.~Ueltschi,
 \textit{Some properties of correlations of quantum lattice systems in thermal equilibrium},
 J.\ Math.\ Phys.\ \textbf{56} (2015), 053302.
-
-\bibitem{Garcia2025}
-A.~M.~Garc\'ia-Garc\'ia, C.~Liu, and J.~J.~M.~Verbaarschot,
-\textit{Krylov complexity and chaos in deformed Sachdev--Ye--Kitaev models},
-Phys.\ Rev.\ B \textbf{111} (2025), 035141, arXiv:2407.09604.
 
 \bibitem{Hastings2006}
 M.~B.~Hastings and T.~Koma,
@@ -1970,14 +1965,19 @@ D.~E.~Parker, X.~Cao, A.~Avdoshkin, T.~Scaffidi, and E.~Altman,
 Phys.\ Rev.\ X \textbf{9} (2019), 041017, arXiv:1812.08657.
 
 \bibitem{Perugu2026}
-R.~Perugu et al.,
+R.~Perugu, B.~Kobrin, M.~O.~Flynn, and T.~Scaffidi,
 \textit{Krylov winding and emergent coherence in operator growth dynamics},
-Phys.\ Rev.\ Lett.\ \textbf{136}(15) (2026), arXiv:2509.25331.
+Phys.\ Rev.\ Lett.\ \textbf{136} (2026), 150402, arXiv:2509.25331.
 
 \bibitem{Qi2019}
 X.-L.~Qi and A.~Streicher,
 \textit{Quantum epidemiology: operator growth, thermal effects, and SYK},
 J.\ High Energy Phys.\ \textbf{08} (2019), 012.
+
+\bibitem{Rabinovici2025}
+E.~Rabinovici, A.~S\'anchez-Garrido, R.~Shir, and J.~Sonner,
+\textit{Krylov complexity},
+arXiv:2507.06286 (2025).
 
 \bibitem{Roberts2018}
 D.~A.~Roberts, D.~Stanford, and A.~Streicher,
