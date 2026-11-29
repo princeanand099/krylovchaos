@@ -112,7 +112,7 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
       rw [if_pos hp0, if_pos hp0, if_neg hp_ne, mul_zero, add_zero]
       rw [← Complex.ofReal_mul, ← sq, inv_pow, Real.sq_sqrt (by positivity)]
       push_cast
-      rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ N), inv_pow]
+      rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ N), one_div, inv_pow]
     · rw [if_neg hp0, if_neg hp0, mul_zero, zero_add]
       by_cases hp1 : p = bimodalBasis1 hN
       · rw [if_pos hp1, if_pos hp1, mul_one, ← Complex.ofReal_mul, ← sq, inv_pow,
@@ -632,7 +632,6 @@ lemma one_le_C_O_of_wightmanNormSq_eq_one {N : ℕ} {H O : QubitOp N}
           have h1 := congr_arg Complex.re hin
           rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h1
           norm_cast at h1
-          exact h1
         nlinarith [norm_nonneg (opToCLM U v), norm_nonneg v]
       have hUstar_norm : opNorm Uᴴ ≤ 1 := le_trans (opNorm_conjTranspose_le U) hU_norm
       have hB_norm : opNorm B ≤ opNorm O := by
@@ -1107,7 +1106,7 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
         · subst hij; simp
         · rw [if_neg hij]
           obtain ⟨x, hx⟩ := Function.ne_iff.mp hij
-          exact Finset.prod_eq_zero (Finset.mem_univ x) (by simp [Matrix.one_apply, hx])
+          exact Finset.prod_eq_zero (Finset.mem_univ x) (by generalize ha : i x = a; generalize hb : j x = b; fin_cases a <;> fin_cases b <;> simp_all)
       rw [h1]
       exact Submodule.subset_span ⟨fun _ ↦ 0, by unfold stringWeight; simp [Finset.filter_false], rfl⟩
     · unfold gibbsWightmanNormSq gibbsWightmanInner wightmanInner
