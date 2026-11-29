@@ -286,6 +286,261 @@ theorem prop_9_1_part1_concrete_2d_otoc_isLittleO
 
 /-! ### 4. Majorana Lemma 2.1(2)–(3) Arbitrary Complex `z` & Both-Sign `±i τ/4` Bounds -/
 
+private def iterCommMajorana {n : ℕ} (h : Finset (Fin (2 * n)) → QubitOp n) :
+    ∀ {k : ℕ}, (Fin k → Finset (Fin (2 * n))) → QubitOp n → QubitOp n
+  | 0, _, W => W
+  | k + 1, f, W => matComm (h (f (Fin.last k))) (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W)
+
+private def majCausalSupp {n : ℕ} (U₀ : Finset (Fin (2 * n))) :
+    ∀ {k : ℕ}, (Fin k → Finset (Fin (2 * n))) → Finset (Fin (2 * n))
+  | 0, _ => U₀
+  | k + 1, f => majCausalSupp U₀ (fun j : Fin k ↦ f j.castSucc) ∪ f (Fin.last k)
+
+private def isMajCausal {n : ℕ} (U₀ : Finset (Fin (2 * n))) :
+    ∀ {k : ℕ}, (Fin k → Finset (Fin (2 * n))) → Prop
+  | 0, _ => True
+  | k + 1, f =>
+    isMajCausal U₀ (fun j : Fin k ↦ f j.castSucc) ∧
+      (f (Fin.last k) ∩ majCausalSupp U₀ (fun j : Fin k ↦ f j.castSucc)).Nonempty
+
+private lemma majCausalSupp_card_le {n r : ℕ} (hr : 1 ≤ r)
+    (U₀ : Finset (Fin (2 * n))) :
+    ∀ {k : ℕ} (f : Fin k → Finset (Fin (2 * n))),
+      (∀ j, (f j).card ≤ r) → isMajCausal U₀ f →
+      (majCausalSupp U₀ f).card ≤ U₀.card + k * (r - 1)
+  | 0, _, _, _ => by simp [majCausalSupp]
+  | k + 1, f, hcard, ⟨hc, hne⟩ => by
+      dsimp only [majCausalSupp]
+      have ih := majCausalSupp_card_le hr U₀ (fun j : Fin k ↦ f j.castSucc)
+        (fun j ↦ hcard j.castSucc) hc
+      have hu := Finset.card_union_add_card_inter (majCausalSupp U₀ (fun j : Fin k ↦ f j.castSucc)) (f (Fin.last k))
+      have hint : 1 ≤ (majCausalSupp U₀ (fun j : Fin k ↦ f j.castSucc) ∩ f (Fin.last k)).card := by
+        rw [Finset.inter_comm]; exact Finset.card_pos.mpr hne
+      have hlast : (f (Fin.last k)).card ≤ r := hcard (Fin.last k)
+      have hmul : (k + 1) * (r - 1) = k * (r - 1) + (r - 1) := by ring
+      omega
+
+open Classical in
+private lemma majFwdCausalSum_le {n r : ℕ} (hr : 1 ≤ r)
+    (E : Finset (Finset (Fin (2 * n)))) (hcard : ∀ X ∈ E, X.card ≤ r)
+    (w : Finset (Fin (2 * n)) → ℝ) (hw : ∀ X ∈ E, 0 ≤ w X)
+    {Jsite : ℝ} (hJ : 0 ≤ Jsite)
+    (hsite : ∀ x : Fin (2 * n), ∑ X ∈ E.filter (fun X ↦ x ∈ X), w X ≤ Jsite)
+    (U₀ : Finset (Fin (2 * n))) :
+    ∀ k : ℕ,
+      (∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀), ∏ j : Fin k, w (f j)) ≤
+        (∏ j ∈ Finset.range k, ((U₀.card : ℝ) + (j : ℝ) * ((r - 1 : ℕ) : ℝ))) * Jsite ^ k := by
+  classical
+  intro k
+  induction k with
+  | zero =>
+    simp [isMajCausal]
+  | succ k ih =>
+    have hstep_X : ∀ S : Finset (Fin (2 * n)),
+        ∑ X ∈ E.filter (fun X ↦ (X ∩ S).Nonempty), w X ≤ (S.card : ℝ) * Jsite := by
+      intro S
+      calc ∑ X ∈ E.filter (fun X ↦ (X ∩ S).Nonempty), w X
+          ≤ ∑ X ∈ E.filter (fun X ↦ (X ∩ S).Nonempty), ∑ x ∈ S, if x ∈ X then w X else 0 := by
+            refine Finset.sum_le_sum fun X hX ↦ ?_
+            rcases Finset.mem_filter.mp hX with ⟨hXE, ⟨x₀, hx₀⟩⟩
+            rcases Finset.mem_inter.mp hx₀ with ⟨hx₀X, hx₀S⟩
+            calc w X = if x₀ ∈ X then w X else 0 := (if_pos hx₀X).symm
+              _ ≤ ∑ x ∈ S, if x ∈ X then w X else 0 :=
+                  Finset.single_le_sum (f := fun x ↦ if x ∈ X then w X else 0)
+                    (fun x _ ↦ by split_ifs; exact hw X hXE; exact le_rfl) hx₀S
+        _ = ∑ x ∈ S, ∑ X ∈ E.filter (fun X ↦ (X ∩ S).Nonempty), if x ∈ X then w X else 0 := Finset.sum_comm
+        _ ≤ ∑ x ∈ S, ∑ X ∈ E.filter (fun X ↦ x ∈ X), w X := by
+            refine Finset.sum_le_sum fun x _ ↦ ?_
+            rw [← Finset.sum_filter]
+            refine Finset.sum_le_sum_of_subset_of_nonneg (fun X hX ↦ ?_)
+              (fun X hX _ ↦ hw X (Finset.mem_filter.mp hX).1)
+            rcases Finset.mem_filter.mp hX with ⟨h1, h2⟩
+            exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp h1).1, h2⟩
+        _ ≤ ∑ _x ∈ S, Jsite := Finset.sum_le_sum fun x _ ↦ hsite x
+        _ = (S.card : ℝ) * Jsite := by simp
+    let domK := (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀)
+    have hsplit : ∑ f ∈ (Fintype.piFinset fun _ : Fin (k + 1) ↦ E).filter (isMajCausal U₀),
+          ∏ j : Fin (k + 1), w (f j) =
+        ∑ f' ∈ domK, (∏ j : Fin k, w (f' j)) *
+          ∑ X ∈ E.filter (fun X ↦ (X ∩ majCausalSupp U₀ f').Nonempty), w X := by
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_sigma']
+      symm
+      refine Finset.sum_bij (fun p _ ↦ Fin.snoc (α := fun _ ↦ Finset (Fin (2 * n))) p.1 p.2)
+        (fun p hp ↦ by
+          rcases Finset.mem_sigma.mp hp with ⟨hf', hX⟩
+          rcases Finset.mem_filter.mp hf' with ⟨hf'E, hf'c⟩
+          rcases Finset.mem_filter.mp hX with ⟨hXE, hXne⟩
+          refine Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun j ↦ ?_, ?_⟩
+          · refine Fin.lastCases ?_ (fun i ↦ ?_) j
+            · simpa using hXE
+            · simpa using Fintype.mem_piFinset.mp hf'E i
+          · dsimp only [isMajCausal]
+            have hcast : (fun j : Fin k ↦ Fin.snoc (α := fun _ ↦ Finset (Fin (2 * n))) p.1 p.2 j.castSucc) = p.1 := by funext i; simp
+            rw [hcast, Fin.snoc_last]; exact ⟨hf'c, hXne⟩)
+        (fun p₁ _ p₂ _ heq ↦ by
+          have h1 : p₁.1 = p₂.1 := by funext i; have := congr_fun heq i.castSucc; simpa using this
+          have h2 : p₁.2 = p₂.2 := by have := congr_fun heq (Fin.last k); simpa using this
+          exact Sigma.ext h1 (heq_of_eq h2))
+        (fun f hf ↦ by
+          rcases Finset.mem_filter.mp hf with ⟨hfE, hfc⟩
+          dsimp only [isMajCausal] at hfc
+          refine ⟨⟨fun i ↦ f i.castSucc, f (Fin.last k)⟩, ?_, ?_⟩
+          · refine Finset.mem_sigma.mpr ⟨Finset.mem_filter.mpr
+              ⟨Fintype.mem_piFinset.mpr fun i ↦ Fintype.mem_piFinset.mp hfE i.castSucc, hfc.1⟩,
+              Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mp hfE (Fin.last k), hfc.2⟩⟩
+          · funext j; refine Fin.lastCases (by simp) (fun i ↦ by simp) j)
+        (fun p _ ↦ by
+          rw [Fin.prod_univ_castSucc]; simp)
+    rw [hsplit]
+    calc ∑ f' ∈ domK, (∏ j : Fin k, w (f' j)) *
+            ∑ X ∈ E.filter (fun X ↦ (X ∩ majCausalSupp U₀ f').Nonempty), w X
+        ≤ ∑ f' ∈ domK, (∏ j : Fin k, w (f' j)) *
+            (((U₀.card : ℝ) + (k : ℝ) * ((r - 1 : ℕ) : ℝ)) * Jsite) := by
+          refine Finset.sum_le_sum fun f' hf' ↦ ?_
+          rcases Finset.mem_filter.mp hf' with ⟨hf'E, hf'c⟩
+          have hprod_nn : 0 ≤ ∏ j : Fin k, w (f' j) :=
+            Finset.prod_nonneg fun j _ ↦ hw _ (Fintype.mem_piFinset.mp hf'E j)
+          have hcard_S := majCausalSupp_card_le hr U₀ f'
+            (fun j ↦ hcard _ (Fintype.mem_piFinset.mp hf'E j)) hf'c
+          have hcard_R : ((majCausalSupp U₀ f').card : ℝ) ≤ (U₀.card : ℝ) + (k : ℝ) * ((r - 1 : ℕ) : ℝ) := by
+            exact_mod_cast hcard_S
+          exact mul_le_mul_of_nonneg_left
+            (le_trans (hstep_X (majCausalSupp U₀ f')) (mul_le_mul_of_nonneg_right hcard_R hJ)) hprod_nn
+      _ = (∑ f' ∈ domK, ∏ j : Fin k, w (f' j)) *
+            (((U₀.card : ℝ) + (k : ℝ) * ((r - 1 : ℕ) : ℝ)) * Jsite) := (Finset.sum_mul _ _ _).symm
+      _ ≤ ((∏ j ∈ Finset.range k, ((U₀.card : ℝ) + (j : ℝ) * ((r - 1 : ℕ) : ℝ))) * Jsite ^ k) *
+            (((U₀.card : ℝ) + (k : ℝ) * ((r - 1 : ℕ) : ℝ)) * Jsite) :=
+          mul_le_mul_of_nonneg_right ih (by positivity)
+      _ = (∏ j ∈ Finset.range (k + 1), ((U₀.card : ℝ) + (j : ℝ) * ((r - 1 : ℕ) : ℝ))) * Jsite ^ (k + 1) := by
+          rw [Finset.prod_range_succ, pow_succ]; ring
+
+private lemma opNorm_iterCommMajorana_le {n : ℕ} (h : Finset (Fin (2 * n)) → QubitOp n) (W : QubitOp n) :
+    ∀ {k : ℕ} (f : Fin k → Finset (Fin (2 * n))),
+      opNorm (iterCommMajorana h f W) ≤ (2 : ℝ) ^ k * (∏ j : Fin k, opNorm (h (f j))) * opNorm W
+  | 0, _ => by simp [iterCommMajorana]
+  | k + 1, f => by
+      dsimp only [iterCommMajorana]
+      have h1 : opNorm (matComm (h (f (Fin.last k))) (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W)) ≤
+          2 * opNorm (h (f (Fin.last k))) * opNorm (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W) := by
+        unfold matComm
+        have hsub : opNorm (h (f (Fin.last k)) * iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W -
+              iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W * h (f (Fin.last k))) ≤
+            opNorm (h (f (Fin.last k)) * iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W) +
+            opNorm (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W * h (f (Fin.last k))) := by
+          unfold opNorm
+          have hclm_sub : ∀ A B : QubitOp n, opToCLM (A - B) = opToCLM A - opToCLM B := fun A B ↦ by
+            ext v i; simp [opToCLM, EuclideanSpace.equiv, Matrix.sub_mulVec]
+          rw [hclm_sub]
+          exact norm_sub_le _ _
+        calc opNorm (h (f (Fin.last k)) * iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W -
+                iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W * h (f (Fin.last k)))
+            ≤ opNorm (h (f (Fin.last k)) * iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W) +
+              opNorm (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W * h (f (Fin.last k))) := hsub
+          _ ≤ opNorm (h (f (Fin.last k))) * opNorm (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W) +
+              opNorm (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W) * opNorm (h (f (Fin.last k))) :=
+              add_le_add (opNorm_mul_le _ _) (opNorm_mul_le _ _)
+          _ = 2 * opNorm (h (f (Fin.last k))) * opNorm (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W) := by ring
+      have ih := opNorm_iterCommMajorana_le h W (fun j : Fin k ↦ f j.castSucc)
+      have hprod : ∏ j : Fin (k + 1), opNorm (h (f j)) =
+          (∏ j : Fin k, opNorm (h (f j.castSucc))) * opNorm (h (f (Fin.last k))) :=
+        Fin.prod_univ_castSucc (fun j ↦ opNorm (h (f j)))
+      calc opNorm (matComm (h (f (Fin.last k))) (iterCommMajorana h (fun j : Fin k ↦ f j.castSucc) W))
+          ≤ 2 * opNorm (h (f (Fin.last k))) *
+              ((2 : ℝ) ^ k * (∏ j : Fin k, opNorm (h (f j.castSucc))) * opNorm W) :=
+            le_trans h1 (mul_le_mul_of_nonneg_left ih (mul_nonneg (by norm_num) (opNorm_nonneg _)))
+        _ = (2 : ℝ) ^ (k + 1) * (∏ j : Fin (k + 1), opNorm (h (f j))) * opNorm W := by
+            rw [hprod, pow_succ]; ring
+
+open Classical in
+/-- Causal nested-commutator expansion for even-parity `r`-local Majorana Hamiltonians
+`H = ∑ X ∈ E, h X` acting on `W ∈ majoranaSupportedSubmodule n U₀`. -/
+private lemma adPowMat_eq_sum_causal_majorana_aux {n : ℕ} (E : Finset (Finset (Fin (2 * n))))
+    (h : Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ X, h X ∈ majoranaEvenSupportedSubmodule n X)
+    {U₀ : Finset (Fin (2 * n))} {W : QubitOp n} (hW : W ∈ majoranaSupportedSubmodule n U₀) :
+    ∀ k : ℕ, adPowMat (∑ X ∈ E, h X) k W =
+      ∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀), iterCommMajorana h f W := by
+  classical
+  have hmem_zero : ∀ (k : ℕ) (f : Fin k → Finset (Fin (2 * n))),
+      (iterCommMajorana h f W ∈ majoranaSupportedSubmodule n (majCausalSupp U₀ f)) ∧
+      (¬ isMajCausal U₀ f → iterCommMajorana h f W = 0) := by
+    intro k
+    induction k with
+    | zero =>
+      intro f
+      exact ⟨by simpa [iterCommMajorana, majCausalSupp] using hW,
+        fun hnot ↦ absurd trivial hnot⟩
+    | succ k ih =>
+      intro f
+      let f' : Fin k → Finset (Fin (2 * n)) := fun j ↦ f j.castSucc
+      have ih' := ih f'
+      have hcomm_mem : matComm (h (f (Fin.last k))) (iterCommMajorana h f' W) ∈
+          majoranaSupportedSubmodule n (majCausalSupp U₀ f' ∪ f (Fin.last k)) := by
+        rw [Finset.union_comm]
+        exact majoranaSupported_comm_union (hsupp (f (Fin.last k))) ih'.1
+      refine ⟨hcomm_mem, fun hnot ↦ ?_⟩
+      dsimp only [iterCommMajorana]
+      by_cases hf' : isMajCausal U₀ f'
+      · have hlast : ¬ (f (Fin.last k) ∩ majCausalSupp U₀ f').Nonempty :=
+          fun hne ↦ hnot ⟨hf', hne⟩
+        have hdisj : Disjoint (f (Fin.last k)) (majCausalSupp U₀ f') :=
+          Finset.disjoint_iff_inter_eq_empty.mpr (Finset.not_nonempty_iff_eq_empty.mp hlast)
+        exact majoranaSupported_comm_zero hdisj (hsupp (f (Fin.last k))) ih'.1
+      · change matComm (h (f (Fin.last k))) (iterCommMajorana h f' W) = 0
+        rw [ih'.2 hf']; simp [matComm]
+  intro k
+  induction k with
+  | zero =>
+    simp [adPowMat, iterCommMajorana, isMajCausal]
+  | succ k ih =>
+    rw [adPowMat, ih]
+    have hsum_comm : ∀ (S : Finset (Fin k → Finset (Fin (2 * n)))),
+        matComm (∑ X ∈ E, h X) (∑ f ∈ S, iterCommMajorana h f W) =
+          ∑ X ∈ E, ∑ f ∈ S, matComm (h X) (iterCommMajorana h f W) := by
+      intro S
+      unfold matComm
+      rw [Finset.sum_mul, Finset.mul_sum]
+      simp_rw [Finset.mul_sum, Finset.sum_mul]
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun X _ ↦ by rw [← Finset.sum_sub_distrib]
+    rw [hsum_comm]
+    have hfull : ∑ f ∈ Fintype.piFinset (fun _ : Fin (k + 1) ↦ E), iterCommMajorana h f W =
+        ∑ f ∈ (Fintype.piFinset fun _ : Fin (k + 1) ↦ E).filter (isMajCausal U₀), iterCommMajorana h f W := by
+      symm
+      refine Finset.sum_subset (Finset.filter_subset _ _) fun f _ hnot ↦ ?_
+      exact (hmem_zero (k + 1) f).2 (fun hc ↦ hnot (Finset.mem_filter.mpr ⟨‹_›, hc⟩))
+    rw [← hfull]
+    have hinner : ∀ X ∈ E,
+        ∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀), matComm (h X) (iterCommMajorana h f W) =
+        ∑ f ∈ Fintype.piFinset (fun _ : Fin k ↦ E), matComm (h X) (iterCommMajorana h f W) := by
+      intro X _
+      refine Finset.sum_subset (Finset.filter_subset _ _) fun f _ hnot ↦ ?_
+      rw [(hmem_zero k f).2 (fun hc ↦ hnot (Finset.mem_filter.mpr ⟨‹_›, hc⟩))]
+      simp [matComm]
+    rw [Finset.sum_congr rfl hinner, ← Finset.sum_product']
+    refine Finset.sum_bij (fun p _ ↦ Fin.snoc p.2 p.1)
+      (fun p hp ↦ by
+        rcases Finset.mem_product.mp hp with ⟨hX, hf⟩
+        rw [Fintype.mem_piFinset] at hf ⊢
+        intro j; refine Fin.lastCases ?_ (fun i ↦ ?_) j
+        · simpa using hX
+        · simpa using hf i)
+      (fun p₁ _ p₂ _ heq ↦ by
+        apply Prod.ext
+        · have := congr_fun heq (Fin.last k); simpa using this
+        · funext i; have := congr_fun heq i.castSucc; simpa using this)
+      (fun f hf ↦ by
+        rw [Fintype.mem_piFinset] at hf
+        refine ⟨(f (Fin.last k), fun i ↦ f i.castSucc),
+          Finset.mem_product.mpr ⟨hf (Fin.last k), Fintype.mem_piFinset.mpr fun i ↦ hf i.castSucc⟩, ?_⟩
+        funext j; refine Fin.lastCases (by simp) (fun i ↦ by simp) j)
+      (fun p _ ↦ by
+        dsimp only [iterCommMajorana]
+        congr 1
+        · simp
+        · congr 1; funext i; simp)
+
 set_option maxHeartbeats 800000 in
 /-- **Lemma 2.1(2)–(3) (Concrete Majorana Complex `heisenbergEvol` Bound, Eqs. 2.4–2.5)**:
 For any even-parity `r`-local Majorana Hamiltonian `H = ∑ X ∈ E, h X` (`r ≥ 2`, site norm `≤ Jsite`),
@@ -339,7 +594,7 @@ theorem lemma_2_1_majorana_exp_bound_complex {n r sW : ℕ} (hr : 2 ≤ r)
     have had_le : opNorm (adPowMat (∑ X ∈ E, h X) k W) ≤
         (2 : ℝ) ^ k * (∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀),
           ∏ j : Fin k, opNorm (h (f j))) * opNorm W := by
-      rw [adPowMat_eq_sum_causal_majorana E h hsupp hW k]
+      rw [adPowMat_eq_sum_causal_majorana_aux E h hsupp hW k]
       calc opNorm (∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀), iterCommMajorana h f W)
           ≤ ∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀), opNorm (iterCommMajorana h f W) :=
             opNorm_sum_le _ _
@@ -552,11 +807,15 @@ theorem doubleWellTridiag_eigenvalues_injective (D : ℕ) (E_B : ℝ) :
   let col : Fin D → (Fin D → ℝ) := fun k r ↦ U r k
   have hcol_eig : ∀ k : Fin D, doubleWellTridiag D E_B *ᵥ col k = hL.eigenvalues k • col k := by
     intro k
-    have hmul : (doubleWellTridiag D E_B * U) = U * Matrix.diagonal hL.eigenvalues := by
-      rw [hspec, Matrix.mul_assoc, hU_orth, Matrix.mul_one]
+    have hmul : doubleWellTridiag D E_B * U = U * Matrix.diagonal hL.eigenvalues := by
+      calc doubleWellTridiag D E_B * U
+          = (U * Matrix.diagonal hL.eigenvalues * Uᵀ) * U := congrArg (· * U) hspec
+        _ = U * Matrix.diagonal hL.eigenvalues * (Uᵀ * U) := Matrix.mul_assoc _ _ _
+        _ = U * Matrix.diagonal hL.eigenvalues := by rw [hU_orth, Matrix.mul_one]
     ext r
     have h1 := congr_fun (congr_fun hmul r) k
-    simpa [col, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.mul_diagonal, Pi.smul_apply,
+    rw [Matrix.mul_diagonal] at h1
+    simpa [col, Matrix.mulVec, dotProduct, Matrix.mul_apply, Pi.smul_apply,
       smul_eq_mul, mul_comm] using h1
   have hcol_dot : ∀ k l : Fin D, col k ⬝ᵥ col l = if k = l then 1 else 0 := by
     intro k l
@@ -591,7 +850,7 @@ theorem doubleWellTridiag_eigenvalues_injective (D : ℕ) (E_B : ℝ) :
                 unfold doubleWellTridiag
                 simp only [Matrix.of_apply]
                 rw [if_neg (fun heq ↦ by have := congrArg Fin.val heq; dsimp at this; omega)]
-                rw [if_neg (by dsimp; omega)]
+                rw [if_neg (by omega)]
               rw [hzero, zero_mul]
           · intro hmem; exact absurd (Finset.mem_univ _) hmem
         have hwk : w ⟨k, hk⟩ = 0 := ih k (Nat.lt_succ_self k) hk
@@ -732,7 +991,7 @@ theorem theorem_1_1a_limsup_rate_bound_nonneg_ereal {C α : ℝ} {K : ℝ → �
     simpa using h0.add_const (2 * α)
   have hlim : Filter.Tendsto (fun t : ℝ ↦ ((max (Real.log C) 0 / t + 2 * α : ℝ) : EReal))
       Filter.atTop (nhds ((2 * α : ℝ) : EReal)) :=
-    (EReal.continuous_coe_real.tendsto (2 * α)).comp hlim_real
+    EReal.tendsto_coe.mpr hlim_real
   rw [← hlim.limsup_eq]
   exact Filter.limsup_le_limsup hbound
 
