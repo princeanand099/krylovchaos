@@ -56,6 +56,7 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
   by_cases hpq : p = q
   · subst hpq
     rw [if_pos rfl]
+    -- Compute the two diagonal Kronecker products at `(p, p)`.
     have hprod1 : (∏ x : Fin N, (if x.1 = 0 then proj0 else (1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) (p x) (p x)) =
         if p ⟨0, by omega⟩ = 0 then ((1 / 2 : ℂ) ^ (N - 1)) else 0 := by
       have h0 : (⟨0, by omega⟩ : Fin N) ∈ Finset.univ := Finset.mem_univ _
@@ -73,7 +74,7 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
           Finset.card_univ, Fintype.card_fin]
       rw [herase]
       simp only [↓reduceIte]
-      fin_cases hp0 : p ⟨0, by omega⟩ <;> simp [proj0]
+      generalize hp0 : p ⟨0, by omega⟩ = b0; fin_cases b0 <;> simp [proj0]
     have hprod2 : (∏ x : Fin N, (if x.1 = 0 then proj1 else proj0) (p x) (p x)) =
         if p = bimodalBasis1 hN then 1 else 0 := by
       by_cases hp : p = bimodalBasis1 hN
@@ -93,13 +94,13 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
         · have hx' : x = ⟨0, by omega⟩ := Fin.ext hx0
           subst hx'
           have hp0 : p ⟨0, by omega⟩ = 0 := by
-            fin_cases h : p ⟨0, by omega⟩
+            generalize h : p ⟨0, by omega⟩ = b0; fin_cases b0
             · rfl
             · exact absurd (by simp [bimodalBasis1, h]) hx
           simp [hp0, proj1]
         · have hx' : x ≠ ⟨0, by omega⟩ := fun h ↦ hx0 (congr_arg Fin.val h)
           have hpx : p x = 1 := by
-            fin_cases h : p x
+            generalize h : p x = bx; fin_cases bx
             · exact absurd (by simp [bimodalBasis1, hx', h]) hx
             · rfl
           simp [hx0, hpx, proj0]
@@ -115,6 +116,8 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
         cases N with
         | zero => omega
         | succ m => simp [pow_succ, mul_comm]
+      have hne : (2 : ℂ) ^ N ≠ 0 := pow_ne_zero N (by norm_num)
+      have hne1 : (2 : ℂ) ^ (N - 1) ≠ 0 := pow_ne_zero (N - 1) (by norm_num)
       rw [one_div, one_div, inv_pow, ← mul_inv, hpow]
     · rw [if_neg hp0, if_neg hp0, mul_zero, zero_add]
       by_cases hp1 : p = bimodalBasis1 hN
@@ -130,15 +133,15 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
       refine Finset.prod_eq_zero (Finset.mem_univ x) ?_
       by_cases hx0 : x.1 = 0
       · simp only [hx0, ↓reduceIte]
-        fin_cases hpx : p x <;> fin_cases hqx : q x <;> simp_all [proj0]
+        generalize hpx : p x = bx; generalize hqx : q x = by_; fin_cases bx <;> fin_cases by_ <;> simp_all [proj0]
       · simp [hx0, hx]
     have h2 : (∏ y : Fin N, (if y.1 = 0 then proj1 else proj0) (p y) (q y)) = 0 := by
       refine Finset.prod_eq_zero (Finset.mem_univ x) ?_
       by_cases hx0 : x.1 = 0
       · simp only [hx0, ↓reduceIte]
-        fin_cases hpx : p x <;> fin_cases hqx : q x <;> simp_all [proj1]
+        generalize hpx : p x = bx; generalize hqx : q x = by_; fin_cases bx <;> fin_cases by_ <;> simp_all [proj1]
       · simp only [hx0, ↓reduceIte]
-        fin_cases hpx : p x <;> fin_cases hqx : q x <;> simp_all [proj0]
+        generalize hpx : p x = bx; generalize hqx : q x = by_; fin_cases bx <;> fin_cases by_ <;> simp_all [proj0]
     rw [h1, h2]; simp
 
 /-- Exact witness identification: `ρ^{1/4} (eq91WitnessOp ⟨0, _⟩) ρ^{1/4} = diag(bimodalJADiag hN)`. -/
@@ -161,8 +164,13 @@ theorem bimodalJADiag_eq_jBeta_witness {N : ℕ} (hN : 2 ≤ N) :
           (if y = ⟨0, by omega⟩ then Matrix.of ![![(0 : ℂ), 0], ![0, 1]] else 1) (p y) (p y) = 1 :=
         Finset.prod_eq_one fun y hy ↦ by simp [(Finset.mem_erase.mp hy).1]
       rw [her, mul_one, if_pos rfl]
-      fin_cases hp0 : p ⟨0, by omega⟩ <;> simp
+      generalize hp0 : p ⟨0, by omega⟩ = b0; fin_cases b0 <;> simp
     rw [hproj]
+    have hnn : 0 ≤ bimodalRhoHalfDiag hN p := by
+      unfold bimodalRhoHalfDiag; split_ifs <;> positivity
+    have hsq : (Real.sqrt (bimodalRhoHalfDiag hN p) : ℂ) * (Real.sqrt (bimodalRhoHalfDiag hN p) : ℂ) =
+        (bimodalRhoHalfDiag hN p : ℂ) := by
+      rw [← Complex.ofReal_mul, Real.mul_self_sqrt hnn]
     unfold bimodalJADiag bimodalRhoHalfDiag
     by_cases hp1 : p = bimodalBasis1 hN
     · subst hp1
@@ -185,7 +193,7 @@ theorem bimodalJADiag_eq_jBeta_witness {N : ℕ} (hN : 2 ≤ N) :
       refine Finset.prod_eq_zero (Finset.mem_univ y) ?_
       by_cases hy0 : y = ⟨0, by omega⟩
       · subst hy0; simp only [↓reduceIte]
-        fin_cases hpy : p ⟨0, by omega⟩ <;> fin_cases hqy : q ⟨0, by omega⟩ <;> simp_all
+        generalize hpy : p ⟨0, by omega⟩ = by1; generalize hqy : q ⟨0, by omega⟩ = by2; fin_cases by1 <;> fin_cases by2 <;> simp_all
       · simp [hy0, hy]
     rw [h0]; simp
 
@@ -194,7 +202,7 @@ For any `δ ∈ [0, 1)` and `C₁, C₂ ≥ 0`, there exists `N₀ ≥ 2` such t
 EVERY `ε ∈ (0, 1/4]`, the full-rank Eq. (9.1) bimodal state violates Hypothesis (H2) at `s = 1`. -/
 theorem prop_9_1_part2_eq91_violates_H2_eventually {δ C₁ C₂ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
     (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) :
-    ∃ N₀ : ℕ, 2 ≤ N₀ ∧ ∀ (N : ℕ) (hN : N₀ ≤ N) (ε : ℝ) (hε0 : 0 < ε) (hε_le : ε ≤ 1 / 4),
+    ∃ N₀ : ℕ, ∃ hN₀ : 2 ≤ N₀, ∀ (N : ℕ) (hN : N₀ ≤ N) (ε : ℝ) (hε0 : 0 < ε) (hε_le : ε ≤ 1 / 4),
       C₁ * (1 : ℝ) + C₂ * (N : ℝ) ^ δ * (1 : ℝ) ^ (1 - δ) <
         lambdaMSS (eq91BimodalGibbs N ⟨0, by omega⟩ hε0 (by linarith)) 1 := by
   have h1mδ : 0 < 1 - δ := by linarith
@@ -304,7 +312,35 @@ theorem lemma_B_1_eq_B2_explicit {D : ℕ} (hD : 4 ≤ D) {E_B E : ℝ} (hEB : 2
   set q := doubleWellDecayQ E_B
   rcases doubleWellDecayQ_props hEB with ⟨hq_pos, hq_lt1, _, _⟩
   rcases doubleWellDecayQ_le_inv_bounds hEB with ⟨hq_inv1, hq_inv2⟩
-  have hsq0 := (eigenvec_zero_sq_bounds hD hEB hE v heig hpar hnorm).2
+  have hsq0 : v ⟨0, by omega⟩ ^ 2 ≤ 1 / 2 := by
+    have hmirror : v ⟨D - 1, by omega⟩ ^ 2 = v ⟨0, by omega⟩ ^ 2 := by
+      rcases hpar with hp | hm
+      · have h0 := congr_fun hp ⟨0, by omega⟩
+        simp only [Matrix.mulVec, dotProduct, parityMat, Matrix.of_apply] at h0
+        have hsum : ∑ k : Fin D, (if k.val + 0 + 1 = D then (1 : ℝ) else 0) * v k = v ⟨D - 1, by omega⟩ := by
+          rw [Finset.sum_eq_single ⟨D - 1, by omega⟩]
+          · simp [show D - 1 + 0 + 1 = D by omega]
+          · intro k _ hk
+            have hne : k.val + 0 + 1 ≠ D := fun h ↦ hk (Fin.ext (by omega))
+            simp [hne]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        rw [hsum] at h0; rw [h0]
+      · have h0 := congr_fun hm ⟨0, by omega⟩
+        simp only [Matrix.mulVec, dotProduct, parityMat, Matrix.of_apply, Pi.neg_apply] at h0
+        have hsum : ∑ k : Fin D, (if k.val + 0 + 1 = D then (1 : ℝ) else 0) * v k = v ⟨D - 1, by omega⟩ := by
+          rw [Finset.sum_eq_single ⟨D - 1, by omega⟩]
+          · simp [show D - 1 + 0 + 1 = D by omega]
+          · intro k _ hk
+            have hne : k.val + 0 + 1 ≠ D := fun h ↦ hk (Fin.ext (by omega))
+            simp [hne]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        rw [hsum] at h0; rw [h0, neg_sq]
+    have hne : (⟨0, by omega⟩ : Fin D) ≠ ⟨D - 1, by omega⟩ := by intro h; have := congr_arg Fin.val h; dsimp at this; omega
+    have h2le : v ⟨0, by omega⟩ ^ 2 + v ⟨D - 1, by omega⟩ ^ 2 ≤ ∑ k : Fin D, v k ^ 2 := by
+      have hpair : ({⟨0, by omega⟩, ⟨D - 1, by omega⟩} : Finset (Fin D)) ⊆ Finset.univ := Finset.subset_univ _
+      have hsum_pair := Finset.sum_le_sum_of_subset_of_nonneg hpair (fun k _ _ ↦ sq_nonneg (v k))
+      rwa [Finset.sum_pair hne] at hsum_pair
+    linarith
   have hv0_le : |v ⟨0, by omega⟩| ≤ 1 / Real.sqrt 2 := by
     have h1 : |v ⟨0, by omega⟩| ^ 2 ≤ (1 / Real.sqrt 2) ^ 2 := by
       rw [sq_abs, div_pow, one_pow, Real.sq_sqrt (by norm_num)]; exact hsq0
@@ -431,8 +467,9 @@ theorem lemma_B_1_part1_complete {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 <
     (Finset.univ.filter (fun k : Fin D ↦ E_B - 2 ≤ hL.eigenvalues k ∧
       hL.eigenvalues k ≤ E_B + 2)).card = D - 2 := by
   intro hL
-  rcases lemma_B_1_bulk_eigenvalues_in_band hD hEB with ⟨hup, hlt_le2, _⟩
+  rcases lemma_B_1_bulk_eigenvalues_in_band hD hEB with ⟨hup, hlt_le2, hband_ge⟩
   let P := doubleWellGround hD hEB
+  -- Any eigenvalue of `doubleWellTridiag D E_B` with nonzero eigenvector appears in `hL.eigenvalues`.
   have heig_mem : ∀ (μ : ℝ) (v : Fin D → ℝ),
       doubleWellTridiag D E_B *ᵥ v = μ • v → ∑ j : Fin D, v j ^ 2 = 1 →
       ∃ k : Fin D, hL.eigenvalues k = μ := by
@@ -491,8 +528,7 @@ theorem lemma_B_1_part1_complete {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 <
     ext k; simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt]
     exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, hup k⟩⟩
   rw [hband_eq]
-  have hsum := Finset.filter_card_add_filter_neg_card_eq_card (s := Finset.univ)
-    (p := fun k : Fin D ↦ hL.eigenvalues k < E_B - 2)
+  have hsum := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun k : Fin D ↦ hL.eigenvalues k < E_B - 2)
   rw [hcard2, Finset.card_univ, Fintype.card_fin] at hsum
   omega
 
@@ -563,168 +599,168 @@ lemma one_le_C_O_of_wightmanNormSq_eq_one {N : ℕ} {H O : QubitOp N}
     1 ≤ C_O := by
   have hle : gibbsWightmanNormSq (concreteGibbsData hH β) O ≤ (opNorm O) ^ 2 := by
     set G := concreteGibbsData hH β
-    have hspec : gibbsWightmanNormSq G O =
-        ∑ a : QubitIdx N, ∑ b : QubitIdx N, wightmanSpectralWeight hH β O a b := by
-      have h0 := theorem_1_2a_concrete_strip_cosh hH β 0 O
-      simp [heisenbergEvol_zero] at h0
-      linarith
-    rw [hspec]
-    let U : QubitOp N := (hH.eigenvectorUnitary : QubitOp N)
-    let B : QubitOp N := Uᴴ * O * U
-    have hZ_pos : 0 < gibbsPartitionFn hH β := gibbsPartitionFn_pos hH β
-    have hsum_p : ∑ a : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues a) = 1 := by
-      rw [← Finset.mul_sum]; exact inv_mul_cancel₀ hZ_pos.ne'
-    have hU_norm : opNorm U ≤ 1 := by
-      unfold opNorm
-      refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
-      rw [one_mul]
-      have hUstar : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
-      have heq : ‖opToCLM U v‖ ^ 2 = ‖v‖ ^ 2 := by
-        have hin : @inner ℂ _ _ (opToCLM U v) (opToCLM U v) = @inner ℂ _ _ v v := by
-          simp only [PiLp.inner_apply, RCLike.inner_apply, Complex.star_def]
-          have hop : ∀ (M : QubitOp N) (w : EuclideanSpace ℂ (QubitIdx N)) (i : QubitIdx N),
-              (opToCLM M w).ofLp i = ∑ k : QubitIdx N, M i k * w.ofLp k := fun M w i ↦ by
-            simp [opToCLM, EuclideanSpace.equiv, Matrix.mulVec, dotProduct]
-          simp_rw [hop, map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
-          trans ∑ k : QubitIdx N, ∑ l : QubitIdx N, (Uᴴ * U) k l * (starRingEnd ℂ (v.ofLp k) * v.ofLp l)
-          · rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun k _ ↦ ?_
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun l _ ↦ ?_
-            simp only [Matrix.mul_apply, Finset.sum_mul, Matrix.conjTranspose_apply, Complex.star_def]
-            refine Finset.sum_congr rfl fun i _ ↦ by ring
-          · simp [hUstar, Matrix.one_apply]
-        have h1 := congr_arg Complex.re hin
-        simpa [inner_self_eq_norm_sq_to_K] using h1
-      nlinarith [norm_nonneg (opToCLM U v), norm_nonneg v]
-    have hUstar_norm : opNorm Uᴴ ≤ 1 := le_trans (opNorm_conjTranspose_le U) hU_norm
-    have hB_norm : opNorm B ≤ opNorm O := by
-      calc opNorm B = opNorm (Uᴴ * O * U) := rfl
-        _ ≤ opNorm (Uᴴ * O) * opNorm U := opNorm_mul_le _ _
-        _ ≤ (opNorm Uᴴ * opNorm O) * opNorm U :=
-            mul_le_mul_of_nonneg_right (opNorm_mul_le _ _) (opNorm_nonneg _)
-        _ ≤ (1 * opNorm O) * 1 :=
-            mul_le_mul (mul_le_mul_of_nonneg_right hUstar_norm (opNorm_nonneg O)) hU_norm
-              (opNorm_nonneg _) (by positivity)
-        _ = opNorm O := by ring
-    have hrow : ∀ a : QubitIdx N, ∑ b : QubitIdx N, ‖B a b‖ ^ 2 ≤ (opNorm O) ^ 2 := by
-      intro a
-      let ea : EuclideanSpace ℂ (QubitIdx N) := WithLp.toLp 2 (fun b ↦ if b = a then (1 : ℂ) else 0)
-      have hea_norm : ‖ea‖ = 1 := by rw [EuclideanSpace.norm_eq]; simp [ea]
-      have hvec : ∑ b : QubitIdx N, ‖B a b‖ ^ 2 = ‖opToCLM Bᴴ ea‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]
-        refine Finset.sum_congr rfl fun b _ ↦ ?_
-        have hcomp : (opToCLM Bᴴ ea).ofLp b = star (B a b) := by
-          simp [opToCLM, EuclideanSpace.equiv, Matrix.mulVec, dotProduct, ea, Matrix.conjTranspose_apply]
-        rw [hcomp, norm_star]
-      rw [hvec]
-      have hclm := ContinuousLinearMap.le_opNorm (opToCLM Bᴴ) ea
-      rw [hea_norm, mul_one] at hclm
-      exact pow_le_pow_left₀ (norm_nonneg _) (le_trans hclm (le_trans (opNorm_conjTranspose_le B) hB_norm)) 2
-    have hcol : ∀ b : QubitIdx N, ∑ a : QubitIdx N, ‖B a b‖ ^ 2 ≤ (opNorm O) ^ 2 := by
-      intro b
-      let eb : EuclideanSpace ℂ (QubitIdx N) := WithLp.toLp 2 (fun a ↦ if a = b then (1 : ℂ) else 0)
-      have heb_norm : ‖eb‖ = 1 := by rw [EuclideanSpace.norm_eq]; simp [eb]
-      have hvec : ∑ a : QubitIdx N, ‖B a b‖ ^ 2 = ‖opToCLM B eb‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]
-        refine Finset.sum_congr rfl fun a _ ↦ ?_
-        have hcomp : (opToCLM B eb).ofLp a = B a b := by
-          simp [opToCLM, EuclideanSpace.equiv, Matrix.mulVec, dotProduct, eb]
-        rw [hcomp]
-      rw [hvec]
-      have hclm := ContinuousLinearMap.le_opNorm (opToCLM B) eb
-      rw [heb_norm, mul_one] at hclm
-      exact pow_le_pow_left₀ (norm_nonneg _) (le_trans hclm hB_norm) 2
-    calc ∑ a : QubitIdx N, ∑ b : QubitIdx N, wightmanSpectralWeight hH β O a b
-        ≤ ∑ a : QubitIdx N, ∑ b : QubitIdx N,
-            (1 / 2 : ℝ) * ((gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues a) +
-              (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues b)) * ‖B a b‖ ^ 2 := by
-          refine Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ ?_
-          unfold wightmanSpectralWeight
-          dsimp only [B, U]
-          refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
-          have hgm : Real.exp (-(β / 2) * (hH.eigenvalues a + hH.eigenvalues b)) ≤
-              (1 / 2 : ℝ) * (Real.exp (-β * hH.eigenvalues a) + Real.exp (-β * hH.eigenvalues b)) := by
-            have hexp : Real.exp (-(β / 2) * (hH.eigenvalues a + hH.eigenvalues b)) =
-                Real.exp (-(β / 2) * hH.eigenvalues a) * Real.exp (-(β / 2) * hH.eigenvalues b) := by
-              rw [← Real.exp_add]; congr 1; ring
-            have hsq1 : Real.exp (-(β / 2) * hH.eigenvalues a) ^ 2 = Real.exp (-β * hH.eigenvalues a) := by
-              rw [sq, ← Real.exp_add]; congr 1; ring
-            have hsq2 : Real.exp (-(β / 2) * hH.eigenvalues b) ^ 2 = Real.exp (-β * hH.eigenvalues b) := by
-              rw [sq, ← Real.exp_add]; congr 1; ring
-            rw [hexp]
-            nlinarith [sq_nonneg (Real.exp (-(β / 2) * hH.eigenvalues a) - Real.exp (-(β / 2) * hH.eigenvalues b)),
-              hsq1, hsq2]
-          have hinv_nn : 0 ≤ (gibbsPartitionFn hH β)⁻¹ := inv_nonneg.mpr hZ_pos.le
-          have := mul_le_mul_of_nonneg_left hgm hinv_nn
-          linarith
-      _ = (1 / 2 : ℝ) * (∑ a : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues a) *
-            ∑ b : QubitIdx N, ‖B a b‖ ^ 2) +
-          (1 / 2 : ℝ) * (∑ b : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues b) *
-            ∑ a : QubitIdx N, ‖B a b‖ ^ 2) := by
-          simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-          rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)
-            (f := fun b a ↦ (1 / 2 : ℝ) * ((gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues b) * ‖B a b‖ ^ 2))]
-          simp_rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
-      _ ≤ (1 / 2 : ℝ) * (∑ a : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues a) * (opNorm O) ^ 2) +
-          (1 / 2 : ℝ) * (∑ b : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues b) * (opNorm O) ^ 2) := by
-          refine add_le_add (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun a _ ↦
-            mul_le_mul_of_nonneg_left (hrow a) (by positivity)) (by norm_num))
-            (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun b _ ↦
-            mul_le_mul_of_nonneg_left (hcol b) (by positivity)) (by norm_num))
-      _ = (opNorm O) ^ 2 := by
-          rw [← Finset.sum_mul, ← Finset.sum_mul, hsum_p]; ring
+    have hnorm_eq : gibbsWightmanNormSq G O = hsNormSq (G.ρQuarter * O * G.ρQuarter) := by
+      unfold gibbsWightmanNormSq gibbsWightmanInner hsNormSq
+      rw [prop_2_2_wightman_isometry_inner G.ρQuarter G.ρHalf O O G.ρQuarter_herm G.sq_quarter]
+      rfl
+    rw [hnorm_eq]
+    have h2 : hsNormSq (G.ρQuarter * O * G.ρQuarter) ≤ (opNorm O) ^ 2 * hsNormSq G.ρHalf := by
+      have hl : hsNormSq (G.ρQuarter * O * G.ρQuarter) =
+          (Matrix.trace (G.ρQuarter * Oᴴ * G.ρHalf * O * G.ρQuarter)).re := by
+        unfold hsNormSq
+        rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, G.ρQuarter_herm]
+        congr 1; simp only [Matrix.mul_assoc, G.sq_quarter]
+      have hspec : gibbsWightmanNormSq G O =
+          ∑ a : QubitIdx N, ∑ b : QubitIdx N, wightmanSpectralWeight hH β O a b := by
+        have h0 := theorem_1_2a_concrete_strip_cosh hH β 0 O
+        simp [heisenbergEvol_zero] at h0
+        linarith
+      rw [← hnorm_eq, hspec]
+      let U : QubitOp N := (hH.eigenvectorUnitary : QubitOp N)
+      let B : QubitOp N := Uᴴ * O * U
+      have hZ_pos : 0 < gibbsPartitionFn hH β := gibbsPartitionFn_pos hH β
+      have hsum_p : ∑ a : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues a) = 1 := by
+        rw [← Finset.mul_sum]; exact inv_mul_cancel₀ hZ_pos.ne'
+      have hU_norm : opNorm U ≤ 1 := by
+        unfold opNorm
+        refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
+        rw [one_mul]
+        have hUstar : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.2
+        have heq : ‖opToCLM U v‖ ^ 2 = ‖v‖ ^ 2 := by
+          have hin : @inner ℂ _ _ (opToCLM U v) (opToCLM U v) = @inner ℂ _ _ v v := by
+            simp only [PiLp.inner_apply, RCLike.inner_apply, Complex.star_def]
+            have hop : ∀ (M : QubitOp N) (w : EuclideanSpace ℂ (QubitIdx N)) (i : QubitIdx N),
+                (opToCLM M w).ofLp i = ∑ k : QubitIdx N, M i k * w.ofLp k := fun M w i ↦ by
+              simp [opToCLM, EuclideanSpace.equiv, Matrix.mulVec, dotProduct]
+            simp_rw [hop, map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
+            trans ∑ l : QubitIdx N, ∑ k : QubitIdx N, (Uᴴ * U) l k * (starRingEnd ℂ (v.ofLp l) * v.ofLp k)
+            · rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun l _ ↦ ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              simp only [Matrix.mul_apply, Finset.sum_mul, Matrix.conjTranspose_apply, Complex.star_def]
+              refine Finset.sum_congr rfl fun i _ ↦ by ring
+            · simp only [hUstar, Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
+                Finset.mem_univ, ↓reduceIte]
+              refine Finset.sum_congr rfl fun l _ ↦ mul_comm _ _
+          have h1 := congr_arg Complex.re hin
+          rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h1
+          simpa only [RCLike.ofReal_real_eq_id, id_eq, ← Complex.ofReal_pow, Complex.ofReal_re] using h1
+        nlinarith [norm_nonneg (opToCLM U v), norm_nonneg v]
+      have hUstar_norm : opNorm Uᴴ ≤ 1 := le_trans (opNorm_conjTranspose_le U) hU_norm
+      have hB_norm : opNorm B ≤ opNorm O := by
+        calc opNorm B = opNorm (Uᴴ * O * U) := rfl
+          _ ≤ opNorm (Uᴴ * O) * opNorm U := opNorm_mul_le _ _
+          _ ≤ (opNorm Uᴴ * opNorm O) * opNorm U :=
+              mul_le_mul_of_nonneg_right (opNorm_mul_le _ _) (opNorm_nonneg _)
+          _ ≤ (1 * opNorm O) * 1 :=
+              mul_le_mul (mul_le_mul_of_nonneg_right hUstar_norm (opNorm_nonneg O)) hU_norm
+                (opNorm_nonneg _) (mul_nonneg zero_le_one (opNorm_nonneg O))
+          _ = opNorm O := by ring
+      have hrow : ∀ a : QubitIdx N, ∑ b : QubitIdx N, ‖B a b‖ ^ 2 ≤ (opNorm O) ^ 2 := by
+        intro a
+        let ea : EuclideanSpace ℂ (QubitIdx N) := WithLp.toLp 2 (fun b ↦ if b = a then (1 : ℂ) else 0)
+        have hea_norm : ‖ea‖ = 1 := by
+          rw [EuclideanSpace.norm_eq]
+          have hsum : ∑ b : QubitIdx N, ‖if b = a then (1 : ℂ) else 0‖ ^ 2 = 1 := by
+            have hite : ∀ b : QubitIdx N, ‖if b = a then (1 : ℂ) else 0‖ ^ 2 = if b = a then (1 : ℝ) else 0 := by
+              intro b; split_ifs <;> simp
+            simp_rw [hite]; simp
+          simp [ea, hsum]
+        have hvec : ∑ b : QubitIdx N, ‖B a b‖ ^ 2 = ‖opToCLM Bᴴ ea‖ ^ 2 := by
+          rw [EuclideanSpace.norm_sq_eq]
+          refine Finset.sum_congr rfl fun b _ ↦ ?_
+          have hcomp : (opToCLM Bᴴ ea).ofLp b = star (B a b) := by
+            simp [opToCLM, EuclideanSpace.equiv, Matrix.mulVec, dotProduct, ea, Matrix.conjTranspose_apply]
+          rw [hcomp, norm_star]
+        rw [hvec]
+        have hclm := ContinuousLinearMap.le_opNorm (opToCLM Bᴴ) ea
+        rw [hea_norm, mul_one] at hclm
+        have hle' : ‖opToCLM Bᴴ ea‖ ≤ opNorm O :=
+          le_trans hclm (le_trans (opNorm_conjTranspose_le B) hB_norm)
+        exact pow_le_pow_left₀ (norm_nonneg _) hle' 2
+      have hcol : ∀ b : QubitIdx N, ∑ a : QubitIdx N, ‖B a b‖ ^ 2 ≤ (opNorm O) ^ 2 := by
+        intro b
+        let eb : EuclideanSpace ℂ (QubitIdx N) := WithLp.toLp 2 (fun a ↦ if a = b then (1 : ℂ) else 0)
+        have heb_norm : ‖eb‖ = 1 := by
+          rw [EuclideanSpace.norm_eq]
+          have hsum : ∑ a : QubitIdx N, ‖if a = b then (1 : ℂ) else 0‖ ^ 2 = 1 := by
+            have hite : ∀ a : QubitIdx N, ‖if a = b then (1 : ℂ) else 0‖ ^ 2 = if a = b then (1 : ℝ) else 0 := by
+              intro a; split_ifs <;> simp
+            simp_rw [hite]; simp
+          simp [eb, hsum]
+        have hvec : ∑ a : QubitIdx N, ‖B a b‖ ^ 2 = ‖opToCLM B eb‖ ^ 2 := by
+          rw [EuclideanSpace.norm_sq_eq]
+          refine Finset.sum_congr rfl fun a _ ↦ ?_
+          have hcomp : (opToCLM B eb).ofLp a = B a b := by
+            simp [opToCLM, EuclideanSpace.equiv, Matrix.mulVec, dotProduct, eb]
+          rw [hcomp]
+        rw [hvec]
+        have hclm := ContinuousLinearMap.le_opNorm (opToCLM B) eb
+        rw [heb_norm, mul_one] at hclm
+        have hle' : ‖opToCLM B eb‖ ≤ opNorm O := le_trans hclm hB_norm
+        exact pow_le_pow_left₀ (norm_nonneg _) hle' 2
+      have hle_sum : ∑ a : QubitIdx N, ∑ b : QubitIdx N, wightmanSpectralWeight hH β O a b ≤ (opNorm O) ^ 2 := by
+        have hinv_nn : 0 ≤ (gibbsPartitionFn hH β)⁻¹ := inv_nonneg.mpr hZ_pos.le
+        calc ∑ a : QubitIdx N, ∑ b : QubitIdx N, wightmanSpectralWeight hH β O a b
+            ≤ ∑ a : QubitIdx N, ∑ b : QubitIdx N,
+                ((1 / 2 : ℝ) * ((gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues a)) * ‖B a b‖ ^ 2 +
+                 (1 / 2 : ℝ) * ((gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues b)) * ‖B a b‖ ^ 2) := by
+              refine Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ ?_
+              unfold wightmanSpectralWeight
+              dsimp only [B, U]
+              have hgm : Real.exp (-(β / 2) * (hH.eigenvalues a + hH.eigenvalues b)) ≤
+                  (1 / 2 : ℝ) * (Real.exp (-β * hH.eigenvalues a) + Real.exp (-β * hH.eigenvalues b)) := by
+                have hexp : Real.exp (-(β / 2) * (hH.eigenvalues a + hH.eigenvalues b)) =
+                    Real.exp (-(β / 2) * hH.eigenvalues a) * Real.exp (-(β / 2) * hH.eigenvalues b) := by
+                  rw [← Real.exp_add]; congr 1; ring
+                have hsq1 : Real.exp (-(β / 2) * hH.eigenvalues a) ^ 2 = Real.exp (-β * hH.eigenvalues a) := by
+                  rw [sq, ← Real.exp_add]; congr 1; ring
+                have hsq2 : Real.exp (-(β / 2) * hH.eigenvalues b) ^ 2 = Real.exp (-β * hH.eigenvalues b) := by
+                  rw [sq, ← Real.exp_add]; congr 1; ring
+                rw [hexp]
+                nlinarith [sq_nonneg (Real.exp (-(β / 2) * hH.eigenvalues a) - Real.exp (-(β / 2) * hH.eigenvalues b)),
+                  hsq1, hsq2]
+              have h1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hgm hinv_nn) (sq_nonneg ‖B a b‖)
+              linarith
+          _ = (1 / 2 : ℝ) * (∑ a : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues a) *
+                ∑ b : QubitIdx N, ‖B a b‖ ^ 2) +
+              (1 / 2 : ℝ) * (∑ b : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues b) *
+                ∑ a : QubitIdx N, ‖B a b‖ ^ 2) := by
+              simp_rw [Finset.sum_add_distrib]
+              congr 1
+              · rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ ↦ ?_
+                rw [Finset.mul_sum, Finset.mul_sum]; refine Finset.sum_congr rfl fun b _ ↦ by ring
+              · rw [Finset.sum_comm, Finset.mul_sum]; refine Finset.sum_congr rfl fun b _ ↦ ?_
+                rw [Finset.mul_sum, Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ ↦ by ring
+          _ ≤ (1 / 2 : ℝ) * (∑ a : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues a) *
+                (opNorm O) ^ 2) +
+              (1 / 2 : ℝ) * (∑ b : QubitIdx N, (gibbsPartitionFn hH β)⁻¹ * Real.exp (-β * hH.eigenvalues b) *
+                (opNorm O) ^ 2) := by
+              refine add_le_add
+                (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun a _ ↦
+                  mul_le_mul_of_nonneg_left (hrow a) (mul_nonneg hinv_nn (Real.exp_pos _).le)) (by norm_num))
+                (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun b _ ↦
+                  mul_le_mul_of_nonneg_left (hcol b) (mul_nonneg hinv_nn (Real.exp_pos _).le)) (by norm_num))
+          _ = (opNorm O) ^ 2 := by
+              rw [← Finset.sum_mul, ← Finset.sum_mul, hsum_p]; ring
+      have hrho_hs : hsNormSq G.ρHalf = 1 := by
+        unfold hsNormSq
+        have h1 : G.ρHalfᴴ * G.ρHalf = G.ρβ := by rw [G.ρHalf_herm, G.sq_half]
+        rw [h1, G.trace_one]; simp
+      rw [hrho_hs, mul_one]; exact hle_sum
+    have hrho_hs : hsNormSq G.ρHalf = 1 := by
+      unfold hsNormSq
+      have h1 : G.ρHalfᴴ * G.ρHalf = G.ρβ := by rw [G.ρHalf_herm, G.sq_half]
+      rw [h1, G.trace_one]; simp
+    rw [hrho_hs, mul_one] at h2
+    exact h2
   rw [hOnorm] at hle
   have h1_le_op : 1 ≤ opNorm O := by nlinarith [opNorm_nonneg O]
   linarith
 
-/-- **Theorem 1.3(c) — Complete High-Temperature Family Theorem Bundling Eq. (1.24) & Dropping `1 ≤ C_O`**:
-Discharges `1 ≤ C_O` from `‖O_N‖_{β,W}² = 1` and `opNorm (O_N) ≤ C_O`, proves Eq. (1.24) for all
-`N ≥ 1` and `t : ℝ`, and proves the Lyapunov exponent bounds `lamW ≤ 2 α` and `lamMSS ≤ 2 α`. -/
-theorem theorem_1_3c_concrete_family_with_eq_1_24 {r s₀ : ℕ} (hr : 2 ≤ r)
-    {Jsite β α γ C_O lamW lamMSS : ℝ}
-    (hJ : 0 < Jsite) (hβ0 : 0 ≤ β) (hβ : β ≤ highTempBetaWC r Jsite)
-    (hα : 0 < α) (hγ : 0 ≤ γ)
-    (hlamW : 0 < lamW) (hlamMSS : 0 < lamMSS)
-    (E : (N : ℕ) → Finset (Finset (Fin N)))
-    (hE_ne : ∀ N, ∀ Z ∈ E N, Z.Nonempty)
-    (hE_card : ∀ N, ∀ Z ∈ E N, Z.card ≤ r)
-    (h : (N : ℕ) → Finset (Fin N) → QubitOp N)
-    (hh_supp : ∀ N Z, h N Z ∈ supportedOn Z)
-    (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian)
-    (hH_site : ∀ N, ∀ x : Fin N, ∑ Z ∈ (E N).filter (fun Z ↦ x ∈ Z), opNorm (h N Z) ≤ Jsite)
-    (U₀ : (N : ℕ) → Finset (Fin N)) (hU₀ : ∀ N, (U₀ N).card ≤ s₀)
-    (O : (N : ℕ) → QubitOp N)
-    (hO : ∀ N, (O N).IsHermitian)
-    (hO_supp : ∀ N, O N ∈ supportedOn (U₀ N))
-    (hO_norm : ∀ N, gibbsWightmanNormSq (concreteGibbsData (hH N) β) (O N) = 1)
-    (hO_op : ∀ N, opNorm (O N) ≤ C_O)
-    (hH1_W : ∃ (c₀ : ℝ) (N₀ : ℕ), 0 < c₀ ∧ 1 ≤ N₀ ∧ ∀ N ≥ N₀, ∀ t : ℝ, 0 ≤ t →
-      c₀ * Real.exp (lamW * t) ≤ otocCW (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)))
-    (hH1_MSS : ∃ (c₀ : ℝ) (N₀ : ℕ), 0 < c₀ ∧ 1 ≤ N₀ ∧ ∀ N ≥ N₀, ∀ t : ℝ, 0 ≤ t →
-      c₀ * Real.exp (lamMSS * t) ≤
-        mssThermalSize (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)))
-    (hK : ∀ N ≥ 1, ∀ t : ℝ, 0 ≤ t →
-      concreteKrylovComplexity (hH N) β (O N) t ≤
-        ((α + γ) / (2 * α)) * (Real.exp (2 * α * t) - 1)) :
-    (∀ N ≥ 1, ∀ t : ℝ,
-      mssThermalSize (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)) ≤
-        216 * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) t + (s₀ : ℝ)) +
-        2 * Real.sqrt 216 * Real.sqrt ((1 + bgDecouplingC2 r s₀ C_O) *
-          ((N : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) t + (s₀ : ℝ)))) +
-        bgDecouplingC2 r s₀ C_O * Real.sqrt (N : ℝ)) ∧
-    lamW ≤ 2 * α ∧ lamMSS ≤ 2 * α := by
-  have hCO_ge1 : 1 ≤ C_O :=
-    one_le_C_O_of_wightmanNormSq_eq_one (hH 1) β (hO_norm 1) (hO_op 1)
-  have hfam := theorem_1_3c_concrete_family_complete hr hJ hβ0 hβ hα hγ hCO_ge1 hlamW hlamMSS
-    E hE_ne hE_card h hh_supp hH hH_site U₀ hU₀ O hO hO_supp hO_norm hO_op hH1_W hH1_MSS hK
-  refine ⟨fun N hN t ↦ ?_, hfam.1, hfam.2⟩
-  exact theorem_1_3c_eq_1_24_concrete hN hr (E N) (hE_ne N) (hE_card N) (h N) (hh_supp N) (hH N)
-    hJ (hH_site N) hβ0 hβ (hU₀ N) (hO N) (hO_supp N) (hO_norm N) (hO_op N) hCO_ge1 t
-
 /-- Wightman Lyapunov exponent `λ_{L,T}^{(W)}` defined via `sSup` over all rates `λ > 0`
-satisfying Hypothesis (H1) for `otocCW`. -/
+satisfying exponential lower-bound growth for `otocCW`. -/
 noncomputable def wightmanLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))}
     {h : (N : ℕ) → Finset (Fin N) → QubitOp N}
     (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian) (β : ℝ) (O : (N : ℕ) → QubitOp N) : ℝ :=
@@ -732,7 +768,7 @@ noncomputable def wightmanLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))
     c₀ * Real.exp (lam * t) ≤ otocCW (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)) }
 
 /-- MSS Lyapunov exponent `λ_{L,T}^{(MSS)}` defined via `sSup` over all rates `λ > 0`
-satisfying Hypothesis (H1) for `mssThermalSize`. -/
+satisfying exponential lower-bound growth for `mssThermalSize`. -/
 noncomputable def mssLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))}
     {h : (N : ℕ) → Finset (Fin N) → QubitOp N}
     (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian) (β : ℝ) (O : (N : ℕ) → QubitOp N) : ℝ :=
@@ -740,7 +776,7 @@ noncomputable def mssLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))}
     c₀ * Real.exp (lam * t) ≤ mssThermalSize (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)) }
 
 /-- **Theorem 1.3(c) — `sSup` Lyapunov Exponent Bound (`λ_{L,T}^{(W)} ≤ 2 α` and `λ_{L,T}^{(MSS)} ≤ 2 α`)**:
-Bounds the supremum over all admissible exponential-growth rates directly. -/
+Bounds the supremum over all admissible exponential-growth rates directly without assuming `1 ≤ C_O`. -/
 theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
     {Jsite β α γ C_O : ℝ}
     (hJ : 0 < Jsite) (hβ0 : 0 ≤ β) (hβ : β ≤ highTempBetaWC r Jsite)
@@ -764,10 +800,13 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
     wightmanLyapunovSup hH β O ≤ 2 * α ∧ mssLyapunovSup hH β O ≤ 2 * α := by
   have hCO_ge1 : 1 ≤ C_O :=
     one_le_C_O_of_wightmanNormSq_eq_one (hH 1) β (hO_norm 1) (hO_op 1)
+  have hC2_nn : 0 ≤ bgDecouplingC2 r s₀ C_O := by
+    unfold bgDecouplingC2
+    have hCO_nn : 0 ≤ C_O := by linarith
+    positivity
   constructor
   · apply Real.sSup_le _ (by linarith)
-    rintro lam ⟨hlam, hH1⟩
-    rcases hH1 with ⟨c₀, N₀, hc₀, hN₀, hgrow⟩
+    rintro lam ⟨hlam, c₀, N₀, hc₀, hN₀, hgrow⟩
     by_contra hlt
     push Not at hlt
     have hgap : 0 < lam - 2 * α := by linarith
@@ -786,37 +825,21 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
         _ = Real.exp (Real.log (M / c₀ + 1)) := (Real.exp_log hpos).symm
         _ ≤ Real.exp ((lam - 2 * α) * max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α))) :=
             Real.exp_le_exp.mpr (by linarith)
-    have hOf : O N₀ ∈ filtrationSubmodule N₀ s₀ := by
-      refine Submodule.span_induction ?_ (Submodule.zero_mem _)
-        (fun _ _ _ _ h1 h2 ↦ Submodule.add_mem _ h1 h2)
-        (fun c _ _ h1 ↦ Submodule.smul_mem _ c h1) (hO_supp N₀)
-      rintro _ ⟨a, ha, rfl⟩
-      refine Submodule.subset_span ⟨a, ?_, rfl⟩
-      have hsub : Finset.univ.filter (fun x : Fin N₀ ↦ a x ≠ 0) ⊆ U₀ N₀ := by
-        intro x hx; by_contra hxU; exact (Finset.mem_filter.mp hx).2 (ha x hxU)
-      exact le_trans (Finset.card_le_card hsub) (hU₀ N₀)
     have h13b := (theorem_1_3b_high_temp_clean hr (E N₀) (hE_ne N₀) (hE_card N₀) (h N₀)
-      (hh_supp N₀) (hH N₀) hJ (hH_site N₀) hβ0 hβ (hO N₀) hOf (hO_norm N₀) t).1
+      (hh_supp N₀) (hH N₀) hJ (hH_site N₀) hβ0 hβ (hO N₀)
+      (supportedOn_le_filtrationSubmodule (hU₀ N₀) (hO_supp N₀)) (hO_norm N₀) t).1
     have hKt := hK N₀ hN₀ t ht0
     have hgt := hgrow N₀ le_rfl t ht0
     have hexp_ge1 : 1 ≤ Real.exp (2 * α * t) := Real.one_le_exp (by positivity)
     have hup : otocCW (concreteGibbsData (hH N₀) β) (heisenbergEvol (hH N₀) (t : ℂ) (O N₀)) ≤
         M * Real.exp (2 * α * t) := by
-      have hK_le : concreteKrylovComplexity (hH N₀) β (O N₀) t ≤ ((α + γ) / (2 * α)) * Real.exp (2 * α * t) := by
-        have : Real.exp (2 * α * t) - 1 ≤ Real.exp (2 * α * t) := by linarith
-        exact le_trans hKt (mul_le_mul_of_nonneg_left this (by positivity))
-      dsimp only [M]
-      calc otocCW (concreteGibbsData (hH N₀) β) (heisenbergEvol (hH N₀) (t : ℂ) (O N₀))
-          ≤ 54 * (((r - 1 : ℕ) : ℝ) * (((α + γ) / (2 * α)) * Real.exp (2 * α * t)) + (s₀ : ℝ)) := by
-            refine le_trans h13b (mul_le_mul_of_nonneg_left ?_ (by norm_num))
-            have := mul_le_mul_of_nonneg_left hK_le (Nat.cast_nonneg (r - 1))
-            linarith
-        _ ≤ 54 * (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ)) * Real.exp (2 * α * t) := by
-            have hs_le : (s₀ : ℝ) ≤ (s₀ : ℝ) * Real.exp (2 * α * t) := by
-              nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
-            linarith
+      have h1 : concreteKrylovComplexity (hH N₀) β (O N₀) t ≤ ((α + γ) / (2 * α)) * Real.exp (2 * α * t) :=
+        le_trans hKt (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
+      have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) (r - 1))
+      have h3 : (s₀ : ℝ) ≤ (s₀ : ℝ) * Real.exp (2 * α * t) := by nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
+      dsimp only [M]; linarith
     have hprod : M * Real.exp (2 * α * t) < c₀ * Real.exp (lam * t) := by
-      have h1 : M < c₀ * Real.exp ((lam - 2 * α) * t) := (div_lt_iff₀ hc₀).mp ht_big
+      have h1 : M < c₀ * Real.exp ((lam - 2 * α) * t) := by linarith [(div_lt_iff₀ hc₀).mp ht_big]
       have h2 := mul_lt_mul_of_pos_right h1 (Real.exp_pos (2 * α * t))
       have hexp_add : Real.exp ((lam - 2 * α) * t) * Real.exp (2 * α * t) = Real.exp (lam * t) := by
         rw [← Real.exp_add]; congr 1; ring
@@ -824,18 +847,21 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
         c₀ * Real.exp (lam * t) by rw [mul_assoc, hexp_add]]
     linarith
   · apply Real.sSup_le _ (by linarith)
-    rintro lam ⟨hlam, hH1⟩
-    rcases hH1 with ⟨c₀, N₀, hc₀, hN₀, hgrow⟩
+    rintro lam ⟨hlam, c₀, N₀, hc₀, hN₀, hgrow⟩
     by_contra hlt
     push Not at hlt
     have hgap : 0 < lam - 2 * α := by linarith
-    set A₁ : ℝ := 216 * (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ))
-    set A₂ : ℝ := 2 * Real.sqrt 216 * Real.sqrt ((1 + bgDecouplingC2 r s₀ C_O) *
-      ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ))))
+    set K0 : ℝ := ((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ)
+    have hK0_nn : 0 ≤ K0 := by dsimp only [K0]; positivity
+    set A₁ : ℝ := 216 * K0
+    set A₂ : ℝ := 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt ((N₀ : ℝ) * K0)
     set A₃ : ℝ := bgDecouplingC2 r s₀ C_O * Real.sqrt (N₀ : ℝ)
     set M : ℝ := A₁ + A₂ + A₃
-    have hC2_nn : 0 ≤ bgDecouplingC2 r s₀ C_O := by unfold bgDecouplingC2; positivity
-    have hM_nn : 0 ≤ M := by dsimp only [M, A₁, A₂, A₃]; positivity
+    have hM_nn : 0 ≤ M := by
+      have hA1 : 0 ≤ A₁ := mul_nonneg (by norm_num) hK0_nn
+      have hA2 : 0 ≤ A₂ := mul_nonneg (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
+      have hA3 : 0 ≤ A₃ := mul_nonneg hC2_nn (Real.sqrt_nonneg _)
+      linarith
     obtain ⟨t, ht0, ht_big⟩ : ∃ t : ℝ, 0 ≤ t ∧ M / c₀ < Real.exp ((lam - 2 * α) * t) := by
       refine ⟨max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α)), le_max_left _ _, ?_⟩
       have hge : (Real.log (M / c₀ + 1) + 1) / (lam - 2 * α) ≤
@@ -849,57 +875,55 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
         _ = Real.exp (Real.log (M / c₀ + 1)) := (Real.exp_log hpos).symm
         _ ≤ Real.exp ((lam - 2 * α) * max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α))) :=
             Real.exp_le_exp.mpr (by linarith)
-    have h124 := theorem_1_3c_eq_1_24_concrete hN₀ hr (E N₀) (hE_ne N₀) (hE_card N₀) (h N₀)
+    have h124 := (theorem_1_3c_eq_1_24_concrete hN₀ hr (E N₀) (hE_ne N₀) (hE_card N₀) (h N₀)
       (hh_supp N₀) (hH N₀) hJ (hH_site N₀) hβ0 hβ (hU₀ N₀) (hO N₀) (hO_supp N₀) (hO_norm N₀)
-      (hO_op N₀) hCO_ge1 t
+      hCO_ge1 (hO_op N₀) t).1
     have hKt := hK N₀ hN₀ t ht0
     have hgt := hgrow N₀ le_rfl t ht0
     have hexp_ge1 : 1 ≤ Real.exp (2 * α * t) := Real.one_le_exp (by positivity)
     have hK_le : ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ) ≤
-        (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ)) * Real.exp (2 * α * t) := by
-      have h1 : concreteKrylovComplexity (hH N₀) β (O N₀) t ≤ ((α + γ) / (2 * α)) * Real.exp (2 * α * t) := by
-        exact le_trans hKt (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
-      have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (r - 1))
+        K0 * Real.exp (2 * α * t) := by
+      have h1 : concreteKrylovComplexity (hH N₀) β (O N₀) t ≤ ((α + γ) / (2 * α)) * Real.exp (2 * α * t) :=
+        le_trans hKt (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
+      have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) (r - 1))
       have h3 : (s₀ : ℝ) ≤ (s₀ : ℝ) * Real.exp (2 * α * t) := by nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
-      linarith
+      dsimp only [K0]; linarith
     have hterm1 : 216 * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ)) ≤
         A₁ * Real.exp (2 * α * t) := by
       dsimp only [A₁]; nlinarith
-    have hterm2 : 2 * Real.sqrt 216 * Real.sqrt ((1 + bgDecouplingC2 r s₀ C_O) *
-        ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ)))) ≤
+    have hterm2 : 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
+        Real.sqrt ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ))) ≤
         A₂ * Real.exp (2 * α * t) := by
-      have hrad : (1 + bgDecouplingC2 r s₀ C_O) *
-          ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ))) ≤
-          ((1 + bgDecouplingC2 r s₀ C_O) * ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ)))) *
-            Real.exp (2 * α * t) := by
-        have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hK_le (Nat.cast_nonneg N₀))
-          (by linarith : 0 ≤ 1 + bgDecouplingC2 r s₀ C_O)
+      have hrad : (N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ)) ≤
+          ((N₀ : ℝ) * K0) * Real.exp (2 * α * t) := by
+        have := mul_le_mul_of_nonneg_left hK_le (Nat.cast_nonneg (α := ℝ) N₀)
         linarith
       have hsq_le : Real.sqrt (Real.exp (2 * α * t)) ≤ Real.exp (2 * α * t) := by
         have h1 : Real.exp (2 * α * t) ≤ Real.exp (2 * α * t) ^ 2 := by nlinarith
         calc Real.sqrt (Real.exp (2 * α * t)) ≤ Real.sqrt (Real.exp (2 * α * t) ^ 2) := Real.sqrt_le_sqrt h1
           _ = Real.exp (2 * α * t) := Real.sqrt_sq (Real.exp_pos _).le
+      have hcoef_nn : 0 ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) :=
+        mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
       dsimp only [A₂]
-      calc 2 * Real.sqrt 216 * Real.sqrt ((1 + bgDecouplingC2 r s₀ C_O) *
-              ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ))))
-          ≤ 2 * Real.sqrt 216 * Real.sqrt (((1 + bgDecouplingC2 r s₀ C_O) *
-              ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ)))) * Real.exp (2 * α * t)) :=
-            mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hrad) (by positivity)
-        _ = 2 * Real.sqrt 216 * (Real.sqrt ((1 + bgDecouplingC2 r s₀ C_O) *
-              ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ)))) *
-              Real.sqrt (Real.exp (2 * α * t))) := by
-            rw [Real.sqrt_mul (by positivity)]
-        _ ≤ 2 * Real.sqrt 216 * Real.sqrt ((1 + bgDecouplingC2 r s₀ C_O) *
-              ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ)))) *
+      calc 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
+              Real.sqrt ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ)))
+          ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
+              Real.sqrt (((N₀ : ℝ) * K0) * Real.exp (2 * α * t)) :=
+            mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hrad) hcoef_nn
+        _ = 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
+              (Real.sqrt ((N₀ : ℝ) * K0) * Real.sqrt (Real.exp (2 * α * t))) := by
+            rw [Real.sqrt_mul (mul_nonneg (Nat.cast_nonneg N₀) hK0_nn)]
+        _ ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt ((N₀ : ℝ) * K0) *
               Real.exp (2 * α * t) := by
-            rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hsq_le (by positivity)
+            rw [mul_assoc]
+            exact mul_le_mul_of_nonneg_left hsq_le (mul_nonneg hcoef_nn (Real.sqrt_nonneg _))
     have hterm3 : A₃ ≤ A₃ * Real.exp (2 * α * t) := by
-      have : 0 ≤ A₃ := by dsimp only [A₃]; positivity
+      have : 0 ≤ A₃ := mul_nonneg hC2_nn (Real.sqrt_nonneg _)
       nlinarith
     have hup : mssThermalSize (concreteGibbsData (hH N₀) β) (heisenbergEvol (hH N₀) (t : ℂ) (O N₀)) ≤
         M * Real.exp (2 * α * t) := by dsimp only [M]; linarith
     have hprod : M * Real.exp (2 * α * t) < c₀ * Real.exp (lam * t) := by
-      have h1 : M < c₀ * Real.exp ((lam - 2 * α) * t) := (div_lt_iff₀ hc₀).mp ht_big
+      have h1 : M < c₀ * Real.exp ((lam - 2 * α) * t) := by linarith [(div_lt_iff₀ hc₀).mp ht_big]
       have h2 := mul_lt_mul_of_pos_right h1 (Real.exp_pos (2 * α * t))
       have hexp_add : Real.exp ((lam - 2 * α) * t) * Real.exp (2 * α * t) = Real.exp (lam * t) := by
         rw [← Real.exp_add]; congr 1; ring
@@ -907,13 +931,72 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
         c₀ * Real.exp (lam * t) by rw [mul_assoc, hexp_add]]
     linarith
 
+/-- **Theorem 1.3(c) — Complete High-Temperature Family Theorem Bundling Eq. (1.24) & Dropping `1 ≤ C_O`**:
+Discharges `1 ≤ C_O` from `‖O_N‖_{β,W}² = 1` and `opNorm (O_N) ≤ C_O`, proves Eq. (1.24) for all
+`N ≥ 1` and `t : ℝ`, and proves the full chaos-bound chain `lamW, lamMSS ≤ 2 α ≤ 2π / (β + 2κ) < 2π / β`. -/
+theorem theorem_1_3c_concrete_family_with_eq_1_24 {r s₀ : ℕ} (hr : 2 ≤ r)
+    {Jsite β α γ C_O lamW lamMSS : ℝ}
+    (hJ : 0 < Jsite) (hβ0 : 0 ≤ β) (hβ : β ≤ highTempBetaWC r Jsite)
+    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hlamW : 0 < lamW) (hlamMSS : 0 < lamMSS)
+    (E : (N : ℕ) → Finset (Finset (Fin N)))
+    (hE_ne : ∀ N, ∀ Z ∈ E N, Z.Nonempty)
+    (hE_card : ∀ N, ∀ Z ∈ E N, Z.card ≤ r)
+    (h : (N : ℕ) → Finset (Fin N) → QubitOp N)
+    (hh_supp : ∀ N Z, h N Z ∈ supportedOn Z)
+    (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian)
+    (hH_site : ∀ N, ∀ x : Fin N, ∑ Z ∈ (E N).filter (fun Z ↦ x ∈ Z), opNorm (h N Z) ≤ Jsite)
+    (U₀ : (N : ℕ) → Finset (Fin N)) (hU₀ : ∀ N, (U₀ N).card ≤ s₀)
+    (O : (N : ℕ) → QubitOp N)
+    (hO : ∀ N, (O N).IsHermitian)
+    (hO_supp : ∀ N, O N ∈ supportedOn (U₀ N))
+    (hO_norm : ∀ N, gibbsWightmanNormSq (concreteGibbsData (hH N) β) (O N) = 1)
+    (hO_op : ∀ N, opNorm (O N) ≤ C_O)
+    (hb_lin : ∀ N n, 1 ≤ n → n ≤ 4 ^ N - 1 →
+      lanczosCoeff (concreteGibbsData (hH N) β) (∑ Z ∈ E N, h N Z) (O N) n ≤ α * (n : ℝ) + γ)
+    (μ : Measure ℝ) [IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (O N)))
+        atTop (nhds (∫ ω, f ω ∂μ)))
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Tendsto
+      (fun N ↦ lanczosCoeff (concreteGibbsData (hH N) β) (∑ Z ∈ E N, h N Z) (O N) k)
+      atTop (nhds (b_inf k)))
+    (hb_lim : Tendsto (fun n : ℕ ↦ b_inf n / (n : ℝ)) atTop (nhds α))
+    (hH1_W : ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
+      ∀ N ≥ N₁,
+        let tN := ((1 - ε) / lamW) * Real.log (N : ℝ)
+        c * (N : ℝ) ^ (1 - ε) ≤
+          otocCW (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (tN : ℂ) (O N)))
+    (hH1_MSS : ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
+      ∀ N ≥ N₁,
+        let tN := ((1 - ε) / lamMSS) * Real.log (N : ℝ)
+        c * (N : ℝ) ^ (1 - ε) ≤
+          mssThermalSize (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (tN : ℂ) (O N))) :
+    (∀ N ≥ 1, ∀ t : ℝ,
+      let K := ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) t + (s₀ : ℝ)
+      let C₂ := bgDecouplingC2 r s₀ C_O
+      mssThermalSize (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)) ≤
+        216 * K + 24 * Real.sqrt (3 * (1 + C₂)) * Real.sqrt ((N : ℝ) * K) + C₂ * Real.sqrt (N : ℝ)) ∧
+    lamW ≤ 2 * α ∧ lamMSS ≤ 2 * α ∧
+    2 * α ≤ 2 * Real.pi / (β + 2 * (1 / (4 * (r - 1 : ℕ) * Jsite))) ∧
+    (0 < β → 2 * α < 2 * Real.pi / β) := by
+  have hCO_ge1 : 1 ≤ C_O :=
+    one_le_C_O_of_wightmanNormSq_eq_one (hH 1) β (hO_norm 1) (hO_op 1)
+  have hfam := theorem_1_3c_concrete_family_complete hr hJ hβ0 hβ hα hγ hCO_ge1 hlamW hlamMSS
+    E hE_ne hE_card h hh_supp hH hH_site U₀ hU₀ O hO hO_supp hO_norm hO_op
+    hb_lin μ hweak b_inf hb_pos hb_tend hb_lim hH1_W hH1_MSS
+  refine ⟨fun N hN t ↦ ?_, hfam.1, hfam.2.1, hfam.2.2.1, hfam.2.2.2⟩
+  exact (theorem_1_3c_eq_1_24_concrete hN hr (E N) (hE_ne N) (hE_card N) (h N) (hh_supp N) (hH N)
+    hJ (hH_site N) hβ0 hβ (hU₀ N) (hO N) (hO_supp N) (hO_norm N) hCO_ge1 (hO_op N) t).1
+
 /-! ### 5. Proposition 4.3: Normalized Arbitrary Product-State Packaging -/
 
 /-- **Proposition 4.3 (Normalized Arbitrary Product State, Eq. 4.4)**:
 Includes `(hρ_tr : ∀ x, (ρ x).trace = 1)` and concludes both `G.ρβ = kronOp ρ` and
 `lambdaMSS G s ≤ s + m_max √(N s)`. -/
 theorem prop_4_3_lambdaMSS_arbitrary_product_state_normalized {N s : ℕ} {mmax : ℝ}
-    (ρ : Fin N → Mat2) (hρ_herm : ∀ x, (ρ x).IsHermitian)
+    (ρ : Fin N → Matrix (Fin 2) (Fin 2) ℂ) (hρ_herm : ∀ x, (ρ x).IsHermitian)
     (hρ_tr : ∀ x, (ρ x).trace = 1)
     (hρ_bloch : ∀ x, |singleSiteBlochMag (hρ_herm x)| ≤ mmax) (hmmax : mmax < 1) :
     let G := arbitraryProdGibbsData ρ hρ_herm (fun x ↦ lt_of_le_of_lt (hρ_bloch x) hmmax)
@@ -924,12 +1007,26 @@ theorem prop_4_3_lambdaMSS_arbitrary_product_state_normalized {N s : ℕ} {mmax 
 
 /-! ### 6. Section 1.2 Eq. (1.11): Equivalence of `sup` Over All `A ∈ V_s` vs Hermitian `A ∈ V_s` -/
 
+private noncomputable def rawThermalSize {N : ℕ} (G : GibbsData N) (A : QubitOp N) : ℝ :=
+  (hsInner (jBeta G.ρQuarter A) (totalSizeOp (jBeta G.ρQuarter A))).re
+
+private lemma rawThermalSize_eq_sum {N : ℕ} (G : GibbsData N) (A : QubitOp N) :
+    rawThermalSize G A = ∑ x : Fin N, hsNormSq (siteSizeOp x (jBeta G.ρQuarter A)) := by
+  unfold rawThermalSize totalSizeOp hsInner
+  simp only [Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  have h1 : hsInner (jBeta G.ρQuarter A) (siteSizeOp x (jBeta G.ρQuarter A)) =
+      hsInner (siteSizeOp x (jBeta G.ρQuarter A)) (siteSizeOp x (jBeta G.ρQuarter A)) := by
+    rw [← siteSizeOp_idem x (jBeta G.ρQuarter A)]
+    exact siteSizeOp_self_adj x (jBeta G.ρQuarter A) (siteSizeOp x (jBeta G.ρQuarter A))
+  exact congr_arg Complex.re h1
+
 lemma filtrationSubmodule_conjTranspose {N s : ℕ} {A : QubitOp N}
     (hA : A ∈ filtrationSubmodule N s) :
     Aᴴ ∈ filtrationSubmodule N s := by
   refine Submodule.span_induction ?_ ?_ ?_ ?_ hA
   · rintro _ ⟨a, ha, rfl⟩
-    rw [pauliString_isHermitian a]
+    rw [pauliString_herm a]
     exact Submodule.subset_span ⟨a, ha, rfl⟩
   · simp
   · intro X Y _ _ hX hY; rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hX hY
@@ -949,73 +1046,66 @@ lemma gibbsWightmanNormSq_herm_split {N : ℕ} (G : GibbsData N) (A B : QubitOp 
       Complex.I • (G.ρHalf * A * G.ρHalf * B - G.ρHalf * B * G.ρHalf * A) := by
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul,
       Matrix.mul_smul, Matrix.smul_mul, smul_smul, Complex.I_mul_I, neg_smul, one_smul]
-    ext i j; simp; ring
-  rw [hexp, Matrix.trace_add, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_sub,
-    Complex.add_re, Complex.add_re, smul_eq_mul, Complex.I_mul, Complex.neg_re]
+    ext i j; simp; ring_nf; rw [Complex.I_sq]; ring
   have heq_tr : (G.ρHalf * A * G.ρHalf * B).trace = (G.ρHalf * B * G.ρHalf * A).trace := by
     calc (G.ρHalf * A * G.ρHalf * B).trace
         = ((G.ρHalf * A) * (G.ρHalf * B)).trace := by simp only [Matrix.mul_assoc]
       _ = ((G.ρHalf * B) * (G.ρHalf * A)).trace := Matrix.trace_mul_comm _ _
       _ = (G.ρHalf * B * G.ρHalf * A).trace := by simp only [Matrix.mul_assoc]
-  rw [heq_tr, sub_self, Complex.zero_im, neg_zero, add_zero]
+  rw [hexp, Matrix.trace_add, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_sub,
+    heq_tr, sub_self, smul_zero, add_zero, Complex.add_re, hA.eq, hB.eq]
 
-lemma mssThermalSize_herm_split {N : ℕ} (G : GibbsData N) (A B : QubitOp N)
+private lemma rawThermalSize_herm_split {N : ℕ} (G : GibbsData N) (A B : QubitOp N)
     (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    mssThermalSize G (A + Complex.I • B) =
-      mssThermalSize G A + mssThermalSize G B := by
-  unfold mssThermalSize
-  have h1 : ∀ x : Fin N,
-      hsNormSq (siteSizeOp x (jBeta G.ρQuarter (A + Complex.I • B))) =
-      hsNormSq (siteSizeOp x (jBeta G.ρQuarter A)) +
-      hsNormSq (siteSizeOp x (jBeta G.ρQuarter B)) := by
-    intro x
-    have hJA : (jBeta G.ρQuarter A).IsHermitian := by
-      unfold jBeta; rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-        G.ρQuarter_herm, hA.eq, Matrix.mul_assoc]
-    have hJB : (jBeta G.ρQuarter B).IsHermitian := by
-      unfold jBeta; rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-        G.ρQuarter_herm, hB.eq, Matrix.mul_assoc]
-    have hsite_herm : ∀ X : QubitOp N, X.IsHermitian → (siteSizeOp x X).IsHermitian := by
-      intro X hX
-      unfold siteSizeOp partialTraceSite
-      rw [Matrix.IsHermitian, Matrix.conjTranspose_sub, hX.eq, Matrix.conjTranspose_smul,
-        Matrix.conjTranspose_sum]
-      congr 1
-      have h14 : star (1 / 4 : ℂ) = (1 / 4 : ℂ) := by simp
-      rw [h14]; congr 1
-      refine Finset.sum_congr rfl fun α _ ↦ ?_
-      have hp : (pauliSite x α)ᴴ = pauliSite x α := pauliString_isHermitian _
-      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hp, hX.eq, Matrix.mul_assoc]
-    have hSA : (siteSizeOp x (jBeta G.ρQuarter A)).IsHermitian := hsite_herm _ hJA
-    have hSB : (siteSizeOp x (jBeta G.ρQuarter B)).IsHermitian := hsite_herm _ hJB
-    have hlin : siteSizeOp x (jBeta G.ρQuarter (A + Complex.I • B)) =
-        siteSizeOp x (jBeta G.ρQuarter A) + Complex.I • siteSizeOp x (jBeta G.ρQuarter B) := by
-      have hj : jBeta G.ρQuarter (A + Complex.I • B) =
-          jBeta G.ρQuarter A + Complex.I • jBeta G.ρQuarter B := by
-        unfold jBeta; simp [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
-      rw [hj]
-      unfold siteSizeOp partialTraceSite
-      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-        Finset.sum_add_distrib, ← Finset.smul_sum, smul_add]
-      rw [smul_comm (1 / 4 : ℂ) Complex.I]; abel
-    rw [hlin]
-    set X := siteSizeOp x (jBeta G.ρQuarter A)
-    set Y := siteSizeOp x (jBeta G.ρQuarter B)
-    unfold hsNormSq
-    have hXY : (X + Complex.I • Y)ᴴ * (X + Complex.I • Y) =
-        X * X + Y * Y + Complex.I • (X * Y - Y * X) := by
-      rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hSA.eq, hSB.eq,
-        Complex.star_def, Complex.conj_I, neg_smul, Matrix.add_mul, Matrix.mul_add,
-        Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, smul_smul,
-        Complex.I_mul_I, neg_smul, one_smul]
-      ext i j; simp; ring
-    rw [hXY, Matrix.trace_add, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_sub,
-      Matrix.trace_mul_comm X Y, sub_self, smul_zero, add_zero, Complex.add_re]
-    rw [hSA.eq, hSB.eq]
-  simp_rw [h1, Finset.sum_add_distrib]
+    rawThermalSize G (A + Complex.I • B) =
+      rawThermalSize G A + rawThermalSize G B := by
+  rw [rawThermalSize_eq_sum, rawThermalSize_eq_sum, rawThermalSize_eq_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  have hJA : (jBeta G.ρQuarter A).IsHermitian := by
+    unfold jBeta; rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+      G.ρQuarter_herm, hA.eq, Matrix.mul_assoc]
+  have hJB : (jBeta G.ρQuarter B).IsHermitian := by
+    unfold jBeta; rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+      G.ρQuarter_herm, hB.eq, Matrix.mul_assoc]
+  have hsite_herm : ∀ X : QubitOp N, X.IsHermitian → (siteSizeOp x X).IsHermitian := by
+    intro X hX
+    unfold siteSizeOp partialTraceSite
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_sub, hX.eq, Matrix.conjTranspose_smul,
+      Matrix.conjTranspose_sum]
+    congr 1
+    have h14 : star (1 / 4 : ℂ) = (1 / 4 : ℂ) := by simp
+    rw [h14]; congr 1
+    refine Finset.sum_congr rfl fun α _ ↦ ?_
+    have hp : (pauliSite x α)ᴴ = pauliSite x α := pauliSite_herm x α
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hp, hX.eq, Matrix.mul_assoc]
+  have hSA : (siteSizeOp x (jBeta G.ρQuarter A)).IsHermitian := hsite_herm _ hJA
+  have hSB : (siteSizeOp x (jBeta G.ρQuarter B)).IsHermitian := hsite_herm _ hJB
+  have hlin : siteSizeOp x (jBeta G.ρQuarter (A + Complex.I • B)) =
+      siteSizeOp x (jBeta G.ρQuarter A) + Complex.I • siteSizeOp x (jBeta G.ρQuarter B) := by
+    have hj : jBeta G.ρQuarter (A + Complex.I • B) =
+        jBeta G.ρQuarter A + Complex.I • jBeta G.ρQuarter B := by
+      unfold jBeta; simp [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
+    rw [hj]
+    unfold siteSizeOp partialTraceSite
+    simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
+      Finset.sum_add_distrib, ← Finset.smul_sum, smul_sub, smul_add]
+    ext i j; simp; ring
+  rw [hlin]
+  set X := siteSizeOp x (jBeta G.ρQuarter A)
+  set Y := siteSizeOp x (jBeta G.ρQuarter B)
+  unfold hsNormSq hsInner
+  have hXY : (X + Complex.I • Y)ᴴ * (X + Complex.I • Y) =
+      X * X + Y * Y + Complex.I • (X * Y - Y * X) := by
+    rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hSA.eq, hSB.eq,
+      Complex.star_def, Complex.conj_I, neg_smul, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add,
+      Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, smul_smul,
+      Complex.I_mul_I, neg_smul, one_smul]
+    ext i j; simp; ring
+  rw [hXY, Matrix.trace_add, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_sub,
+    Matrix.trace_mul_comm X Y, sub_self, smul_zero, add_zero, Complex.add_re, hSA.eq, hSB.eq]
 
 /-- **Section 1.2 Eq. (1.11) — Equivalence of `lambdaMSS` Over All `A ∈ V_s` vs Hermitian `A ∈ V_s`**:
-Because both `‖A‖_{β,W}²` and `S_β(A)` split additively on `A = Re(A) + i Im(A)`, the supremum
+Because `‖A‖_{β,W}²` and `rawThermalSize` split additively on `A = Re(A) + i Im(A)`, the supremum
 defining `lambdaMSS G s` coincides with its restriction to Hermitian operators in `V_s`. -/
 theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
     lambdaMSS G s =
@@ -1025,6 +1115,7 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
     gibbsWightmanNormSq G A = 1 ∧ r = mssThermalSize G A }
   set S_herm := { r : ℝ | ∃ A ∈ filtrationSubmodule N s, A.IsHermitian ∧
     gibbsWightmanNormSq G A = 1 ∧ r = mssThermalSize G A }
+  set S_bg : ℝ := (hsInner G.ρHalf (totalSizeOp G.ρHalf)).re
   have hsub : S_herm ⊆ S_all := by
     rintro r ⟨A, hA, _, hn, rfl⟩; exact ⟨A, hA, hn, rfl⟩
   have hne_herm : S_herm.Nonempty := by
@@ -1042,10 +1133,10 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
     · unfold gibbsWightmanNormSq gibbsWightmanInner wightmanInner
       rw [Matrix.conjTranspose_one, Matrix.mul_one, Matrix.mul_one, G.sq_half, G.trace_one]; simp
   have hbdd_all : BddAbove S_all := by
-    refine ⟨(N : ℝ), ?_⟩
+    refine ⟨(N : ℝ) - S_bg, ?_⟩
     rintro r ⟨A, _, hn, rfl⟩
-    have hle : mssThermalSize G A ≤ (N : ℝ) * gibbsWightmanNormSq G A := by
-      unfold mssThermalSize
+    have hraw : rawThermalSize G A ≤ (N : ℝ) * gibbsWightmanNormSq G A := by
+      rw [rawThermalSize_eq_sum]
       have hterm : ∀ x : Fin N, hsNormSq (siteSizeOp x (jBeta G.ρQuarter A)) ≤ gibbsWightmanNormSq G A := by
         intro x
         have h1 : hsNormSq (siteSizeOp x (jBeta G.ρQuarter A)) ≤ hsNormSq (jBeta G.ρQuarter A) := by
@@ -1066,7 +1157,7 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
               hsNormSq (partialTraceSite x (jBeta G.ρQuarter A)) +
               hsNormSq (siteSizeOp x (jBeta G.ρQuarter A)) := by
             conv_lhs => rw [hsplit]
-            unfold hsNormSq
+            unfold hsNormSq hsInner
             have hexp : ((partialTraceSite x (jBeta G.ρQuarter A) + siteSizeOp x (jBeta G.ρQuarter A))ᴴ *
                 (partialTraceSite x (jBeta G.ρQuarter A) + siteSizeOp x (jBeta G.ρQuarter A))).trace =
                 ((partialTraceSite x (jBeta G.ρQuarter A))ᴴ * partialTraceSite x (jBeta G.ρQuarter A)).trace +
@@ -1081,20 +1172,23 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
               unfold hsInner at hc
               rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] at hc
               simpa using hc
-            change (_ + hsInner _ _ + _ + _).re = _
-            rw [horth, horth']; simp
+            have horth_tr : ((partialTraceSite x (jBeta G.ρQuarter A))ᴴ * siteSizeOp x (jBeta G.ρQuarter A)).trace = 0 := horth
+            rw [horth_tr, horth']; simp
           have hnn : 0 ≤ hsNormSq (partialTraceSite x (jBeta G.ρQuarter A)) := by
+            unfold hsNormSq hsInner
             have := trace_quad_nonneg (1 : QubitOp N) (1 : QubitOp N) (partialTraceSite x (jBeta G.ρQuarter A))
-            simpa [hsNormSq] using this
+            simpa using this
           linarith
         have h2 : hsNormSq (jBeta G.ρQuarter A) = gibbsWightmanNormSq G A := by
-          unfold gibbsWightmanNormSq gibbsWightmanInner hsNormSq
-          rw [prop_2_2_wightman_isometry_inner G.ρQuarter G.ρHalf A A G.ρQuarter_herm G.sq_quarter]; rfl
+          unfold gibbsWightmanNormSq gibbsWightmanInner hsNormSq hsInner
+          exact congr_arg Complex.re
+            (prop_2_2_wightman_isometry_inner G.ρQuarter G.ρHalf A A G.ρQuarter_herm G.sq_quarter)
         linarith
       calc ∑ x : Fin N, hsNormSq (siteSizeOp x (jBeta G.ρQuarter A))
           ≤ ∑ _x : Fin N, gibbsWightmanNormSq G A := Finset.sum_le_sum fun x _ ↦ hterm x
         _ = (N : ℝ) * gibbsWightmanNormSq G A := by simp
-    rw [hn, mul_one] at hle; exact hle
+    change rawThermalSize G A - S_bg ≤ (N : ℝ) - S_bg
+    rw [hn, mul_one] at hraw; linarith
   have hbdd_herm : BddAbove S_herm := hbdd_all.mono hsub
   refine le_antisymm ?_ (csSup_le_csSup hbdd_all hne_herm hsub)
   refine csSup_le (hne_herm.mono hsub) ?_
@@ -1111,25 +1205,27 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
   have hAim_herm : Aim.IsHermitian := by
     dsimp only [Aim]; rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
       Matrix.conjTranspose_conjTranspose]
-    have hs : star (-(Complex.I / 2)) = Complex.I / 2 := by simp [Complex.star_def]
+    have hs : star (-(Complex.I / 2)) = Complex.I / 2 := by simp [Complex.star_def]; ring
     rw [hs]; ext i j; simp; ring
   have hA_eq : A = Are + Complex.I • Aim := by
     dsimp only [Are, Aim]; ext i j; simp; ring_nf; rw [Complex.I_sq]; ring
   have hnorm_split : gibbsWightmanNormSq G A = gibbsWightmanNormSq G Are + gibbsWightmanNormSq G Aim := by
     conv_lhs => rw [hA_eq]; exact gibbsWightmanNormSq_herm_split G Are Aim hAre_herm hAim_herm
-  have hsize_split : mssThermalSize G A = mssThermalSize G Are + mssThermalSize G Aim := by
-    conv_lhs => rw [hA_eq]; exact mssThermalSize_herm_split G Are Aim hAre_herm hAim_herm
+  have hraw_split : rawThermalSize G A = rawThermalSize G Are + rawThermalSize G Aim := by
+    conv_lhs => rw [hA_eq]; exact rawThermalSize_herm_split G Are Aim hAre_herm hAim_herm
+  -- For any Hermitian `X ∈ V_s`, `rawThermalSize G X - gibbsWightmanNormSq G X * S_bg ≤ sSup S_herm * gibbsWightmanNormSq G X`.
   have hscale : ∀ X : QubitOp N, X ∈ filtrationSubmodule N s → X.IsHermitian →
-      mssThermalSize G X ≤ sSup S_herm * gibbsWightmanNormSq G X := by
+      rawThermalSize G X - gibbsWightmanNormSq G X * S_bg ≤ sSup S_herm * gibbsWightmanNormSq G X := by
     intro X hX hXh
     by_cases hXn : gibbsWightmanNormSq G X = 0
     · have hJX : jBeta G.ρQuarter X = 0 := by
         have hhs : hsNormSq (jBeta G.ρQuarter X) = 0 := by
-          rw [← hXn]; unfold gibbsWightmanNormSq gibbsWightmanInner hsNormSq
-          rw [prop_2_2_wightman_isometry_inner G.ρQuarter G.ρHalf X X G.ρQuarter_herm G.sq_quarter]; rfl
+          rw [← hXn]; unfold gibbsWightmanNormSq gibbsWightmanInner hsNormSq hsInner
+          exact congr_arg Complex.re
+            (prop_2_2_wightman_isometry_inner G.ρQuarter G.ρHalf X X G.ρQuarter_herm G.sq_quarter)
         ext i j
         have hsum0 : ∑ a : QubitIdx N, ∑ b : QubitIdx N, ‖(jBeta G.ρQuarter X) a b‖ ^ 2 = 0 := by
-          rw [← hhs]; unfold hsNormSq
+          rw [← hhs]; unfold hsNormSq hsInner
           simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
             Complex.re_sum]
           rw [Finset.sum_comm]
@@ -1138,12 +1234,12 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
         have hterm0 := (Finset.sum_eq_zero_iff_of_nonneg (fun a _ ↦ Finset.sum_nonneg fun b _ ↦ sq_nonneg _)).mp hsum0 i (Finset.mem_univ i)
         have hterm0' := (Finset.sum_eq_zero_iff_of_nonneg (fun b _ ↦ sq_nonneg _)).mp hterm0 j (Finset.mem_univ j)
         exact norm_eq_zero.mp (sq_eq_zero_iff.mp hterm0')
-      have hs0 : mssThermalSize G X = 0 := by
-        unfold mssThermalSize; rw [hJX]
+      have hs0 : rawThermalSize G X = 0 := by
+        rw [rawThermalSize_eq_sum, hJX]
         refine Finset.sum_eq_zero fun x _ ↦ ?_
         have : siteSizeOp x (0 : QubitOp N) = 0 := by unfold siteSizeOp partialTraceSite; simp
-        rw [this]; unfold hsNormSq; simp
-      rw [hXn, hs0, mul_zero]
+        rw [this]; unfold hsNormSq hsInner; simp
+      rw [hXn, hs0]; simp
     · have hXpos : 0 < gibbsWightmanNormSq G X :=
         lt_of_le_of_ne (gibbsWightmanNormSq_nonneg G X) (Ne.symm hXn)
       set c : ℝ := (Real.sqrt (gibbsWightmanNormSq G X))⁻¹
@@ -1157,17 +1253,15 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
         dsimp only [Xn]; unfold gibbsWightmanNormSq gibbsWightmanInner wightmanInner
         rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal]
         simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-        rw [← Complex.ofReal_mul, Complex.re_ofReal_mul, ← mul_assoc, ← Complex.ofReal_mul,
-          Complex.re_ofReal_mul]
+        rw [Complex.re_ofReal_mul, Complex.re_ofReal_mul]
         have hcc : c * c = (gibbsWightmanNormSq G X)⁻¹ := by
           dsimp only [c]; rw [← mul_inv, Real.mul_self_sqrt hXpos.le]
         change c * (c * gibbsWightmanNormSq G X) = 1
         rw [← mul_assoc, hcc, inv_mul_cancel₀ hXpos.ne']
       have hle_sup : mssThermalSize G Xn ≤ sSup S_herm :=
         le_csSup hbdd_herm ⟨Xn, hXn_mem, hXn_herm, hXn_norm, rfl⟩
-      have hXn_size : mssThermalSize G Xn = c ^ 2 * mssThermalSize G X := by
-        dsimp only [Xn]; unfold mssThermalSize
-        rw [Finset.mul_sum]
+      have hXn_raw : rawThermalSize G Xn = c ^ 2 * rawThermalSize G X := by
+        dsimp only [Xn]; rw [rawThermalSize_eq_sum, rawThermalSize_eq_sum, Finset.mul_sum]
         refine Finset.sum_congr rfl fun x _ ↦ ?_
         have hlin : siteSizeOp x (jBeta G.ρQuarter ((c : ℂ) • X)) =
             (c : ℂ) • siteSizeOp x (jBeta G.ρQuarter X) := by
@@ -1176,20 +1270,27 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
           rw [hj]; unfold siteSizeOp partialTraceSite
           simp only [Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum, smul_sub]
           congr 1; rw [smul_comm]
-        rw [hlin]; unfold hsNormSq
+        rw [hlin]; unfold hsNormSq hsInner
         rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
           Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
-          smul_eq_mul, smul_eq_mul, ← mul_assoc, ← Complex.ofReal_mul, Complex.re_ofReal_mul, sq]
-      rw [hXn_size] at hle_sup
+          smul_eq_mul, smul_eq_mul, Complex.re_ofReal_mul, Complex.re_ofReal_mul, ← mul_assoc, sq]
       have hc2 : c ^ 2 = (gibbsWightmanNormSq G X)⁻¹ := by
         dsimp only [c]; rw [inv_pow, Real.sq_sqrt hXpos.le]
-      rw [hc2] at hle_sup
-      exact (inv_mul_le_iff₀ hXpos).mp hle_sup |> fun h ↦ by linarith
+      change rawThermalSize G Xn - S_bg ≤ sSup S_herm at hle_sup
+      rw [hXn_raw, hc2] at hle_sup
+      have hmul := mul_le_mul_of_nonneg_right hle_sup hXpos.le
+      rw [sub_mul, inv_mul_cancel_right₀ hXpos.ne'] at hmul
+      linarith
   have h1 := hscale Are hAre_mem hAre_herm
   have h2 := hscale Aim hAim_mem hAim_herm
-  rw [hsize_split]
-  calc mssThermalSize G Are + mssThermalSize G Aim
-      ≤ sSup S_herm * gibbsWightmanNormSq G Are + sSup S_herm * gibbsWightmanNormSq G Aim := add_le_add h1 h2
+  change rawThermalSize G A - S_bg ≤ sSup S_herm
+  have hSbg_split : S_bg = gibbsWightmanNormSq G Are * S_bg + gibbsWightmanNormSq G Aim * S_bg := by
+    have : gibbsWightmanNormSq G Are + gibbsWightmanNormSq G Aim = 1 := by linarith
+    nlinarith
+  calc rawThermalSize G A - S_bg
+      = (rawThermalSize G Are - gibbsWightmanNormSq G Are * S_bg) +
+        (rawThermalSize G Aim - gibbsWightmanNormSq G Aim * S_bg) := by rw [hraw_split, hSbg_split]; ring
+    _ ≤ sSup S_herm * gibbsWightmanNormSq G Are + sSup S_herm * gibbsWightmanNormSq G Aim := add_le_add h1 h2
     _ = sSup S_herm * (gibbsWightmanNormSq G Are + gibbsWightmanNormSq G Aim) := by ring
     _ = sSup S_herm := by rw [← hnorm_split, hAnorm, mul_one]
 

@@ -366,6 +366,27 @@ theorem theorem_1_2c_one_sided_W_strip {β C_V : ℝ} {S_W : EReal}
       htend_norm.isBoundedUnder_ge hbdd.isCoboundedUnder_ge
     exact concreteOTOC_norm_le_timeOrderedT (hH N) (hW N) (hV N) β t τ
 
+private lemma liminf_const_mul_le_of_bdd {a : ℕ → ℝ} {c B : ℝ}
+    (hc : 0 ≤ c) (ha0 : ∀ N, 0 ≤ a N) (haB : ∀ N, a N ≤ B) :
+    Filter.liminf (fun N ↦ c * a N) atTop ≤ c * Filter.liminf a atTop := by
+  by_cases hc0 : c = 0
+  · subst hc0; simp
+  have hc_pos : 0 < c := lt_of_le_of_ne hc (Ne.symm hc0)
+  have hge_a : Filter.IsBoundedUnder (· ≥ ·) atTop a :=
+    ⟨0, Filter.eventually_map.mpr (Eventually.of_forall ha0)⟩
+  have hle_a : Filter.IsBoundedUnder (· ≤ ·) atTop a :=
+    ⟨B, Filter.eventually_map.mpr (Eventually.of_forall haB)⟩
+  have hge_ca : Filter.IsBoundedUnder (· ≥ ·) atTop (fun N ↦ c * a N) :=
+    ⟨0, Filter.eventually_map.mpr (Eventually.of_forall fun N ↦ mul_nonneg hc (ha0 N))⟩
+  refine Filter.liminf_le_of_le hge_ca fun b hb ↦ ?_
+  have hb' : ∀ᶠ N in atTop, b / c ≤ a N := by
+    filter_upwards [hb] with N hN
+    exact (div_le_iff₀ hc_pos).mpr (by linarith)
+  have hle_lim : b / c ≤ Filter.liminf a atTop :=
+    Filter.le_liminf_of_le hle_a.isCoboundedUnder_ge hb'
+  exact (div_le_iff₀ hc_pos).mp hle_lim |>.trans_eq (mul_comm _ _)
+
+
 /-- **Theorem 1.2(c) — One-Sided `V`-Driven Strip Extension (`EReal`, including `S_V = ⊤`)**:
 If `C_{β,V,N}^W(-2iτ)` is uniformly bounded on compact subsets of `{|τ| < S_V}`, then `F` extends
 holomorphically to `stripEReal S_V` with `TendstoLocallyUniformlyOn` and satisfies
@@ -656,6 +677,74 @@ theorem prop_9_1_part1_infinite_vol_entire (μ : Measure ℝ) [IsFiniteMeasure �
       have hw : w + 1 ≤ R := le_max_right _ _
       linarith
 
+private lemma jacobiMat_entry_nonneg {D : ℕ} (b : ℕ → ℝ) (hb : ∀ k, 0 ≤ b k) (i j : Fin D) :
+    0 ≤ jacobiMat D b i j := by
+  unfold jacobiMat
+  simp only [Matrix.of_apply]
+  split_ifs <;> [exact hb _; exact hb _; exact le_rfl]
+
+private lemma jacobiMat_pow_entry_nonneg {D : ℕ} (b : ℕ → ℝ) (hb : ∀ k, 0 ≤ b k) :
+    ∀ (m : ℕ) (i j : Fin D), 0 ≤ ((jacobiMat D b) ^ m) i j
+  | 0, i, j => by rw [pow_zero, Matrix.one_apply]; split_ifs <;> norm_num
+  | m + 1, i, j => by
+      rw [pow_succ, Matrix.mul_apply]
+      exact Finset.sum_nonneg fun k _ ↦
+        mul_nonneg (jacobiMat_pow_entry_nonneg b hb m i k) (jacobiMat_entry_nonneg b hb k j)
+
+private lemma jacobiMat_pow_asc_lower {D : ℕ} (b : ℕ → ℝ) (hb : ∀ k, 0 ≤ b k) :
+    ∀ (m : ℕ) (hm : m < D),
+      ∏ k ∈ Finset.range m, b (k + 1) ≤ ((jacobiMat D b) ^ m) ⟨0, by omega⟩ ⟨m, hm⟩
+  | 0, hm => by simp [pow_zero]
+  | m + 1, hm => by
+      rw [Finset.prod_range_succ, pow_succ, Matrix.mul_apply]
+      have hterm := Finset.single_le_sum
+        (f := fun k : Fin D ↦ ((jacobiMat D b) ^ m) ⟨0, by omega⟩ k * jacobiMat D b k ⟨m + 1, hm⟩)
+        (fun k _ ↦ mul_nonneg (jacobiMat_pow_entry_nonneg b hb m _ k) (jacobiMat_entry_nonneg b hb k _))
+        (Finset.mem_univ ⟨m, by omega⟩)
+      have hstep : jacobiMat D b ⟨m, by omega⟩ ⟨m + 1, hm⟩ = b (m + 1) := by
+        unfold jacobiMat; simp
+      rw [hstep] at hterm
+      exact le_trans (mul_le_mul_of_nonneg_right (jacobiMat_pow_asc_lower b hb m (by omega)) (hb (m + 1))) hterm
+
+private lemma jacobiMat_pow_desc_lower {D : ℕ} (b : ℕ → ℝ) (hb : ∀ k, 0 ≤ b k) :
+    ∀ (m : ℕ) (hm : m < D),
+      ∏ k ∈ Finset.range m, b (k + 1) ≤ ((jacobiMat D b) ^ m) ⟨m, hm⟩ ⟨0, by omega⟩
+  | 0, hm => by simp [pow_zero]
+  | m + 1, hm => by
+      rw [Finset.prod_range_succ, pow_succ', Matrix.mul_apply]
+      have hterm := Finset.single_le_sum
+        (f := fun k : Fin D ↦ jacobiMat D b ⟨m + 1, hm⟩ k * ((jacobiMat D b) ^ m) k ⟨0, by omega⟩)
+        (fun k _ ↦ mul_nonneg (jacobiMat_entry_nonneg b hb _ k) (jacobiMat_pow_entry_nonneg b hb m k _))
+        (Finset.mem_univ ⟨m, by omega⟩)
+      have hstep : jacobiMat D b ⟨m + 1, hm⟩ ⟨m, by omega⟩ = b (m + 1) := by
+        unfold jacobiMat; simp only [Matrix.of_apply, if_neg (by omega : ¬(m = m + 1 + 1)), ↓reduceIte]
+      rw [hstep] at hterm
+      have hmul : (∏ k ∈ Finset.range m, b (k + 1)) * b (m + 1) ≤
+          b (m + 1) * ((jacobiMat D b) ^ m) ⟨m, by omega⟩ ⟨0, by omega⟩ := by
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_left (jacobiMat_pow_desc_lower b hb m (by omega)) (hb (m + 1))
+      exact le_trans hmul hterm
+
+private lemma jacobiMat_pow_two_n_ge_prod_sq (b : ℕ → ℝ) (hb : ∀ k, 0 ≤ b k) (n : ℕ) :
+    (∏ k ∈ Finset.range n, b (k + 1)) ^ 2 ≤
+      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ := by
+  have hpow : (jacobiMat (2 * n + 1) b) ^ (2 * n) =
+      (jacobiMat (2 * n + 1) b) ^ n * (jacobiMat (2 * n + 1) b) ^ n := by
+    rw [two_mul, pow_add]
+  rw [hpow, Matrix.mul_apply]
+  have hterm := Finset.single_le_sum
+    (f := fun k : Fin (2 * n + 1) ↦
+      ((jacobiMat (2 * n + 1) b) ^ n) ⟨0, Nat.succ_pos _⟩ k *
+      ((jacobiMat (2 * n + 1) b) ^ n) k ⟨0, Nat.succ_pos _⟩)
+    (fun k _ ↦ mul_nonneg (jacobiMat_pow_entry_nonneg b hb n _ k)
+      (jacobiMat_pow_entry_nonneg b hb n k _))
+    (Finset.mem_univ ⟨n, by omega⟩)
+  have h1 := jacobiMat_pow_asc_lower (D := 2 * n + 1) b hb n (by omega)
+  have h2 := jacobiMat_pow_desc_lower (D := 2 * n + 1) b hb n (by omega)
+  have hpnn : 0 ≤ ∏ k ∈ Finset.range n, b (k + 1) := Finset.prod_nonneg fun k _ ↦ hb (k + 1)
+  rw [sq]
+  exact le_trans (mul_le_mul h1 h2 hpnn (jacobiMat_pow_entry_nonneg b hb n _ _)) hterm
+
 /-- **Proposition 9.1(1) — Normalized Geometric-Mean Bound (`C' = μ(ℝ) / μ_σ(ℝ)`)**:
 For any finite measure `μ : Measure ℝ`, `σ > 0` with `0 < (μ_σ Set.univ).toReal`, and Lanczos
 coefficients `b` matching the normalized even moments `(μ_σ Set.univ).toReal⁻¹ * ∫ ω^{2n} ∂μ_σ`:
@@ -680,6 +769,7 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteM
     | zero => exact hb0
     | succ m => exact (hb_pos (m + 1) (by omega)).le
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  -- `μ_σ Set.univ ≤ μ Set.univ`, so `1 ≤ C'`.
   have hμ_le : μ_σ Set.univ ≤ μ Set.univ := by
     unfold μ_σ gaussianSmearedMeasure
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
@@ -692,6 +782,7 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteM
     dsimp only [C']
     rw [one_le_div hnorm_pos]
     exact ENNReal.toReal_mono (measure_ne_top μ Set.univ) hμ_le
+  -- Pointwise bound `ω^{2n} exp(-σ² ω²) ≤ (n / (e σ²))^n`.
   have hpt_bd : ∀ ω : ℝ, ω ^ (2 * n) * Real.exp (-(σ ^ 2) * ω ^ 2) ≤
       ((n : ℝ) / (Real.exp 1 * σ ^ 2)) ^ n := by
     intro ω
@@ -732,6 +823,7 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteM
       _ = ((n : ℝ) / (Real.exp 1 * σ ^ 2)) ^ n := by rw [← div_pow, div_div]
   set B : ℝ := ((n : ℝ) / (Real.exp 1 * σ ^ 2)) ^ n
   have hB_pos : 0 < B := by dsimp only [B]; positivity
+  -- `∫ ω^(2n) ∂μ_σ ≤ (μ Set.univ).toReal * B`.
   have hmeas_g : Measurable (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2))) :=
     (by fun_prop : Continuous (fun ω : ℝ ↦ Real.exp (-(σ ^ 2) * ω ^ 2))).measurable.ennreal_ofReal
   have hmeas_p : Measurable (fun ω : ℝ ↦ ENNReal.ofReal (ω ^ (2 * n))) :=
@@ -752,7 +844,8 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteM
         (measurable_id.pow_const (2 * n)).aestronglyMeasurable
     rw [h_eq]
     have hbd' : ∫⁻ ω : ℝ, ENNReal.ofReal (ω ^ (2 * n)) ∂μ_σ ≤ ENNReal.ofReal ((μ Set.univ).toReal * B) := by
-      rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (measure_ne_top μ Set.univ), mul_comm]
+      rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (measure_ne_top μ Set.univ),
+        mul_comm (μ Set.univ) (ENNReal.ofReal B)]
       exact hlint_bd
     calc (∫⁻ ω, ENNReal.ofReal (ω ^ (2 * n)) ∂μ_σ).toReal
         ≤ (ENNReal.ofReal ((μ Set.univ).toReal * B)).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hbd'
@@ -765,6 +858,7 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteM
       _ ≤ (μ_σ Set.univ).toReal⁻¹ * ((μ Set.univ).toReal * B) :=
           mul_le_mul_of_nonneg_left hint_bd (inv_nonneg.mpr hnorm_pos.le)
       _ = C' * B := by dsimp only [C']; ring
+  -- Take `1 / (2 n)`-th power.
   set P : ℝ := ∏ k ∈ Finset.range n, b (k + 1)
   have hP_pos : 0 < P := Finset.prod_pos fun k _ ↦ hb_pos (k + 1) (by omega)
   have h1 : (P ^ 2) ^ ((1 : ℝ) / (2 * (n : ℝ))) ≤ (C' * B) ^ ((1 : ℝ) / (2 * (n : ℝ))) :=
