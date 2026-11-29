@@ -433,4 +433,19 @@ noncomputable def multiTypeConnectedPolymers {N : ℕ} {ι : Type*} [DecidableEq
   classical
   exact F.powerset.filter (fun γ ↦ isConnectedMultiPolymer supp γ)
 
+/-- Concrete shifted-Pauli Wightman commutator sum `I(A) = (1/8) ∑_{x,α} ‖[A, σ_x^α(-i β/4)]‖_{β,W}²`. -/
+noncomputable def concreteOtocI {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (A : QubitOp N) : ℝ :=
+  (1 / 8 : ℝ) * ∑ x : Fin N, ∑ α : Fin 3,
+    concreteGibbsWightmanNormSq hH β
+      (matComm A (heisenbergEvol hH (-Complex.I * ((β / 4 : ℝ) : ℂ)) (pauliSite x α.succ)))
+
+/-- Extended-real half-width `r / 2` preserving `⊤` and `⊥`. -/
+noncomputable def halfEReal (r : EReal) : EReal :=
+  if r = ⊤ then ⊤ else if r = ⊥ then ⊥ else ((r.toReal / 2 : ℝ) : EReal)
+
+/-- Open complex strip `{z : ℂ | |Im z| < S}` for `S : EReal` (with `stripEReal ⊤ = Set.univ`). -/
+def stripEReal (S : EReal) : Set ℂ :=
+  {z : ℂ | ((|z.im| : ℝ) : EReal) < S}
+
 end ChallengeDefs

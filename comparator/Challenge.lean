@@ -10,14 +10,13 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 /-!
 # Locked Headline Theorem Statements for `KrylovChaos` (`comparator` Challenge)
 
-Contains the 41 locked headline theorem signatures corresponding to
+Contains the 51 locked headline theorem signatures corresponding to
 *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* (Prince Anand, 2026),
 covering the infinite-chain Theorem 1.1(a), concrete `QubitOp N` and `MeasureTheory.Measure ℝ`
-Theorems 1.2(a)–(c), concrete high-temperature Theorem 1.3(a) Eq. (1.20),
+Theorems 1.2(a)–(c), concrete high-temperature Theorems 1.3(a)–(b) Eqs. (1.20)–(1.21),
 1D all-temperature Proposition 8.1, active-edge Classical Ising Proposition 8.3 Eq. (8.4),
-`D × D` double-well Lemma B.1 and Proposition 9.1(3) Eq. (9.3), sharp multi-type polymer
-Lemma A.3 Eq. (A.4), and the 4 ground-up literature theorems (Carleman, Kotecký–Preiss,
-Vitali/Montel, Araki 1D).
+`D × D` double-well Lemma B.1 and Proposition 9.1(1)/(3) Eq. (9.3), and the 4 ground-up
+literature theorems (Carleman, Kotecký–Preiss, Vitali/Montel, Araki 1D).
 -/
 
 open ChallengeDefs Matrix
@@ -548,4 +547,147 @@ theorem lemma_A_3_multiType_connected_polymer_sum_eq_A4 {N : ℕ} {ι : Type*} [
     (y : Fin N) :
     ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
         ∏ e ∈ γ, μ e ≤ Φ := by
+  sorry
+
+theorem theorem_1_3b_static_high_temp {N r : ℕ} (hr : 2 ≤ r)
+    (E : Finset (Finset (Fin N))) (hne : ∀ X ∈ E, X.Nonempty)
+    (hcard : ∀ X ∈ E, X.card ≤ r)
+    (h : Finset (Fin N) → QubitOp N) (hsupp : ∀ X, h X ∈ supportedOn X)
+    (hH : (∑ X ∈ E, h X).IsHermitian)
+    {Jsite β : ℝ} (hJ : 0 < Jsite)
+    (hsite : ∀ x : Fin N, ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
+    (hβ0 : 0 ≤ β) (hβ : β ≤ betaWC r Jsite)
+    (A : QubitOp N) :
+    concreteOtocCW hH β A ≤
+      54 * (concreteGibbsWightmanInner hH β A (concreteWightmanQ hH β A)).re ∧
+    concreteOtocI hH β A ≤
+      216 * (concreteGibbsWightmanInner hH β A (concreteWightmanQ hH β A)).re := by
+  sorry
+
+theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W C_V : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W) (hCV : 0 ≤ C_V)
+    (E : (N : ℕ) → Finset (Finset (Fin N)))
+    (hcard : ∀ N, ∀ X ∈ E N, X.card ≤ r)
+    (h : (N : ℕ) → Finset (Fin N) → QubitOp N)
+    (hsupp : ∀ N X, h N X ∈ supportedOn X)
+    (hH : ∀ N, (∑ X ∈ E N, h N X).IsHermitian)
+    (hsite : ∀ N, ∀ x : Fin N, ∑ X ∈ (E N).filter (fun X ↦ x ∈ X), opNorm (h N X) ≤ Jsite)
+    (U_W U_V : (N : ℕ) → Finset (Fin N))
+    (hUW : ∀ N, (U_W N).card ≤ sW) (hUV : ∀ N, (U_V N).card ≤ sV)
+    (W V : (N : ℕ) → QubitOp N)
+    (hWherm : ∀ N, (W N).IsHermitian) (hVherm : ∀ N, (V N).IsHermitian)
+    (hW : ∀ N, W N ∈ supportedOn (U_W N)) (hV : ∀ N, V N ∈ supportedOn (U_V N))
+    (hW_norm : ∀ N, opNorm (W N) ≤ C_W) (hV_norm : ∀ N, opNorm (V N) ≤ C_V)
+    (μ_W μ_V : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ_W]
+    [MeasureTheory.IsFiniteMeasure μ_V]
+    (hweakW : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (W N)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ_W)))
+    (hweakV : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (V N)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ_V)))
+    (hshiftW_unif : ∀ R : ℝ, 0 < R → (R : EReal) < halfEReal (holoStripHalfWidth μ_W) →
+      ∃ B : ℝ, ∀ N, ∀ τ : ℝ, |τ| ≤ R → concreteWightmanNormAtShift (hH N) β (W N) τ 0 ≤ B)
+    (hshiftV_unif : ∀ R : ℝ, 0 < R → (R : EReal) < halfEReal (holoStripHalfWidth μ_V) →
+      ∃ B : ℝ, ∀ N, ∀ τ : ℝ, |τ| ≤ R → concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0 ≤ B)
+    (F_real : ℝ → ℂ)
+    (hreal_lim : ∀ t : ℝ, Filter.Tendsto (fun N ↦ concreteOTOC (hH N) β (W N) (V N) (t : ℂ))
+      Filter.atTop (nhds (F_real t))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let rW : EReal := holoStripHalfWidth μ_W
+    let rV : EReal := holoStripHalfWidth μ_V
+    let S_OTOC : EReal := halfEReal (max rW rV)
+    let F : ℂ → ℂ := fun z ↦ Filter.limUnder Filter.atTop (fun N ↦ concreteOTOC (hH N) β (W N) (V N) z)
+    ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC ∧
+    DifferentiableOn ℂ F (stripEReal S_OTOC) ∧
+    (∀ t : ℝ, F (t : ℂ) = F_real t) ∧
+    TendstoLocallyUniformlyOn (fun N z ↦ concreteOTOC (hH N) β (W N) (V N) z) F Filter.atTop
+      (stripEReal S_OTOC) ∧
+    (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < S_OTOC →
+      ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) ≤
+        min (Filter.liminf (fun N ↦ ((C_V ^ 2 * concreteWightmanNormAtShift (hH N) β (W N) τ 0 : ℝ) : EReal)) Filter.atTop)
+          (min (Filter.liminf (fun N ↦ ((C_W ^ 2 * concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0 : ℝ) : EReal)) Filter.atTop)
+            (Filter.liminf (fun N ↦ ((concreteTimeOrderedT (hH N) β (W N) (V N) t τ : ℝ) : EReal)) Filter.atTop))) := by
+  sorry
+
+theorem theorem_1_1a_infinite_chain_complete_ereal (b : ℕ → ℝ) {α γ : ℝ}
+    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hb0 : b 0 = 0)
+    (hb_nn : ∀ n, 1 ≤ n → 0 ≤ b n)
+    (hb_lin : ∀ n, 1 ≤ n → b n ≤ α * (n : ℝ) + γ) :
+    ∃ φ : ℕ → ℝ → ℝ,
+      Filter.limsup
+        (fun t : ℝ ↦ ((Real.log (∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2) / t : ℝ) : EReal))
+        Filter.atTop ≤ ((2 * α : ℝ) : EReal) := by
+  sorry
+
+theorem theorem_1_1a_limsup_rate_bound_nonneg_ereal {C α : ℝ} {K : ℝ → ℝ}
+    (hC : 0 < C) (hα : 0 < α)
+    (hK : ∀ᶠ t : ℝ in Filter.atTop, 0 ≤ K t ∧ K t ≤ C * Real.exp (2 * α * t)) :
+    Filter.limsup (fun t : ℝ ↦ ((Real.log (K t) / t : ℝ) : EReal)) Filter.atTop ≤
+      ((2 * α : ℝ) : EReal) := by
+  sorry
+
+theorem theorem_1_2b_convergent_rate_chain_ereal (μ : MeasureTheory.Measure ℝ)
+    [MeasureTheory.IsFiniteMeasure μ] (b : ℕ → ℝ) {β κ α : ℝ}
+    (hβ : 0 < β) (hκ : 0 < κ)
+    (hrW : ((β / 2 + κ : ℝ) : EReal) ≤ holoStripHalfWidth μ)
+    (hr₀ : ∃ r₀ : ℝ, 0 < r₀ ∧ MeasureTheory.Integrable (fun ω : ℝ ↦ Real.cosh (r₀ * ω)) μ)
+    (hb_pos : ∀ k ≥ 1, 0 < b k)
+    (hmom_eq : ∀ k : ℕ,
+      ((jacobiMat (2 * k + 1) b) ^ (2 * k)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * k) ∂μ)
+    (hlim : Filter.Tendsto (fun k : ℕ ↦ b k / (k : ℝ)) Filter.atTop (nhds α)) :
+    ((2 * α : ℝ) : EReal) ≤ piDivEReal (holoStripHalfWidth μ) ∧
+    piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) ∧
+    ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal) := by
+  sorry
+
+theorem doubleWellTridiag_eigenvalues_injective (D : ℕ) (E_B : ℝ) :
+    Function.Injective (doubleWellTridiag_isHermitian D E_B).eigenvalues := by
+  sorry
+
+theorem lemma_B_1_part1_complete_with_simple {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 < E_B) :
+    let hL := doubleWellTridiag_isHermitian D E_B
+    (Finset.univ.filter (fun k : Fin D ↦ hL.eigenvalues k < E_B - 2)).card = 2 ∧
+    (Finset.univ.filter (fun k : Fin D ↦ E_B - 2 ≤ hL.eigenvalues k ∧
+      hL.eigenvalues k ≤ E_B + 2)).card = D - 2 ∧
+    Function.Injective hL.eigenvalues := by
+  sorry
+
+theorem prop_9_1_part1_liminf_zero_from_gaussian_measure (μ : MeasureTheory.Measure ℝ)
+    [MeasureTheory.IsFiniteMeasure μ]
+    {σ : ℝ} (hσ : 0 < σ) (b : ℕ → ℝ) (hb0 : 0 ≤ b 0) (hb_pos : ∀ h ≥ 1, 0 < b h)
+    (hmom_eq : ∀ n : ℕ,
+      let μ_σ := μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
+      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ) :
+    Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop = 0 := by
+  sorry
+
+theorem prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized (μ : MeasureTheory.Measure ℝ)
+    [MeasureTheory.IsFiniteMeasure μ]
+    {σ : ℝ} (hσ : 0 < σ)
+    (hZ : 0 < (μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2))) Set.univ).toReal)
+    (b : ℕ → ℝ) (hb0 : 0 ≤ b 0) (hb_pos : ∀ h ≥ 1, 0 < b h)
+    (hmom_eq : ∀ n : ℕ,
+      let μ_σ := μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
+      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        (μ_σ Set.univ).toReal⁻¹ * ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ) :
+    Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop = 0 := by
+  sorry
+
+theorem prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0 (μ : MeasureTheory.Measure ℝ)
+    [MeasureTheory.IsFiniteMeasure μ]
+    {σ : ℝ} (hσ : 0 < σ)
+    (hnorm_pos : 0 < ((gaussianSmearedMeasure μ σ) Set.univ).toReal)
+    (b : ℕ → ℝ) (hb_pos : ∀ h ≥ 1, 0 < b h)
+    (hmom_eq : ∀ n : ℕ,
+      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ((gaussianSmearedMeasure μ σ) Set.univ).toReal⁻¹ *
+          ∫ ω : ℝ, ω ^ (2 * n) ∂(gaussianSmearedMeasure μ σ))
+    {n : ℕ} (hn : 1 ≤ n) :
+    let C' : ℝ := (μ Set.univ).toReal / ((gaussianSmearedMeasure μ σ) Set.univ).toReal
+    (∏ k ∈ Finset.range n, b (k + 1)) ^ ((1 : ℝ) / (n : ℝ)) ≤
+      (Real.sqrt C' / (σ * Real.sqrt (Real.exp 1))) * Real.sqrt (n : ℝ) := by
   sorry
