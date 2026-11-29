@@ -11,7 +11,7 @@ import KrylovChaos.CausalExpansion
 Combines `lemma_7_2_concrete_positive_frame`, `prodDepolNormSq_matComm_supportedOn_le`,
 `hasSum_heisenbergEvol_adPow`, `revCausalSum_le`, and `theorem_1_1b_concrete_operator`
 to prove `theorem_1_3b_otocI_unconditional` and `theorem_1_3c_concrete_end_to_end`
-strictly on top of Mathlib `v4.35.0` with zero custom axioms and zero `sorry`s.
+strictly on top of Mathlib `v4.35.0` with complete Mathlib-only proofs.
 -/
 
 namespace KrylovChaos
