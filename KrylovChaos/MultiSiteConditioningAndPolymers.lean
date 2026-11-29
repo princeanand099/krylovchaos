@@ -1145,7 +1145,7 @@ private lemma majFwdCausalSum_le {n r : ℕ} (hr : 1 ≤ r)
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_sigma']
       symm
-      refine Finset.sum_bij (fun p _ ↦ Fin.snoc p.1 p.2)
+      refine Finset.sum_bij (fun p _ ↦ Fin.snoc (α := fun _ ↦ Finset (Fin (2 * n))) p.1 p.2)
         (fun p hp ↦ by
           rcases Finset.mem_sigma.mp hp with ⟨hf', hX⟩
           rcases Finset.mem_filter.mp hf' with ⟨hf'E, hf'c⟩
@@ -1155,7 +1155,7 @@ private lemma majFwdCausalSum_le {n r : ℕ} (hr : 1 ≤ r)
             · simpa using hXE
             · simpa using Fintype.mem_piFinset.mp hf'E i
           · dsimp only [isMajCausal]
-            have hcast : (fun j : Fin k ↦ Fin.snoc p.1 p.2 j.castSucc) = p.1 := by funext i; simp
+            have hcast : (fun j : Fin k ↦ Fin.snoc (α := fun _ ↦ Finset (Fin (2 * n))) p.1 p.2 j.castSucc) = p.1 := by funext i; simp
             rw [hcast, Fin.snoc_last]; exact ⟨hf'c, hXne⟩)
         (fun p₁ _ p₂ _ heq ↦ by
           have h1 : p₁.1 = p₂.1 := by funext i; have := congr_fun heq i.castSucc; simpa using this
