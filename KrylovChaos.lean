@@ -78,6 +78,7 @@ import KrylovChaos.SupportAndDualFrame
 import KrylovChaos.Theorem11bConcrete
 import KrylovChaos.Theorem12Concrete
 import KrylovChaos.ThermodynamicKMS
+import KrylovChaos.TightenedTheoremPackaging
 import KrylovChaos.TimeOrderedOTOC
 import KrylovChaos.VitaliAnalytic
 import KrylovChaos.WightmanIsometry

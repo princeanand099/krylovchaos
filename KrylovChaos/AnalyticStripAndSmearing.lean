@@ -320,7 +320,7 @@ theorem theorem_1_2c_one_sided_W_strip {β C_V : ℝ} {S_W : EReal}
     rcases theorem_1_2c_general_otoc_strip_analyticity hR_pos hCV H W V hH hW hV hV_norm
         hcomp hshift_pt F_real hreal_lim with ⟨F_R, hFR_holo, _, hFR_unif, hFR_bd⟩
     have hFeq : Set.EqOn F F_R {z : ℂ | |z.im| < R} := fun z hz ↦ (hFR_unif.tendsto_at hz).limUnder_eq
-    refine ⟨hFR_holo.congr hFeq, hFR_unif.congr (Eventually.of_forall fun _ z hz ↦ (hFeq hz).symm),
+    refine ⟨hFR_holo.congr hFeq, hFR_unif.congr_right hFeq.symm,
       fun t τ hτ ↦ ?_⟩
     have hz_mem : (t : ℂ) + Complex.I * (τ : ℂ) ∈ {z : ℂ | |z.im| < R} := by simp [hτ]
     rw [hFeq hz_mem]
@@ -414,7 +414,7 @@ theorem theorem_1_2c_one_sided_V_strip {β C_W : ℝ} {S_V : EReal}
         (fun N ↦ (differentiable_concreteOTOC (hH N) β (W N) (V N)).differentiableOn)
         hcomp hreal_lim with ⟨F_R, hFR_holo, hFR_unif, _⟩
     have hFeq : Set.EqOn F F_R {z : ℂ | |z.im| < R} := fun z hz ↦ (hFR_unif.tendsto_at hz).limUnder_eq
-    refine ⟨hFR_holo.congr hFeq, hFR_unif.congr (Eventually.of_forall fun _ z hz ↦ (hFeq hz).symm),
+    refine ⟨hFR_holo.congr hFeq, hFR_unif.congr_right hFeq.symm,
       fun t τ hτ ↦ ?_⟩
     set z : ℂ := (t : ℂ) + Complex.I * (τ : ℂ)
     have hz_mem : z ∈ {w : ℂ | |w.im| < R} := by simp [z, hτ]
@@ -534,9 +534,9 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     rw [halfEReal_coe] at h1
     convert h1 using 2; ring
   have hSW_pos : (0 : EReal) < halfEReal rW :=
-    lt_of_lt_of_le (by rw [EReal.coe_lt_coe_iff]; linarith) hSW_ge
+    lt_of_lt_of_le (EReal.coe_pos.mpr (by linarith)) hSW_ge
   have hSV_pos : (0 : EReal) < halfEReal rV :=
-    lt_of_lt_of_le (by rw [EReal.coe_lt_coe_iff]; linarith) hSV_ge
+    lt_of_lt_of_le (EReal.coe_pos.mpr (by linarith)) hSV_ge
   have hS_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC := by
     dsimp only [S_OTOC]; rw [halfEReal_max]; exact le_trans hSW_ge (le_max_left _ _)
   have hW_ext := theorem_1_2c_one_sided_W_strip hSW_pos hCV
@@ -600,7 +600,7 @@ theorem prop_9_1_part1_infinite_vol_entire (μ : Measure ℝ) [IsFiniteMeasure �
         have hexp : (σ * ω + R / (2 * σ)) ^ 2 = σ ^ 2 * ω ^ 2 + R * ω + R ^ 2 / (4 * σ ^ 2) := by
           field_simp [hσ.ne']; ring
         linarith
-      rw [Real.cosh_eq, add_mul, div_mul_eq_mul_div, ← Real.exp_add, ← Real.exp_add]
+      rw [Real.cosh_eq, div_mul_eq_mul_div, add_mul, ← Real.exp_add, ← Real.exp_add]
       have h1 : Real.exp (R * ω + -(σ ^ 2) * ω ^ 2) ≤ Real.exp (R ^ 2 / (4 * σ ^ 2)) :=
         Real.exp_le_exp.mpr (by linarith)
       have h2 : Real.exp (-(R * ω) + -(σ ^ 2) * ω ^ 2) ≤ Real.exp (R ^ 2 / (4 * σ ^ 2)) :=
@@ -644,7 +644,7 @@ theorem prop_9_1_part1_infinite_vol_entire (μ : Measure ℝ) [IsFiniteMeasure �
         le_sSup ⟨1, rfl, zero_lt_one,
           fun z : ℂ ↦ ∫ ω : ℝ, Complex.exp (Complex.I * z * (ω : ℂ)) ∂μ_σ,
           hholo_R 1 zero_lt_one, fun _ ↦ rfl⟩
-      rw [hval] at h1; exact absurd h1 (by simp)
+      rw [hval] at h1; exact absurd h1 (not_le.mpr (EReal.bot_lt_coe 1))
     | coe w =>
       set R : ℝ := max 1 (w + 1)
       have hR : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
@@ -745,21 +745,20 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteM
           rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, mul_comm]
           exact ENNReal.ofReal_le_ofReal (hpt_bd ω)
       _ = ENNReal.ofReal B * μ Set.univ := by rw [lintegral_const]
-  have hint_p : Integrable (fun ω : ℝ ↦ ω ^ (2 * n)) μ_σ := by
-    refine ⟨(by fun_prop : Continuous (fun ω : ℝ ↦ ω ^ (2 * n))).aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun ω ↦ by rw [pow_mul]; positivity)]
-    exact lt_of_le_of_lt hlint_bd (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top μ Set.univ))
   have hint_bd : ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ ≤ (μ Set.univ).toReal * B := by
-    have hnn : 0 ≤ᵐ[μ_σ] (fun ω : ℝ ↦ ω ^ (2 * n)) :=
-      Eventually.of_forall fun ω ↦ by rw [pow_mul]; positivity
-    have h1 : ENNReal.ofReal (∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ) ≤ ENNReal.ofReal ((μ Set.univ).toReal * B) := by
-      rw [ofReal_integral_eq_lintegral_ofReal hint_p hnn,
-        ENNReal.ofReal_mul ENNReal.toReal_nonneg,
-        ENNReal.ofReal_toReal (measure_ne_top μ Set.univ), mul_comm]
+    have hnn : ∀ ω : ℝ, 0 ≤ ω ^ (2 * n) := fun ω ↦ by rw [pow_mul]; exact pow_nonneg (sq_nonneg ω) n
+    have h_eq : ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ = (∫⁻ ω, ENNReal.ofReal (ω ^ (2 * n)) ∂μ_σ).toReal :=
+      integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hnn)
+        (measurable_id.pow_const (2 * n)).aestronglyMeasurable
+    rw [h_eq]
+    have hbd' : ∫⁻ ω : ℝ, ENNReal.ofReal (ω ^ (2 * n)) ∂μ_σ ≤ ENNReal.ofReal ((μ Set.univ).toReal * B) := by
+      rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (measure_ne_top μ Set.univ), mul_comm]
       exact hlint_bd
-    exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg ENNReal.toReal_nonneg hB_pos.le)).mp h1
+    calc (∫⁻ ω, ENNReal.ofReal (ω ^ (2 * n)) ∂μ_σ).toReal
+        ≤ (ENNReal.ofReal ((μ Set.univ).toReal * B)).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hbd'
+      _ = (μ Set.univ).toReal * B := ENNReal.toReal_ofReal (mul_nonneg ENNReal.toReal_nonneg hB_pos.le)
   have hprod_sq : (∏ k ∈ Finset.range n, b (k + 1)) ^ 2 ≤ C' * B := by
-    have hdyck := jacobiMat_pow_two_mul_ge_prod_sq b hb_nn n
+    have hdyck := jacobiMat_pow_two_n_ge_prod_sq b hb_nn n
     rw [hmom_eq n] at hdyck
     calc (∏ k ∈ Finset.range n, b (k + 1)) ^ 2
         ≤ (μ_σ Set.univ).toReal⁻¹ * ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ := hdyck
@@ -803,7 +802,7 @@ theorem concreteOTOC_im_eq_zero_of_isHermitian {N : ℕ} {H W V : QubitOp N}
     rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
       hW.eq, complexPropagator_conjTranspose, complexPropagator_conjTranspose]
     simp [Matrix.mul_assoc]
-  have hrho : (gibbsRhoQuarter hH β).IsHermitian := gibbsRhoQuarter_isHermitian hH β
+  have hrho : (gibbsRhoQuarter hH β).IsHermitian := (concreteGibbsData hH β).ρQuarter_herm
   set A : QubitOp N := jBeta (gibbsRhoQuarter hH β) (heisenbergEvol hH (t : ℂ) W)
   have hA : A.IsHermitian := by
     dsimp only [A]; unfold jBeta
@@ -813,8 +812,11 @@ theorem concreteOTOC_im_eq_zero_of_isHermitian {N : ℕ} {H W V : QubitOp N}
     unfold concreteOTOC
     change star (Matrix.trace (A * V * (A * V))) = Matrix.trace (A * V * (A * V))
     rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-      hV.eq, hA.eq, Matrix.trace_mul_comm]
-    congr 1; simp only [Matrix.mul_assoc]
+      hV.eq, hA.eq]
+    calc Matrix.trace (V * A * (V * A))
+        = Matrix.trace (V * (A * V * A)) := by simp only [Matrix.mul_assoc]
+      _ = Matrix.trace ((A * V * A) * V) := Matrix.trace_mul_comm _ _
+      _ = Matrix.trace (A * V * (A * V)) := by simp only [Matrix.mul_assoc]
   exact Complex.conj_eq_iff_im.mp hstar
 
 /-- **Proposition 9.1(1) — Real-Valuedness of Gaussian-Smeared OTOC**:
@@ -827,23 +829,24 @@ theorem concreteOTOC_gaussianSmearBochner_im_eq_zero {N : ℕ} {H W₀ V : Qubit
     (concreteOTOC hH β (gaussianSmearBochner hH σ W₀) V (t : ℂ)).im = 0 := by
   refine concreteOTOC_im_eq_zero_of_isHermitian hH ?_ hV β t
   rw [gaussianSmearBochner_eq_gaussianSmear hH hσ W₀]
-  let U : QubitOp N := (hH.eigenvectorUnitary : QubitOp N)
   unfold gaussianSmear
+  set U : QubitOp N := (hH.eigenvectorUnitary : QubitOp N)
+  set D : QubitOp N := Matrix.of (fun a b : QubitIdx N ↦
+    (Real.exp (-(σ ^ 2 / 2) * (hH.eigenvalues a - hH.eigenvalues b) ^ 2) : ℂ) * (Uᴴ * W₀ * U) a b)
+  have hD : D.IsHermitian := by
+    have hB : (Uᴴ * W₀ * U).IsHermitian := by
+      rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+        Matrix.conjTranspose_conjTranspose, hW₀.eq, Matrix.mul_assoc]
+    ext a b
+    dsimp only [D]
+    rw [Matrix.conjTranspose_apply, Matrix.of_apply, Matrix.of_apply, star_mul']
+    have hab : star ((Uᴴ * W₀ * U) b a) = (Uᴴ * W₀ * U) a b := by
+      have := congr_fun (congr_fun hB.eq a) b
+      simpa [Matrix.conjTranspose_apply] using this
+    rw [hab, Complex.star_def, Complex.conj_ofReal]
+    congr 1; congr 1; congr 1; ring
+  change (U * D * Uᴴ).IsHermitian
   rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-    Matrix.conjTranspose_conjTranspose]
-  congr 1
-  rw [Matrix.mul_assoc]
-  congr 1
-  ext a b
-  simp only [Matrix.conjTranspose_apply, Matrix.of_apply, star_mul',
-    Complex.star_def, Complex.conj_ofReal]
-  have hB : (Uᴴ * W₀ * U).IsHermitian := by
-    rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, hW₀.eq, Matrix.mul_assoc]
-  have hab : star ((Uᴴ * W₀ * U) b a) = (Uᴴ * W₀ * U) a b := by
-    have := congr_fun (congr_fun hB.eq a) b
-    simpa [Matrix.conjTranspose_apply] using this
-  rw [← Complex.star_def, hab]
-  congr 1; congr 1; ring
+    Matrix.conjTranspose_conjTranspose, hD.eq, Matrix.mul_assoc]
 
 end KrylovChaos
