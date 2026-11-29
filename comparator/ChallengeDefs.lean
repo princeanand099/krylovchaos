@@ -74,10 +74,6 @@ noncomputable def invLocalityScale (r : ℕ) (Jsite : ℝ) : ℝ :=
 noncomputable def betaWC (r : ℕ) (Jsite : ℝ) : ℝ :=
   1 / (4 * (6 : ℝ) ^ r * Real.exp 2 * (r : ℝ) * Jsite)
 
-/-- High-temperature weak-coupling threshold `β_wc = (4 e² r 6^r J_site)⁻¹`. -/
-noncomputable def highTempBetaWC (r : ℕ) (Jsite : ℝ) : ℝ :=
-  1 / (4 * Real.exp 2 * (r : ℝ) * (6 : ℝ) ^ r * Jsite)
-
 /-- Characteristic curve auxiliary `u(t) = tanh(θ₀/4) e^{-2αt}`. -/
 noncomputable def charU (α θ₀ t : ℝ) : ℝ :=
   Real.tanh (θ₀ / 4) * Real.exp (-2 * α * t)
@@ -413,5 +409,28 @@ noncomputable def concreteQuantumGlauberGen {N : ℕ} {H : QubitOp N} (hH : H.Is
 /-- All-temperature 1D Araki constant `M_{1D}(β, r, J)`. -/
 noncomputable def araki1DM (β : ℝ) (r : ℕ) (J : ℝ) : ℝ :=
   Real.exp ((r : ℝ) * J * |β| * (1 + Real.exp ((r : ℝ) * J * |β|)))
+
+
+/-- Gaussian-smeared spectral measure `dμ_σ(ω) = exp(-σ² ω²) dμ(ω)` (Prop. 9.1(1)). -/
+noncomputable def gaussianSmearedMeasure (μ : Measure ℝ) (σ : ℝ) : Measure ℝ :=
+  μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
+
+/-- Support of a multi-type polymer `γ : Finset ι` under `supp : ι → Finset (Fin N)`. -/
+def multiTypePolySupp {N : ℕ} {ι : Type*} (supp : ι → Finset (Fin N)) (γ : Finset ι) :
+    Finset (Fin N) :=
+  γ.biUnion supp
+
+/-- Connectivity of a multi-type polymer `γ : Finset ι`. -/
+def isConnectedMultiPolymer {N : ℕ} {ι : Type*} [DecidableEq ι]
+    (supp : ι → Finset (Fin N)) (γ : Finset ι) : Prop :=
+  γ.Nonempty ∧
+    ∀ γ₁ γ₂ : Finset ι, γ₁.Nonempty → γ₂.Nonempty → γ₁ ∪ γ₂ = γ →
+      Disjoint γ₁ γ₂ → (multiTypePolySupp supp γ₁ ∩ multiTypePolySupp supp γ₂).Nonempty
+
+/-- Finset of all connected multi-type polymers `γ ⊆ F`. -/
+noncomputable def multiTypeConnectedPolymers {N : ℕ} {ι : Type*} [DecidableEq ι]
+    (F : Finset ι) (supp : ι → Finset (Fin N)) : Finset (Finset ι) := by
+  classical
+  exact F.powerset.filter (fun γ ↦ isConnectedMultiPolymer supp γ)
 
 end ChallengeDefs

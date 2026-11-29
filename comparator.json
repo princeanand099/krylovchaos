@@ -34,7 +34,14 @@
     "carleman_deficiency_zero",
     "kotecky_preiss_convergence",
     "vitali_power_series_convergence",
-    "araki_1d_entire_expansional"
+    "araki_1d_entire_expansional",
+    "theorem_1_2a_concrete_family_exp_bound",
+    "theorem_1_2b_convergent_rate_chain",
+    "prop_9_1_part1_infinite_vol_entire",
+    "lemma_B_1_eq_B2_explicit",
+    "lemma_B_1_part1_complete",
+    "lemma_A_3_multiType_connected_polymer_sum",
+    "theorem_1_3b_static_high_temp_CW"
   ],
   "definition_names": [],
   "permitted_axioms": [

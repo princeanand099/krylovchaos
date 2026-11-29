@@ -9,7 +9,7 @@ import KrylovChaos
 /-!
 # Verified Solution for `KrylovChaos` (`comparator` Solution)
 
-Discharges all 33 locked headline theorems in `Challenge.lean` directly from `KrylovChaos`
+Discharges all 40 locked headline theorems in `Challenge.lean` directly from `KrylovChaos`
 strictly on Mathlib `v4.35.0` with zero external literature hypotheses.
 -/
 
@@ -370,13 +370,16 @@ theorem theorem_1_3a_high_temp_eq_1_20 {N r : ℕ} (hr : 2 ≤ r)
     (hH : (∑ X ∈ E, h X).IsHermitian)
     {Jsite β : ℝ} (hJ : 0 < Jsite)
     (hsite : ∀ x : Fin N, ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
-    (hβ0 : 0 ≤ β) (hβ : β ≤ highTempBetaWC r Jsite)
+    (hβ0 : 0 ≤ β) (hβ : β ≤ betaWC r Jsite)
     (A : QubitOp N) :
     (concreteGibbsWightmanInner hH β A (concreteQuantumGlauberGen hH β A)).re ≤
       ∑ x : Fin N, concreteGibbsWightmanNormSq hH β (siteSizeOp x A) ∧
     ∑ x : Fin N, concreteGibbsWightmanNormSq hH β (siteSizeOp x A) ≤
-      9 * (concreteGibbsWightmanInner hH β A (concreteWightmanQ hH β A)).re :=
-  KrylovChaos.theorem_1_3a_high_temp_eq_1_20 hr E hne hcard h hsupp hH hJ hsite hβ0 hβ A
+      9 * (concreteGibbsWightmanInner hH β A (concreteWightmanQ hH β A)).re := by
+  have hβ' : β ≤ KrylovChaos.highTempBetaWC r Jsite := by
+    rwa [show KrylovChaos.highTempBetaWC r Jsite = betaWC r Jsite by
+      unfold KrylovChaos.highTempBetaWC betaWC; ring]
+  exact KrylovChaos.theorem_1_3a_high_temp_eq_1_20 hr E hne hcard h hsupp hH hJ hsite hβ0 hβ' A
 
 theorem prop_8_1_araki_1d_independent_r_R {N r R : ℕ}
     (E : Finset (Finset (Fin N)))
@@ -437,7 +440,8 @@ theorem prop_9_1_part3_doubleWell_end_to_end_eq_9_3 {D : ℕ} (hD : 4 ≤ D) :
           (Complex.exp (-Complex.I * (Ep E_B : ℂ) * (tStar E_B : ℂ)) * (φp E_B j : ℂ) +
            Complex.exp (-Complex.I * (Em E_B : ℂ) * (tStar E_B : ℂ)) * (φm E_B j : ℂ)) /
             (Real.sqrt 2 : ℂ)
-       let K_fn : ℝ → ℝ := fun E_B ↦ Real.sin ((Em E_B - Ep E_B) * tStar E_B / 2) ^ 2
+       let K1 : ℝ → Fin D → ℂ := fun E_B j ↦ (((φp E_B j - φm E_B j) / Real.sqrt 2 : ℝ) : ℂ)
+       let K_fn : ℝ → ℝ := fun E_B ↦ ‖∑ j : Fin D, star (K1 E_B j) * ψT E_B j‖ ^ 2
        let Qexp : (Fin D → ℂ) → ℝ := fun ψ ↦ ∑ j : Fin D, (j.val : ℝ) * ‖ψ j‖ ^ 2
        let Q2exp : (Fin D → ℂ) → ℝ := fun ψ ↦ ∑ j : Fin D, (j.val : ℝ) ^ 2 * ‖ψ j‖ ^ 2
        let σ0_fn : ℝ → ℝ := fun E_B ↦ Real.sqrt (Q2exp (ψ0 E_B) - Qexp (ψ0 E_B) ^ 2)
@@ -458,12 +462,22 @@ theorem prop_9_1_part3_doubleWell_end_to_end_eq_9_3 {D : ℕ} (hD : 4 ≤ D) :
     exact ⟨P.heig_p, P.heig_m, P.hpar_p, P.hpar_m, P.hnorm_p, P.hnorm_m,
       P.hpos_p, P.hpos_m, P.hEp_ge, P.hEp_le, P.hEm_ge, P.hEm_le, P.hne⟩
   · have hmain := KrylovChaos.prop_9_1_part3_doubleWell_end_to_end_eq_9_3 hD
+    have hK_eq : ∀ E_B : ℝ, ∀ hEB : 2 < E_B,
+        ‖∑ j : Fin D, star ((((φp E_B j - φm E_B j) / Real.sqrt 2 : ℝ) : ℂ)) *
+          ((Complex.exp (-Complex.I * (Ep E_B : ℂ) * ((Real.pi / |Em E_B - Ep E_B|) : ℂ)) * (φp E_B j : ℂ) +
+            Complex.exp (-Complex.I * (Em E_B : ℂ) * ((Real.pi / |Em E_B - Ep E_B|) : ℂ)) * (φm E_B j : ℂ)) /
+              (Real.sqrt 2 : ℂ))‖ ^ 2 =
+          KrylovChaos.doubleWellKrylovK hD hEB (KrylovChaos.doubleWellTunnelTime hD hEB) := by
+      intro E_B hEB
+      have hL := KrylovChaos.doubleWell_krylov_complexity_from_lanczos hD hEB
+        (KrylovChaos.doubleWellTunnelTime hD hEB)
+      simpa only [Ep, Em, φp, φm, dif_pos hEB, KrylovChaos.doubleWellPsiEvol,
+        KrylovChaos.doubleWellK1, KrylovChaos.doubleWellTunnelTime] using hL.symm
     dsimp only
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro E_B hEB
-      have hK := hmain.1 E_B hEB
-      simpa only [Ep, Em, dif_pos hEB, KrylovChaos.doubleWellKrylovK,
-        KrylovChaos.doubleWellTunnelTime] using hK
+      rw [hK_eq E_B hEB]
+      exact hmain.1 E_B hEB
     · refine hmain.2.1.congr' ?_
       filter_upwards [Filter.eventually_gt_atTop (2 : ℝ)] with E_B hEB
       simp only [Ep, Em, φp, φm, dif_pos hEB, KrylovChaos.doubleWellSigma0,
@@ -475,8 +489,97 @@ theorem prop_9_1_part3_doubleWell_end_to_end_eq_9_3 {D : ℕ} (hD : 4 ≤ D) :
         KrylovChaos.doubleWellTunnelTime, KrylovChaos.doubleWellQExp]
     · refine hmain.2.2.2.congr' ?_
       filter_upwards [Filter.eventually_gt_atTop (2 : ℝ)] with E_B hEB
+      rw [hK_eq E_B hEB]
       simp only [Ep, Em, φp, φm, dif_pos hEB, KrylovChaos.doubleWellDeltaQ,
         KrylovChaos.doubleWellKrylovK, KrylovChaos.doubleWellSigma0,
         KrylovChaos.doubleWellPsiEvol, KrylovChaos.doubleWellPsi0,
         KrylovChaos.doubleWellTunnelTime, KrylovChaos.doubleWellQExp,
         KrylovChaos.doubleWellQ2Exp]
+
+theorem theorem_1_2a_concrete_family_exp_bound {r sW : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W)
+    (E : (N : ℕ) → Finset (Finset (Fin N)))
+    (hcard : ∀ N, ∀ X ∈ E N, X.card ≤ r)
+    (h : (N : ℕ) → Finset (Fin N) → QubitOp N)
+    (hsupp : ∀ N X, h N X ∈ supportedOn X)
+    (hH : ∀ N, (∑ X ∈ E N, h N X).IsHermitian)
+    (hsite : ∀ N, ∀ x : Fin N, ∑ X ∈ (E N).filter (fun X ↦ x ∈ X), opNorm (h N X) ≤ Jsite)
+    (U₀ : (N : ℕ) → Finset (Fin N)) (hU₀ : ∀ N, (U₀ N).card ≤ sW)
+    (W : (N : ℕ) → QubitOp N) (hWherm : ∀ N, (W N).IsHermitian)
+    (hW : ∀ N, W N ∈ supportedOn (U₀ N)) (hW_norm : ∀ N, opNorm (W N) ≤ C_W)
+    (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (W N)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    (∀ κ' : ℝ, 0 ≤ κ' → κ' < κ →
+      MeasureTheory.Integrable (fun ω : ℝ ↦ Real.exp ((β / 2 + κ') * |ω|)) μ ∧
+      ∫ ω : ℝ, Real.exp ((β / 2 + κ') * |ω|) ∂μ ≤
+        2 * C_W ^ 2 * (1 - κ' / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ)))) ∧
+    ((β / 2 + κ : ℝ) : EReal) ≤ holoStripHalfWidth μ :=
+  KrylovChaos.theorem_1_2a_concrete_family_exp_bound hr hJ hβ hCW E hcard h hsupp hH hsite
+    U₀ hU₀ W hWherm hW hW_norm μ hweak
+
+theorem theorem_1_2b_convergent_rate_chain (μ : MeasureTheory.Measure ℝ) (b : ℕ → ℝ)
+    {β κ r_W α : ℝ} (hβ : 0 < β) (hκ : 0 < κ)
+    (hrW_eq : holoStripHalfWidth μ = (r_W : EReal))
+    (hrW_lb : β / 2 + κ ≤ r_W)
+    (hr₀ : ∃ r₀ : ℝ, 0 < r₀ ∧ MeasureTheory.Integrable (fun ω : ℝ ↦ Real.cosh (r₀ * ω)) μ)
+    (hb_pos : ∀ h ≥ 1, 0 < b h)
+    (hmom_eq : ∀ n : ℕ,
+      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * n) ∂μ)
+    (hlim : Filter.Tendsto (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop (nhds α)) :
+    2 * α ≤ Real.pi / r_W ∧
+    Real.pi / r_W ≤ 2 * Real.pi / (β + 2 * κ) ∧
+    2 * Real.pi / (β + 2 * κ) < 2 * Real.pi / β :=
+  KrylovChaos.theorem_1_2b_convergent_rate_chain μ b hβ hκ hrW_eq hrW_lb hr₀ hb_pos hmom_eq hlim
+
+theorem prop_9_1_part1_infinite_vol_entire (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ]
+    {σ : ℝ} (hσ : 0 < σ) :
+    Differentiable ℂ (fun z : ℂ ↦
+      ∫ ω : ℝ, Complex.exp (Complex.I * z * (ω : ℂ)) ∂(gaussianSmearedMeasure μ σ)) ∧
+    holoStripHalfWidth (gaussianSmearedMeasure μ σ) = ⊤ :=
+  KrylovChaos.prop_9_1_part1_infinite_vol_entire μ hσ
+
+theorem lemma_B_1_eq_B2_explicit {D : ℕ} (hD : 4 ≤ D) {E_B E : ℝ} (hEB : 2 < E_B) (hE : E ≤ 0)
+    (v : Fin D → ℝ) (heig : doubleWellTridiag D E_B *ᵥ v = E • v)
+    (hpar : parityMat D *ᵥ v = v ∨ parityMat D *ᵥ v = -v)
+    (hnorm : ∑ j : Fin D, v j ^ 2 = 1)
+    (j : Fin D) (hj1 : 1 ≤ j.val) (hj2 : j.val ≤ D - 2) :
+    |v j| ≤ (Real.sqrt 2 / (E_B - 2)) * (2 / E_B) ^ (min j.val (D - 1 - j.val) - 1) :=
+  KrylovChaos.lemma_B_1_eq_B2_explicit hD hEB hE v heig hpar hnorm j hj1 hj2
+
+theorem lemma_B_1_part1_complete {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 < E_B) :
+    let hL := doubleWellTridiag_isHermitian D E_B
+    (Finset.univ.filter (fun k : Fin D ↦ hL.eigenvalues k < E_B - 2)).card = 2 ∧
+    (Finset.univ.filter (fun k : Fin D ↦ E_B - 2 ≤ hL.eigenvalues k ∧
+      hL.eigenvalues k ≤ E_B + 2)).card = D - 2 :=
+  KrylovChaos.lemma_B_1_part1_complete hD hEB
+
+theorem lemma_A_3_multiType_connected_polymer_sum {N : ℕ} {ι : Type*} [DecidableEq ι]
+    (F : Finset ι) (supp : ι → Finset (Fin N))
+    (hne : ∀ e ∈ F, (supp e).Nonempty)
+    (μ : ι → ℝ) (hμ_nn : ∀ e ∈ F, 0 ≤ μ e) {c₀ : ℝ} (hc₀ : 0 ≤ c₀)
+    (hpin : ∀ y : Fin N,
+      ∑ e ∈ F.filter (fun e ↦ y ∈ supp e), μ e * Real.exp (c₀ * ((supp e).card : ℝ)) ≤ c₀)
+    (y : Fin N) :
+    ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
+        ∏ e ∈ γ, μ e ≤ c₀ :=
+  KrylovChaos.lemma_A_3_multiType_connected_polymer_sum F supp hne μ hμ_nn hc₀ hpin y
+
+theorem theorem_1_3b_static_high_temp_CW {N r : ℕ} (hr : 2 ≤ r)
+    (E : Finset (Finset (Fin N))) (hne : ∀ X ∈ E, X.Nonempty)
+    (hcard : ∀ X ∈ E, X.card ≤ r)
+    (h : Finset (Fin N) → QubitOp N) (hsupp : ∀ X, h X ∈ supportedOn X)
+    (hH : (∑ X ∈ E, h X).IsHermitian)
+    {Jsite β : ℝ} (hJ : 0 < Jsite)
+    (hsite : ∀ x : Fin N, ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
+    (hβ0 : 0 ≤ β) (hβ : β ≤ betaWC r Jsite)
+    (A : QubitOp N) :
+    concreteOtocCW hH β A ≤
+      54 * (concreteGibbsWightmanInner hH β A (concreteWightmanQ hH β A)).re := by
+  have hβ' : β ≤ KrylovChaos.highTempBetaWC r Jsite := by
+    rwa [show KrylovChaos.highTempBetaWC r Jsite = betaWC r Jsite by
+      unfold KrylovChaos.highTempBetaWC betaWC; ring]
+  exact (KrylovChaos.theorem_1_3b_static_high_temp hr E hne hcard h hsupp hH hJ hsite hβ0 hβ' A).1
