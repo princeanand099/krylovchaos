@@ -743,23 +743,31 @@ lemma one_le_C_O_of_wightmanNormSq_eq_one {N : ℕ} {H O : QubitOp N}
   linarith
 
 /-- Wightman Lyapunov exponent `λ_{L,T}^{(W)}` defined via `sSup` over all rates `λ > 0`
-satisfying exponential lower-bound growth for `otocCW`. -/
+satisfying the scrambling-time growth condition for `otocCW`. -/
 noncomputable def wightmanLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))}
     {h : (N : ℕ) → Finset (Fin N) → QubitOp N}
     (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian) (β : ℝ) (O : (N : ℕ) → QubitOp N) : ℝ :=
-  sSup { lam : ℝ | 0 < lam ∧ ∃ (c₀ : ℝ) (N₀ : ℕ), 0 < c₀ ∧ 1 ≤ N₀ ∧ ∀ N ≥ N₀, ∀ t : ℝ, 0 ≤ t →
-    c₀ * Real.exp (lam * t) ≤ otocCW (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)) }
+  sSup { lam : ℝ | 0 < lam ∧ ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
+    ∀ N ≥ N₁,
+      let tN := ((1 - ε) / lam) * Real.log (N : ℝ)
+      c * (N : ℝ) ^ (1 - ε) ≤
+        otocCW (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (tN : ℂ) (O N)) }
 
 /-- MSS Lyapunov exponent `λ_{L,T}^{(MSS)}` defined via `sSup` over all rates `λ > 0`
-satisfying exponential lower-bound growth for `mssThermalSize`. -/
+satisfying the scrambling-time growth condition for `mssThermalSize`. -/
 noncomputable def mssLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))}
     {h : (N : ℕ) → Finset (Fin N) → QubitOp N}
     (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian) (β : ℝ) (O : (N : ℕ) → QubitOp N) : ℝ :=
-  sSup { lam : ℝ | 0 < lam ∧ ∃ (c₀ : ℝ) (N₀ : ℕ), 0 < c₀ ∧ 1 ≤ N₀ ∧ ∀ N ≥ N₀, ∀ t : ℝ, 0 ≤ t →
-    c₀ * Real.exp (lam * t) ≤ mssThermalSize (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)) }
+  sSup { lam : ℝ | 0 < lam ∧ ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
+    ∀ N ≥ N₁,
+      let tN := ((1 - ε) / lam) * Real.log (N : ℝ)
+      c * (N : ℝ) ^ (1 - ε) ≤
+        mssThermalSize (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (tN : ℂ) (O N)) }
 
-/-- **Theorem 1.3(c) — `sSup` Lyapunov Exponent Bound (`λ_{L,T}^{(W)} ≤ 2 α` and `λ_{L,T}^{(MSS)} ≤ 2 α`)**:
-Bounds the supremum over all admissible exponential-growth rates directly without assuming `1 ≤ C_O`. -/
+/-- **Theorem 1.3(c) — `sSup` Lyapunov Exponent Bound**:
+Bounds the supremum over all scrambling-time admissible Lyapunov rates for both `otocCW`
+and `mssThermalSize`, discharging `1 ≤ C_O` from `‖O_N‖_{β,W}² = 1` and chaining the full
+KMS rate inequality `≤ 2 α ≤ 2π / (β + 2κ)` (and `< 2π / β` for `0 < β`). -/
 theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
     {Jsite β α γ C_O : ℝ}
     (hJ : 0 < Jsite) (hβ0 : 0 ≤ β) (hβ : β ≤ highTempBetaWC r Jsite)
@@ -777,143 +785,205 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
     (hO_supp : ∀ N, O N ∈ supportedOn (U₀ N))
     (hO_norm : ∀ N, gibbsWightmanNormSq (concreteGibbsData (hH N) β) (O N) = 1)
     (hO_op : ∀ N, opNorm (O N) ≤ C_O)
-    (hK : ∀ N ≥ 1, ∀ t : ℝ, 0 ≤ t →
-      concreteKrylovComplexity (hH N) β (O N) t ≤
-        ((α + γ) / (2 * α)) * (Real.exp (2 * α * t) - 1)) :
-    wightmanLyapunovSup hH β O ≤ 2 * α ∧ mssLyapunovSup hH β O ≤ 2 * α := by
+    (hb_lin : ∀ N n, 1 ≤ n → n ≤ 4 ^ N - 1 →
+      lanczosCoeff (concreteGibbsData (hH N) β) (∑ Z ∈ E N, h N Z) (O N) n ≤ α * (n : ℝ) + γ)
+    (μ : Measure ℝ) [IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (O N)))
+        atTop (nhds (∫ ω, f ω ∂μ)))
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Tendsto
+      (fun N ↦ lanczosCoeff (concreteGibbsData (hH N) β) (∑ Z ∈ E N, h N Z) (O N) k)
+      atTop (nhds (b_inf k)))
+    (hb_lim : Tendsto (fun n : ℕ ↦ b_inf n / (n : ℝ)) atTop (nhds α)) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    wightmanLyapunovSup hH β O ≤ 2 * α ∧
+    mssLyapunovSup hH β O ≤ 2 * α ∧
+    2 * α ≤ 2 * Real.pi / (β + 2 * κ) ∧
+    (0 < β → 2 * α < 2 * Real.pi / β) := by
+  intro κ
   have hCO_ge1 : 1 ≤ C_O :=
     one_le_C_O_of_wightmanNormSq_eq_one (hH 1) β (hO_norm 1) (hO_op 1)
+  have hκ_pos : 0 < κ := by
+    dsimp only [κ]
+    have : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
+    positivity
   have hC2_nn : 0 ≤ bgDecouplingC2 r s₀ C_O := by
     unfold bgDecouplingC2
     have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (s₀ + 1) := one_le_pow₀ (by norm_num)
     have hlog : 0 ≤ Real.log (C_O * (2 : ℝ) ^ (s₀ + 1)) := Real.log_nonneg (by nlinarith)
     positivity
-  constructor
-  · apply Real.sSup_le _ (by linarith)
-    rintro lam ⟨hlam, c₀, N₀, hc₀, hN₀, hgrow⟩
-    by_contra hlt
-    push Not at hlt
-    have hgap : 0 < lam - 2 * α := by linarith
-    set M : ℝ := 54 * (((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ))
-    have hM_nn : 0 ≤ M := by dsimp only [M]; positivity
-    obtain ⟨t, ht0, ht_big⟩ : ∃ t : ℝ, 0 ≤ t ∧ M / c₀ < Real.exp ((lam - 2 * α) * t) := by
-      refine ⟨max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α)), le_max_left _ _, ?_⟩
-      have hge : (Real.log (M / c₀ + 1) + 1) / (lam - 2 * α) ≤
-          max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α)) := le_max_right _ _
-      have hmul : Real.log (M / c₀ + 1) + 1 ≤
-          (lam - 2 * α) * max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α)) := by
-        have := mul_le_mul_of_nonneg_left hge hgap.le
-        rwa [mul_div_cancel₀ _ hgap.ne'] at this
-      have hpos : 0 < M / c₀ + 1 := by positivity
-      calc M / c₀ < M / c₀ + 1 := by linarith
-        _ = Real.exp (Real.log (M / c₀ + 1)) := (Real.exp_log hpos).symm
-        _ ≤ Real.exp ((lam - 2 * α) * max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α))) :=
-            Real.exp_le_exp.mpr (by linarith)
-    have h13b := (theorem_1_3b_high_temp_clean hr (E N₀) (hE_ne N₀) (hE_card N₀) (h N₀)
-      (hh_supp N₀) (hH N₀) hJ (hH_site N₀) hβ0 hβ (hO N₀)
-      (supportedOn_le_filtrationSubmodule (hU₀ N₀) (hO_supp N₀)) (hO_norm N₀) t).1
-    have hKt := hK N₀ hN₀ t ht0
-    have hgt := hgrow N₀ le_rfl t ht0
-    have hexp_ge1 : 1 ≤ Real.exp (2 * α * t) := Real.one_le_exp (by positivity)
-    have hup : otocCW (concreteGibbsData (hH N₀) β) (heisenbergEvol (hH N₀) (t : ℂ) (O N₀)) ≤
-        M * Real.exp (2 * α * t) := by
-      have h1 : concreteKrylovComplexity (hH N₀) β (O N₀) t ≤ ((α + γ) / (2 * α)) * Real.exp (2 * α * t) :=
-        le_trans hKt (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
-      have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) (r - 1))
-      have h3 : (s₀ : ℝ) ≤ (s₀ : ℝ) * Real.exp (2 * α * t) := by nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
-      dsimp only [M]; linarith
-    have hprod : M * Real.exp (2 * α * t) < c₀ * Real.exp (lam * t) := by
-      have h1 : M < c₀ * Real.exp ((lam - 2 * α) * t) := by linarith [(div_lt_iff₀ hc₀).mp ht_big]
-      have h2 := mul_lt_mul_of_pos_right h1 (Real.exp_pos (2 * α * t))
-      have hexp_add : Real.exp ((lam - 2 * α) * t) * Real.exp (2 * α * t) = Real.exp (lam * t) := by
-        rw [← Real.exp_add]; congr 1; ring
-      linarith [show c₀ * Real.exp ((lam - 2 * α) * t) * Real.exp (2 * α * t) =
-        c₀ * Real.exp (lam * t) by rw [mul_assoc, hexp_add]]
-    linarith
-  · apply Real.sSup_le _ (by linarith)
-    rintro lam ⟨hlam, c₀, N₀, hc₀, hN₀, hgrow⟩
-    by_contra hlt
-    push Not at hlt
-    have hgap : 0 < lam - 2 * α := by linarith
-    set K0 : ℝ := ((r - 1 : ℕ) : ℝ) * ((α + γ) / (2 * α)) + (s₀ : ℝ)
-    have hK0_nn : 0 ≤ K0 := by dsimp only [K0]; positivity
-    set A₁ : ℝ := 216 * K0
-    set A₂ : ℝ := 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt ((N₀ : ℝ) * K0)
-    set A₃ : ℝ := bgDecouplingC2 r s₀ C_O * Real.sqrt (N₀ : ℝ)
-    set M : ℝ := A₁ + A₂ + A₃
-    have hM_nn : 0 ≤ M := by
-      have hA1 : 0 ≤ A₁ := mul_nonneg (by norm_num) hK0_nn
-      have hA2 : 0 ≤ A₂ := mul_nonneg (mul_nonneg (by norm_num) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
-      have hA3 : 0 ≤ A₃ := mul_nonneg hC2_nn (Real.sqrt_nonneg _)
+  set C_K : ℝ := Real.exp ((1 / 2 + γ / α) * 1) / (4 * Real.exp 1 * Real.tanh (1 / 4))
+  have hCK_pos : 0 < C_K := by
+    dsimp only [C_K]
+    have htanh : 0 < Real.tanh (1 / 4) := by
+      rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq]
+      apply div_pos _ (Real.cosh_pos _)
+      linarith [Real.exp_lt_exp.mpr (by norm_num : -(1 / 4 : ℝ) < 1 / 4)]
+    positivity
+  have h12a := theorem_1_2a_concrete_family_holoStrip hr hJ hβ0 (by linarith : 0 ≤ C_O)
+    E hE_card h hh_supp hH hH_site U₀ hU₀ O hO hO_supp hO_op μ hweak
+  have hκ_half_pos : 0 < κ / 2 := by linarith
+  have hκ_half_lt : κ / 2 < κ := by linarith
+  have h1sub_half : 0 < 1 - (κ / 2) / κ := by rw [sub_pos, div_lt_one hκ_pos]; exact hκ_half_lt
+  set M_half : ℝ := 2 * C_O ^ 2 * (1 - (κ / 2) / κ) ^ (-((s₀ : ℝ) / ((r - 1 : ℕ) : ℝ)))
+  have hM_half_pos : 0 < M_half := mul_pos (by positivity) (Real.rpow_pos_of_pos h1sub_half _)
+  have hunif_half : ∀ N, Integrable (fun ω : ℝ ↦ Real.cosh ((β / 2 + κ / 2) * ω))
+      (concreteWightmanSpectralMeasure (hH N) β (O N)) ∧
+    ∫ ω : ℝ, Real.cosh ((β / 2 + κ / 2) * ω) ∂(concreteWightmanSpectralMeasure (hH N) β (O N)) ≤ M_half := by
+    intro N
+    have hN := theorem_1_2a_concrete_spectralMeasure_cosh_bound hr (E N) (hE_card N) (h N)
+      (hh_supp N) (hH N) hJ (hH_site N) (hU₀ N) (hO N) (hO_supp N) hβ0 hκ_half_pos.le hκ_half_lt
+    refine ⟨hN.1, le_trans hN.2 ?_⟩
+    dsimp only [M_half]
+    have hsq : (opNorm (O N)) ^ 2 ≤ C_O ^ 2 := by nlinarith [opNorm_nonneg (O N), hO_op N]
+    exact mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg h1sub_half.le _)
+  have hmom_eq : ∀ n : ℕ,
+      ((jacobiMat (2 * n + 1) b_inf) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * n) ∂μ := fun n ↦
+    thermo_limit_lanczos_moment_eq_spectralMeasure (fun N ↦ ∑ Z ∈ E N, h N Z) O hH hO β hO_norm μ
+      hweak (by linarith : 0 < β / 2 + κ / 2) hM_half_pos.le hunif_half b_inf hb_tend n
+  have hα_kms : 2 * α ≤ 2 * Real.pi / (β + 2 * κ) := by
+    have hle_all : ∀ κ' : ℝ, 0 < κ' → κ' < κ → 2 * α ≤ 2 * Real.pi / (β + 2 * κ') := by
+      intro κ' hκ'_pos hκ'_lt
+      have h1sub : 0 < 1 - κ' / κ := by rw [sub_pos, div_lt_one hκ_pos]; exact hκ'_lt
+      set M' : ℝ := 2 * C_O ^ 2 * (1 - κ' / κ) ^ (-((s₀ : ℝ) / ((r - 1 : ℕ) : ℝ)))
+      have hM'_pos : 0 < M' := mul_pos (by positivity) (Real.rpow_pos_of_pos h1sub _)
+      have hcosh := h12a.1 κ' hκ'_pos.le hκ'_lt
+      have h12b := theorem_1_2b_from_strip_measure μ b_inf (by linarith : 0 < β / 2 + κ')
+        hM'_pos hcosh.1 hcosh.2 hb_pos hmom_eq
+      rw [hb_lim.liminf_eq] at h12b
+      have hrew : Real.pi / (β / 2 + κ') = 2 * Real.pi / (β + 2 * κ') := by
+        field_simp [show β / 2 + κ' ≠ 0 by linarith, show β + 2 * κ' ≠ 0 by linarith]
+      rwa [hrew] at h12b
+    let seq : ℕ → ℝ := fun m ↦ κ - κ / ((m : ℝ) + 2)
+    have hseq_tend : Tendsto seq atTop (nhds κ) := by
+      have hdiv : Tendsto (fun m : ℕ ↦ κ / ((m : ℝ) + 2)) atTop (nhds 0) :=
+        tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      simpa [seq] using tendsto_const_nhds.sub hdiv
+    have hcont_fn : ContinuousAt (fun x : ℝ ↦ 2 * Real.pi / (β + 2 * x)) κ :=
+      continuousAt_const.div (continuousAt_const.add (continuousAt_const.mul continuousAt_id))
+        (by linarith)
+    have hfn_tend : Tendsto (fun m : ℕ ↦ 2 * Real.pi / (β + 2 * seq m)) atTop
+        (nhds (2 * Real.pi / (β + 2 * κ))) :=
+      hcont_fn.tendsto.comp hseq_tend
+    refine ge_of_tendsto hfn_tend ?_
+    filter_upwards with m
+    have hm2 : (2 : ℝ) ≤ (m : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) m]
+    have hseq_pos : 0 < seq m := by
+      dsimp only [seq]
+      have : κ / ((m : ℝ) + 2) ≤ κ / 2 := div_le_div_of_nonneg_left hκ_pos.le (by norm_num) hm2
       linarith
-    obtain ⟨t, ht0, ht_big⟩ : ∃ t : ℝ, 0 ≤ t ∧ M / c₀ < Real.exp ((lam - 2 * α) * t) := by
-      refine ⟨max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α)), le_max_left _ _, ?_⟩
-      have hge : (Real.log (M / c₀ + 1) + 1) / (lam - 2 * α) ≤
-          max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α)) := le_max_right _ _
-      have hmul : Real.log (M / c₀ + 1) + 1 ≤
-          (lam - 2 * α) * max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α)) := by
-        have := mul_le_mul_of_nonneg_left hge hgap.le
-        rwa [mul_div_cancel₀ _ hgap.ne'] at this
-      have hpos : 0 < M / c₀ + 1 := by positivity
-      calc M / c₀ < M / c₀ + 1 := by linarith
-        _ = Real.exp (Real.log (M / c₀ + 1)) := (Real.exp_log hpos).symm
-        _ ≤ Real.exp ((lam - 2 * α) * max 0 ((Real.log (M / c₀ + 1) + 1) / (lam - 2 * α))) :=
-            Real.exp_le_exp.mpr (by linarith)
-    have h124 := (theorem_1_3c_eq_1_24_concrete hN₀ hr (E N₀) (hE_ne N₀) (hE_card N₀) (h N₀)
-      (hh_supp N₀) (hH N₀) hJ (hH_site N₀) hβ0 hβ (hU₀ N₀) (hO N₀) (hO_supp N₀) (hO_norm N₀)
-      hCO_ge1 (hO_op N₀) t).1
-    have hKt := hK N₀ hN₀ t ht0
-    have hgt := hgrow N₀ le_rfl t ht0
-    have hexp_ge1 : 1 ≤ Real.exp (2 * α * t) := Real.one_le_exp (by positivity)
-    have hK_le : ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ) ≤
-        K0 * Real.exp (2 * α * t) := by
-      have h1 : concreteKrylovComplexity (hH N₀) β (O N₀) t ≤ ((α + γ) / (2 * α)) * Real.exp (2 * α * t) :=
-        le_trans hKt (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
-      have h2 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) (r - 1))
-      have h3 : (s₀ : ℝ) ≤ (s₀ : ℝ) * Real.exp (2 * α * t) := by nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
-      dsimp only [K0]; linarith
-    have hterm1 : 216 * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ)) ≤
-        A₁ * Real.exp (2 * α * t) := by
-      dsimp only [A₁]; nlinarith
-    have hterm2 : 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
-        Real.sqrt ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ))) ≤
-        A₂ * Real.exp (2 * α * t) := by
-      have hrad : (N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ)) ≤
-          ((N₀ : ℝ) * K0) * Real.exp (2 * α * t) := by
-        have := mul_le_mul_of_nonneg_left hK_le (Nat.cast_nonneg (α := ℝ) N₀)
-        linarith
-      have hsq_le : Real.sqrt (Real.exp (2 * α * t)) ≤ Real.exp (2 * α * t) := by
-        have h1 : Real.exp (2 * α * t) ≤ Real.exp (2 * α * t) ^ 2 := by nlinarith
-        calc Real.sqrt (Real.exp (2 * α * t)) ≤ Real.sqrt (Real.exp (2 * α * t) ^ 2) := Real.sqrt_le_sqrt h1
-          _ = Real.exp (2 * α * t) := Real.sqrt_sq (Real.exp_pos _).le
-      have hcoef_nn : 0 ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) :=
-        mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
-      dsimp only [A₂]
-      calc 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
-              Real.sqrt ((N₀ : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N₀) β (O N₀) t + (s₀ : ℝ)))
-          ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
-              Real.sqrt (((N₀ : ℝ) * K0) * Real.exp (2 * α * t)) :=
-            mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hrad) hcoef_nn
-        _ = 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
-              (Real.sqrt ((N₀ : ℝ) * K0) * Real.sqrt (Real.exp (2 * α * t))) := by
-            rw [Real.sqrt_mul (mul_nonneg (Nat.cast_nonneg N₀) hK0_nn)]
-        _ ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt ((N₀ : ℝ) * K0) *
-              Real.exp (2 * α * t) := by
-            rw [← mul_assoc]
-            exact mul_le_mul_of_nonneg_left hsq_le (mul_nonneg hcoef_nn (Real.sqrt_nonneg _))
-    have hterm3 : A₃ ≤ A₃ * Real.exp (2 * α * t) := by
-      have : 0 ≤ A₃ := mul_nonneg hC2_nn (Real.sqrt_nonneg _)
-      nlinarith
-    have hup : mssThermalSize (concreteGibbsData (hH N₀) β) (heisenbergEvol (hH N₀) (t : ℂ) (O N₀)) ≤
-        M * Real.exp (2 * α * t) := by dsimp only [M]; linarith
-    have hprod : M * Real.exp (2 * α * t) < c₀ * Real.exp (lam * t) := by
-      have h1 : M < c₀ * Real.exp ((lam - 2 * α) * t) := by linarith [(div_lt_iff₀ hc₀).mp ht_big]
-      have h2 := mul_lt_mul_of_pos_right h1 (Real.exp_pos (2 * α * t))
-      have hexp_add : Real.exp ((lam - 2 * α) * t) * Real.exp (2 * α * t) = Real.exp (lam * t) := by
-        rw [← Real.exp_add]; congr 1; ring
-      linarith [show c₀ * Real.exp ((lam - 2 * α) * t) * Real.exp (2 * α * t) =
-        c₀ * Real.exp (lam * t) by rw [mul_assoc, hexp_add]]
+    have hseq_lt : seq m < κ := by
+      dsimp only [seq]; linarith [div_pos hκ_pos (by linarith : (0 : ℝ) < (m : ℝ) + 2)]
+    exact hle_all (seq m) hseq_pos hseq_lt
+  have hW_sup : wightmanLyapunovSup hH β O ≤ 2 * α := by
+    apply Real.sSup_le _ (by linarith)
+    rintro lam ⟨hlam, hH1_W⟩
+    refine theorem_1_3c_mss_lyapunov_bound hα hlam
+      (show 0 ≤ 54 * ((r - 1 : ℕ) : ℝ) * C_K by positivity) le_rfl
+      (show 0 ≤ 54 * (s₀ : ℝ) by positivity) ?_
+    intro ε₀ hε₀
+    rcases hH1_W (min ε₀ (1 / 2)) (lt_min hε₀ (by norm_num)) with
+      ⟨ε, ⟨hε_pos, hε_lt⟩, c, hc_pos, N₁, hN₁⟩
+    refine ⟨ε, ⟨hε_pos, lt_of_lt_of_le hε_lt (min_le_left _ _)⟩, c, hc_pos, max N₁ 2, ?_⟩
+    intro N hN
+    have hN1 : N₁ ≤ N := le_trans (le_max_left _ _) hN
+    have hN2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (le_trans (le_max_right _ _) hN)
+    have hN_pos : (0 : ℝ) < (N : ℝ) := by linarith
+    have hε_half : ε < 1 / 2 := lt_of_lt_of_le hε_lt (min_le_right _ _)
+    set tN : ℝ := ((1 - ε) / lam) * Real.log (N : ℝ)
+    have htN_nn : 0 ≤ tN := by
+      dsimp only [tN]
+      have : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by linarith)
+      have : 0 < 1 - ε := by linarith
+      positivity
+    have hlow := hN₁ N hN1
+    dsimp only at hlow
+    have h13b := (theorem_1_3b_high_temp_clean hr (E N) (hE_ne N) (hE_card N) (h N)
+      (hh_supp N) (hH N) hJ (hH_site N) hβ0 hβ (hO N)
+      (supportedOn_le_filtrationSubmodule (hU₀ N) (hO_supp N)) (hO_norm N) tN).1
+    have hK := theorem_1_1a_concrete_qubit_complexity (hH N) (hO N) β (hO_norm N) hα hγ one_pos
+      (hb_lin N) tN htN_nn
+    have hexp_eq : Real.exp (2 * α * tN) = (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) := by
+      dsimp only [tN]
+      rw [show 2 * α * ((1 - ε) / lam * Real.log (N : ℝ)) =
+            Real.log (N : ℝ) * ((2 * α / lam) * (1 - ε)) by ring,
+        ← Real.rpow_def_of_pos hN_pos]
+    rw [hexp_eq] at hK
+    have h1_le_sqrtN : (1 : ℝ) ≤ Real.sqrt (N : ℝ) := by
+      rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by linarith)
+    have hs0_le : 54 * (s₀ : ℝ) ≤ 54 * (s₀ : ℝ) * Real.sqrt (N : ℝ) := by
+      nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
+    have hK_mul : ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN ≤
+        ((r - 1 : ℕ) : ℝ) * C_K * (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) := by
+      have := mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg (α := ℝ) (r - 1))
+      linarith
     linarith
+  have hMSS_sup : mssLyapunovSup hH β O ≤ 2 * α := by
+    apply Real.sSup_le _ (by linarith)
+    rintro lam ⟨hlam, hH1_MSS⟩
+    set K0 : ℝ := ((r - 1 : ℕ) : ℝ) * C_K + (s₀ : ℝ)
+    have hK0_nn : 0 ≤ K0 := by dsimp only [K0]; positivity
+    refine theorem_1_3c_mss_lyapunov_bound hα hlam
+      (show 0 ≤ 216 * K0 by positivity)
+      (show 0 ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt K0 by positivity)
+      hC2_nn ?_
+    intro ε₀ hε₀
+    rcases hH1_MSS (min ε₀ (1 / 2)) (lt_min hε₀ (by norm_num)) with
+      ⟨ε, ⟨hε_pos, hε_lt⟩, c, hc_pos, N₁, hN₁⟩
+    refine ⟨ε, ⟨hε_pos, lt_of_lt_of_le hε_lt (min_le_left _ _)⟩, c, hc_pos, max N₁ 2, ?_⟩
+    intro N hN
+    have hN1 : N₁ ≤ N := le_trans (le_max_left _ _) hN
+    have hN_ge1 : 1 ≤ N := le_trans (by omega : 1 ≤ 2) (le_trans (le_max_right _ _) hN)
+    have hN2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (le_trans (le_max_right _ _) hN)
+    have hN_pos : (0 : ℝ) < (N : ℝ) := by linarith
+    have hε_half : ε < 1 / 2 := lt_of_lt_of_le hε_lt (min_le_right _ _)
+    set tN : ℝ := ((1 - ε) / lam) * Real.log (N : ℝ)
+    have htN_nn : 0 ≤ tN := by
+      dsimp only [tN]
+      have : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by linarith)
+      have : 0 < 1 - ε := by linarith
+      positivity
+    have hlow := hN₁ N hN1
+    dsimp only at hlow
+    have h124 := (theorem_1_3c_eq_1_24_concrete hN_ge1 hr (E N) (hE_ne N) (hE_card N) (h N)
+      (hh_supp N) (hH N) hJ (hH_site N) hβ0 hβ (hU₀ N) (hO N) (hO_supp N) (hO_norm N)
+      hCO_ge1 (hO_op N) tN).1
+    have hK := theorem_1_1a_concrete_qubit_complexity (hH N) (hO N) β (hO_norm N) hα hγ one_pos
+      (hb_lin N) tN htN_nn
+    have hexp_eq : Real.exp (2 * α * tN) = (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) := by
+      dsimp only [tN]
+      rw [show 2 * α * ((1 - ε) / lam * Real.log (N : ℝ)) =
+            Real.log (N : ℝ) * ((2 * α / lam) * (1 - ε)) by ring,
+        ← Real.rpow_def_of_pos hN_pos]
+    rw [hexp_eq] at hK
+    have hpow_ge1 : (1 : ℝ) ≤ (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) :=
+      Real.one_le_rpow (by linarith) (by have : 0 < 1 - ε := by linarith; positivity)
+    have hK_le : ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ) ≤
+        K0 * (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) := by
+      have h1 := mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg (α := ℝ) (r - 1))
+      have h2 : (s₀ : ℝ) ≤ (s₀ : ℝ) * (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) := by
+        nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
+      dsimp only [K0]; linarith
+    have hterm1 : 216 * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ)) ≤
+        216 * K0 * (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) := by linarith
+    have hterm2 : 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
+        Real.sqrt ((N : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ))) ≤
+        24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt K0 *
+          Real.sqrt ((N : ℝ) * (N : ℝ) ^ ((2 * α / lam) * (1 - ε))) := by
+      have hrad : (N : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ)) ≤
+          K0 * ((N : ℝ) * (N : ℝ) ^ ((2 * α / lam) * (1 - ε))) := by
+        have := mul_le_mul_of_nonneg_left hK_le hN_pos.le
+        linarith
+      have hsq := Real.sqrt_le_sqrt hrad
+      rw [Real.sqrt_mul hK0_nn] at hsq
+      have hcoef : 0 ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) := by positivity
+      have := mul_le_mul_of_nonneg_left hsq hcoef
+      linarith
+    linarith
+  exact ⟨hW_sup, hMSS_sup, hα_kms, fun hβ_pos ↦ lt_of_le_of_lt hα_kms
+    (div_lt_div_of_pos_left (by positivity) hβ_pos (by linarith))⟩
 
 /-- **Theorem 1.3(c) — Complete High-Temperature Family Theorem Bundling Eq. (1.24) & Dropping `1 ≤ C_O`**:
 Discharges `1 ≤ C_O` from `‖O_N‖_{β,W}² = 1` and `opNorm (O_N) ≤ C_O`, proves Eq. (1.24) for all
