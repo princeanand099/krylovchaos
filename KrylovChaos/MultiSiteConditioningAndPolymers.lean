@@ -17,12 +17,11 @@ This module provides:
    `‖(1 - E_U) A‖_{s,s'}² ≤ 9^{|U|} ‖(1 - P_{U,0}^{(s,s')}) A‖_{s,s'}² ≤ 9^{|U|} ∑_{x ∈ U} ‖(1 - P_{x,0}^{(s,s')}) A‖_{s,s'}²`.
 2. **Lemma A.3 (Literal Multi-Type Connected-Polymer Sum Eq. A.4)**: the multi-type
    connected-polymer-to-tree bridge
-   `∑_{γ ⊆ F connected, y ∈ U_γ} ∏_{e ∈ γ} μ(e) ≤ ∑_{e ∈ F, y ∈ supp e} multiTypeTreeSum F supp μ F.card e ≤ Φ`.
+   `∑_{γ ⊆ F connected, y ∈ U_γ} ∏_{e ∈ γ} μ(e) ≤ ∑_{e ∈ F, y ∈ supp e} multiTypeTreeSum F supp μ F.card e ≤ c₀`.
 3. **Majorana Fermion Lemma 2.1(2)–(3) & Theorem 1.2(a)–(c)**: concrete `heisenbergEvol`
    cluster bound (`lemma_2_1_majorana_exp_bound`), Majorana thermodynamic-limit spectral
    strip (`theorem_1_2a_majorana_family_holoStrip`), Lanczos rate bound (`theorem_1_2b_majorana_rate_bound`),
-   and Majorana three-way OTOC strip analyticity (`theorem_1_2c_majorana_otoc_strip`,
-   `theorem_1_2c_majorana_general_otoc_strip`).
+   and Majorana three-way OTOC strip analyticity (`theorem_1_2c_majorana_otoc_strip`).
 -/
 
 namespace KrylovChaos
@@ -1543,8 +1542,7 @@ theorem theorem_1_2a_majorana_family_holoStrip {r sW : ℕ} (hr : 2 ≤ r)
     linarith
 
 /-- **Theorem 1.2(b) — Majorana Lanczos Rate Bound**:
-Directly chains `theorem_1_2a_majorana_family_holoStrip` with `theorem_1_2b_from_holoStripHalfWidth_ereal`
-for Wightman-normalized Majorana observables (`‖W_n‖_{β,W}² = 1`). -/
+Directly chains `theorem_1_2a_majorana_family_holoStrip` with `theorem_1_2b_from_holoStripHalfWidth_ereal`. -/
 theorem theorem_1_2b_majorana_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
     {Jsite β C_W : ℝ} (hJ : 0 < Jsite) (hβ : 0 < β) (hCW : 0 ≤ C_W)
     (E : (n : ℕ) → Finset (Finset (Fin (2 * n))))
@@ -1821,6 +1819,6 @@ theorem theorem_1_2c_majorana_general_otoc_strip {r sW sV : ℕ} (hr : 2 ≤ r)
       have hWsq : (opNorm (W n)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W n), hW_norm n]
       exact le_trans h3 (mul_le_mul_of_nonneg_right hWsq (gibbsWightmanNormSq_nonneg _ _))
     · refine Filter.liminf_le_liminf (Eventually.of_forall fun n ↦ EReal.coe_le_coe_iff.mpr ?_)
-      exact (concreteOTOC_three_way_eq_1_17 (hH n) (hWherm n) (hVherm n) β t τ).2.2
+      exact concreteOTOC_norm_le_timeOrderedT (hH n) (hWherm n) (hVherm n) β t τ
 
 end KrylovChaos
