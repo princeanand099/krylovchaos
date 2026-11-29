@@ -6,7 +6,7 @@ Authors: Prince Anand
 import KrylovChaos
 
 /-!
-# Comprehensive Kernel Axiom Verification for `KrylovChaos` (All 85 Library Modules)
+# Comprehensive Kernel Axiom Verification for `KrylovChaos` (All 86 Library Modules)
 
 Run with `lake env lean KrylovChaos/AuditAxioms.lean`.
 Every listed headline theorem depends strictly on a subset of
@@ -369,3 +369,14 @@ Every listed headline theorem depends strictly on a subset of
 #print axioms KrylovChaos.theorem_1_3c_concrete_family_with_eq_1_24
 #print axioms KrylovChaos.prop_4_3_lambdaMSS_arbitrary_product_state_normalized
 #print axioms KrylovChaos.lambdaMSS_eq_sSup_hermitian
+
+-- Final Audit Remediation Extensions (LatticeAndAsymptoticExtensions & Packaging Additions)
+#print axioms KrylovChaos.lemma_A_3_multiType_connected_polymer_sum_eq_A4
+#print axioms KrylovChaos.theorem_1_2c_majorana_general_otoc_strip
+#print axioms KrylovChaos.theorem_1_2b_convergent_rate_chain_ereal
+#print axioms KrylovChaos.theorem_1_2b_concrete_qubit_family_rate_bound
+#print axioms KrylovChaos.theorem_1_1a_infinite_chain_complete_ereal
+#print axioms KrylovChaos.zdL1Ball_card_le
+#print axioms KrylovChaos.cor_6_5_all_time_Zd_lattice
+#print axioms KrylovChaos.prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized
+#print axioms KrylovChaos.prop_9_1_part1_concrete_2d_otoc_isLittleO

@@ -41,6 +41,7 @@
     "lemma_B_1_eq_B2_explicit",
     "lemma_B_1_part1_complete",
     "lemma_A_3_multiType_connected_polymer_sum",
+    "lemma_A_3_multiType_connected_polymer_sum_eq_A4",
     "theorem_1_3b_static_high_temp_CW"
   ],
   "definition_names": [],

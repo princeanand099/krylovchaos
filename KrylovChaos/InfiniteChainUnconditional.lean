@@ -23,8 +23,9 @@ Eqs. (1.12)–(1.13), and `limsup` rate bound in `KrylovChaos/Milestone1Infinite
    - existence, continuity, initial condition, probability conservation `∑' m, (φ m t)² = 1`,
      and satisfaction of the infinite Krylov ODE for all `m : ℕ, t : ℝ`,
    - Carleman `ℓ²`-uniqueness among all uniformly `ℓ²`-bounded solutions,
-   - exact single-exponential Eqs. (1.12)–(1.13) for all `n ≥ 0, t ≥ 0, θ₀ > 0`,
-   - `Filter.limsup (fun t ↦ Real.log (∑' m, m * (φ m t)²) / t) atTop ≤ 2 * α`.
+   - explicit `Summable (fun m ↦ m * (φ m t)²)` and exact single-exponential Eqs. (1.12)–(1.13)
+     for all `n ≥ 0, t ≥ 0, θ₀ > 0`,
+   - `Filter.limsup (fun t ↦ Real.log (∑' m, m * (φ m t)²) / t) atTop ≤ 2 * α` (plus an `EReal` variant).
 -/
 
 namespace KrylovChaos
@@ -474,8 +475,9 @@ unconditionally satisfies:
    For any `T ≥ 0`, `C ≥ 0`, and any solution `ψ : ℕ → ℝ → ℝ` to the infinite Krylov ODE with
    `ψ m 0 = if m = 0 then 1 else 0` and uniformly bounded `ℓ²`-norm on `[0, T]`, `ψ m t = φ m t`
    for all `t ∈ [0, T]` and `m : ℕ`.
-3. **Exact Single-Exponential Tail & Complexity Bounds (Eqs. 1.12–1.13)**:
+3. **Exact Single-Exponential Tail & Complexity Bounds (Eqs. 1.12–1.13) + Complexity Summability**:
    For all `θ₀ > 0`, `t ≥ 0`, and `n : ℕ`:
+   - `Summable (fun m : ℕ ↦ (m : ℝ) * (φ m t) ^ 2)`,
    - `∑' m : ℕ, (φ (n + m) t) ^ 2 ≤ exp((1/2 + γ/α) θ₀) * exp(-4 tanh(θ₀/4) n exp(-2 α t))`,
    - `∑' m : ℕ, m * (φ m t) ^ 2 ≤ (exp((1/2 + γ/α) θ₀) / (4 e tanh(θ₀/4))) * exp(2 α t)`.
 4. **Asymptotic Krylov Growth Rate Bound**:
@@ -497,8 +499,9 @@ theorem theorem_1_1a_infinite_chain_complete (b : ℕ → ℝ) {α γ : ℝ}
       (∀ m, ψ m 0 = if m = 0 then 1 else 0) →
       (∀ s ∈ Set.Icc 0 T, Summable (fun m ↦ (ψ m s) ^ 2) ∧ ∑' m, (ψ m s) ^ 2 ≤ C) →
       ∀ t ∈ Set.Icc 0 T, ∀ m : ℕ, ψ m t = φ m t) ∧
-    -- (3) Exact Eqs. (1.12)–(1.13) for all `θ₀ > 0`, `t ≥ 0`, `n : ℕ`
+    -- (3) Exact Eqs. (1.12)–(1.13) + explicit complexity summability for all `θ₀ > 0`, `t ≥ 0`, `n : ℕ`
     (∀ θ₀ : ℝ, 0 < θ₀ → ∀ t ≥ 0,
+      Summable (fun m : ℕ ↦ (m : ℝ) * (φ m t) ^ 2) ∧
       (∀ n : ℕ, ∑' m : ℕ, (φ (n + m) t) ^ 2 ≤
         Real.exp ((1 / 2 + γ / α) * θ₀) *
           Real.exp (-4 * Real.tanh (θ₀ / 4) * (n : ℝ) * Real.exp (-2 * α * t))) ∧
@@ -597,8 +600,108 @@ theorem theorem_1_1a_infinite_chain_complete (b : ℕ → ℝ) {α γ : ℝ}
     exact theorem_1_1a_infinite_fatou_exact_single_exp b (realFiniteKrylovWavefn b) φ
       hα hγ hθ₀ hb0 hb_nn hb_lin (realFiniteKrylovWavefn_ode b)
       (realFiniteKrylovWavefn_init b) htendsto
+  have hsumm_K : ∀ t ≥ 0, Summable (fun m : ℕ ↦ (m : ℝ) * (φ m t) ^ 2) := by
+    intro t ht
+    set c : ℝ := 4 * Real.tanh (1 / 4) * Real.exp (-2 * α * t)
+    have htanh_pos : 0 < Real.tanh (1 / 4) := by
+      rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq]
+      apply div_pos _ (Real.cosh_pos _)
+      linarith [Real.exp_lt_exp.mpr (by norm_num : -(1 / 4 : ℝ) < 1 / 4)]
+    have hc_pos : 0 < c := by dsimp only [c]; positivity
+    set C0 : ℝ := Real.exp ((1 / 2 + γ / α) * 1)
+    have hC0_pos : 0 < C0 := Real.exp_pos _
+    have hgeom : Summable (fun n : ℕ ↦ (C0 * (2 / c)) * (Real.exp (-(c / 2))) ^ n) :=
+      (summable_geometric_of_lt_one (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr (by linarith))).mul_left _
+    refine Summable.of_nonneg_of_le (fun n ↦ by positivity) (fun n ↦ ?_) hgeom
+    have htail_n : (φ n t) ^ 2 ≤ C0 * Real.exp (-c * (n : ℝ)) := by
+      have hsumm_shift : Summable (fun m : ℕ ↦ (φ (n + m) t) ^ 2) :=
+        (hprob t).1.comp_injective (add_right_injective n)
+      have h0le : (φ n t) ^ 2 ≤ ∑' m : ℕ, (φ (n + m) t) ^ 2 := by
+        simpa using hsumm_shift.le_tsum 0 (fun m _ ↦ sq_nonneg _)
+      have hf := ((hfatou 1 one_pos).1 t ht).1 n
+      dsimp only [C0, c]
+      have hrew : -4 * Real.tanh (1 / 4) * (n : ℝ) * Real.exp (-2 * α * t) =
+          -(4 * Real.tanh (1 / 4) * Real.exp (-2 * α * t)) * (n : ℝ) := by ring
+      rw [hrew] at hf
+      exact le_trans h0le hf
+    have hlin_exp : (n : ℝ) * Real.exp (-c * (n : ℝ)) ≤ (2 / c) * (Real.exp (-(c / 2))) ^ n := by
+      have h1 : (c / 2) * (n : ℝ) ≤ Real.exp ((c / 2) * (n : ℝ)) := by
+        linarith [Real.add_one_le_exp ((c / 2) * (n : ℝ))]
+      have h2 : (n : ℝ) ≤ (2 / c) * Real.exp ((c / 2) * (n : ℝ)) := by
+        have := mul_le_mul_of_nonneg_left h1 (show 0 ≤ 2 / c by positivity)
+        have hcancel : (2 / c) * ((c / 2) * (n : ℝ)) = (n : ℝ) := by field_simp [hc_pos.ne']
+        linarith
+      calc (n : ℝ) * Real.exp (-c * (n : ℝ))
+          ≤ ((2 / c) * Real.exp ((c / 2) * (n : ℝ))) * Real.exp (-c * (n : ℝ)) :=
+            mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le
+        _ = (2 / c) * Real.exp (-(c / 2) * (n : ℝ)) := by
+            rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+        _ = (2 / c) * (Real.exp (-(c / 2))) ^ n := by
+            rw [← Real.exp_nat_mul]; congr 2; ring
+    calc (n : ℝ) * (φ n t) ^ 2
+        ≤ (n : ℝ) * (C0 * Real.exp (-c * (n : ℝ))) := mul_le_mul_of_nonneg_left htail_n (Nat.cast_nonneg n)
+      _ = C0 * ((n : ℝ) * Real.exp (-c * (n : ℝ))) := by ring
+      _ ≤ C0 * ((2 / c) * (Real.exp (-(c / 2))) ^ n) := mul_le_mul_of_nonneg_left hlin_exp hC0_pos.le
+      _ = (C0 * (2 / c)) * (Real.exp (-(c / 2))) ^ n := by ring
   exact ⟨⟨hode_all.1, hode_all.2.1, hode_all.2.2, hprob⟩, huniq,
-    fun θ₀ hθ₀ ↦ (hfatou θ₀ hθ₀).1, (hfatou 1 one_pos).2⟩
+    fun θ₀ hθ₀ t ht ↦ ⟨hsumm_K t ht, ((hfatou θ₀ hθ₀).1 t ht).1, ((hfatou θ₀ hθ₀).1 t ht).2⟩,
+    (hfatou 1 one_pos).2⟩
+
+/-- **Theorem 1.1(a) — `EReal`-Valued Asymptotic Growth Rate Variant**:
+Avoids any real-valued coboundedness side-condition by stating the asymptotic Krylov complexity
+growth rate bound directly in `EReal`:
+`Filter.limsup (fun t : ℝ ↦ ((Real.log (∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2) / t : ℝ) : EReal)) atTop ≤ ((2 * α : ℝ) : EReal)`. -/
+theorem theorem_1_1a_infinite_chain_complete_ereal (b : ℕ → ℝ) {α γ : ℝ}
+    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hb0 : b 0 = 0)
+    (hb_nn : ∀ n, 1 ≤ n → 0 ≤ b n)
+    (hb_lin : ∀ n, 1 ≤ n → b n ≤ α * (n : ℝ) + γ) :
+    let φ := realInfiniteKrylovWavefn b
+    Filter.limsup
+      (fun t : ℝ ↦ ((Real.log (∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2) / t : ℝ) : EReal))
+      Filter.atTop ≤ ((2 * α : ℝ) : EReal) := by
+  intro φ
+  have hcomp := theorem_1_1a_infinite_chain_complete b hα hγ hb0 hb_nn hb_lin
+  set C : ℝ := Real.exp ((1 / 2 + γ / α) * 1) / (4 * Real.exp 1 * Real.tanh (1 / 4))
+  have htanh_pos : 0 < Real.tanh (1 / 4) := by
+    rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq]
+    apply div_pos _ (Real.cosh_pos _)
+    linarith [Real.exp_lt_exp.mpr (by norm_num : -(1 / 4 : ℝ) < 1 / 4)]
+  have hC_pos : 0 < C := by dsimp only [C]; positivity
+  set M : ℝ := max C 1
+  have hM_ge1 : 1 ≤ M := le_max_right _ _
+  have hM_pos : 0 < M := by linarith
+  have hlogM_nn : 0 ≤ Real.log M := Real.log_nonneg hM_ge1
+  have htend : Tendsto (fun t : ℝ ↦ ((2 * α + Real.log M / t : ℝ) : EReal))
+      atTop (nhds ((2 * α : ℝ) : EReal)) := by
+    have hdiv : Tendsto (fun t : ℝ ↦ Real.log M / t) atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have hadd : Tendsto (fun t : ℝ ↦ 2 * α + Real.log M / t) atTop (nhds (2 * α)) := by
+      simpa using tendsto_const_nhds.add hdiv
+    exact EReal.tendsto_coe.mpr hadd
+  rw [← htend.limsup_eq]
+  refine Filter.limsup_le_limsup ?_
+  filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with t ht1
+  have ht_pos : 0 < t := by linarith
+  have hK_le : ∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2 ≤ M * Real.exp (2 * α * t) := by
+    have h1 := (hcomp.2.2.1 1 one_pos t ht_pos.le).2.2
+    exact le_trans h1 (mul_le_mul_of_nonneg_right (le_max_left C 1) (Real.exp_pos _).le)
+  refine EReal.coe_le_coe_iff.mpr ?_
+  by_cases hK0 : ∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2 = 0
+  · rw [hK0, Real.log_zero, zero_div]
+    have : 0 ≤ Real.log M / t := div_nonneg hlogM_nn ht_pos.le
+    linarith
+  · have hK_pos : 0 < ∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2 :=
+      lt_of_le_of_ne (tsum_nonneg fun m ↦ by positivity) (Ne.symm hK0)
+    have hlog_le : Real.log (∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2) ≤ Real.log M + 2 * α * t := by
+      calc Real.log (∑' m : ℕ, (m : ℝ) * (φ m t) ^ 2)
+          ≤ Real.log (M * Real.exp (2 * α * t)) := Real.log_le_log hK_pos hK_le
+        _ = Real.log M + Real.log (Real.exp (2 * α * t)) := Real.log_mul hM_pos.ne' (Real.exp_pos _).ne'
+        _ = Real.log M + 2 * α * t := by rw [Real.log_exp]
+    rw [div_le_iff₀ ht_pos]
+    have hmul : (2 * α + Real.log M / t) * t = Real.log M + 2 * α * t := by
+      field_simp [ht_pos.ne']; ring
+    linarith
 
 end HeadlineInfiniteChainTheorem
 

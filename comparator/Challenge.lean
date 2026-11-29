@@ -10,13 +10,14 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 /-!
 # Locked Headline Theorem Statements for `KrylovChaos` (`comparator` Challenge)
 
-Contains the 40 locked headline theorem signatures corresponding to
+Contains the 41 locked headline theorem signatures corresponding to
 *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* (Prince Anand, 2026),
 covering the infinite-chain Theorem 1.1(a), concrete `QubitOp N` and `MeasureTheory.Measure ℝ`
 Theorems 1.2(a)–(c), concrete high-temperature Theorem 1.3(a) Eq. (1.20),
 1D all-temperature Proposition 8.1, active-edge Classical Ising Proposition 8.3 Eq. (8.4),
-`D × D` double-well Lemma B.1 and Proposition 9.1(3) Eq. (9.3), and the 4 ground-up
-literature theorems (Carleman, Kotecký–Preiss, Vitali/Montel, Araki 1D).
+`D × D` double-well Lemma B.1 and Proposition 9.1(3) Eq. (9.3), sharp multi-type polymer
+Lemma A.3 Eq. (A.4), and the 4 ground-up literature theorems (Carleman, Kotecký–Preiss,
+Vitali/Montel, Araki 1D).
 -/
 
 open ChallengeDefs Matrix
@@ -79,6 +80,7 @@ theorem theorem_1_1a_infinite_chain_complete (b : ℕ → ℝ) {α γ : ℝ}
         (∀ s ∈ Set.Icc 0 T, Summable (fun m ↦ (ψ m s) ^ 2) ∧ ∑' m, (ψ m s) ^ 2 ≤ C) →
         ∀ t ∈ Set.Icc 0 T, ∀ m : ℕ, ψ m t = φ m t) ∧
       (∀ θ₀ : ℝ, 0 < θ₀ → ∀ t ≥ 0,
+        Summable (fun m : ℕ ↦ (m : ℝ) * (φ m t) ^ 2) ∧
         (∀ n : ℕ, ∑' m : ℕ, (φ (n + m) t) ^ 2 ≤
           Real.exp ((1 / 2 + γ / α) * θ₀) *
             Real.exp (-4 * Real.tanh (θ₀ / 4) * (n : ℝ) * Real.exp (-2 * α * t))) ∧
@@ -535,4 +537,15 @@ theorem theorem_1_3b_static_high_temp_CW {N r : ℕ} (hr : 2 ≤ r)
     (A : QubitOp N) :
     concreteOtocCW hH β A ≤
       54 * (concreteGibbsWightmanInner hH β A (concreteWightmanQ hH β A)).re := by
+  sorry
+
+theorem lemma_A_3_multiType_connected_polymer_sum_eq_A4 {N : ℕ} {ι : Type*} [DecidableEq ι]
+    (F : Finset ι) (supp : ι → Finset (Fin N))
+    (hne : ∀ e ∈ F, (supp e).Nonempty)
+    (μ : ι → ℝ) (hμ_nn : ∀ e ∈ F, 0 ≤ μ e) {c₀ Φ : ℝ} (hc₀ : 0 ≤ c₀) (hΦ_le : Φ ≤ c₀)
+    (hpin : ∀ y : Fin N,
+      ∑ e ∈ F.filter (fun e ↦ y ∈ supp e), μ e * Real.exp (c₀ * ((supp e).card : ℝ)) ≤ Φ)
+    (y : Fin N) :
+    ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
+        ∏ e ∈ γ, μ e ≤ Φ := by
   sorry

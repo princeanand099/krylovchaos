@@ -40,6 +40,7 @@ import KrylovChaos.JacobiSemigroup
 import KrylovChaos.KoteckyPreiss
 import KrylovChaos.KrylovTail
 import KrylovChaos.LanczosMoments
+import KrylovChaos.LatticeAndAsymptoticExtensions
 import KrylovChaos.Lemma72Concrete
 import KrylovChaos.MainTheoremPackaging
 import KrylovChaos.MajoranaAlgebra

@@ -9,7 +9,7 @@ import KrylovChaos
 /-!
 # Verified Solution for `KrylovChaos` (`comparator` Solution)
 
-Discharges all 40 locked headline theorems in `Challenge.lean` directly from `KrylovChaos`
+Discharges all 41 locked headline theorems in `Challenge.lean` directly from `KrylovChaos`
 strictly on Mathlib `v4.35.0` with zero external literature hypotheses.
 -/
 
@@ -73,6 +73,7 @@ theorem theorem_1_1a_infinite_chain_complete (b : ℕ → ℝ) {α γ : ℝ}
         (∀ s ∈ Set.Icc 0 T, Summable (fun m ↦ (ψ m s) ^ 2) ∧ ∑' m, (ψ m s) ^ 2 ≤ C) →
         ∀ t ∈ Set.Icc 0 T, ∀ m : ℕ, ψ m t = φ m t) ∧
       (∀ θ₀ : ℝ, 0 < θ₀ → ∀ t ≥ 0,
+        Summable (fun m : ℕ ↦ (m : ℝ) * (φ m t) ^ 2) ∧
         (∀ n : ℕ, ∑' m : ℕ, (φ (n + m) t) ^ 2 ≤
           Real.exp ((1 / 2 + γ / α) * θ₀) *
             Real.exp (-4 * Real.tanh (θ₀ / 4) * (n : ℝ) * Real.exp (-2 * α * t))) ∧
@@ -594,3 +595,14 @@ theorem theorem_1_3b_static_high_temp_CW {N r : ℕ} (hr : 2 ≤ r)
     rwa [show KrylovChaos.highTempBetaWC r Jsite = betaWC r Jsite by
       unfold KrylovChaos.highTempBetaWC betaWC; ring]
   exact (KrylovChaos.theorem_1_3b_static_high_temp hr E hne hcard h hsupp hH hJ hsite hβ0 hβ' A).1
+
+theorem lemma_A_3_multiType_connected_polymer_sum_eq_A4 {N : ℕ} {ι : Type*} [DecidableEq ι]
+    (F : Finset ι) (supp : ι → Finset (Fin N))
+    (hne : ∀ e ∈ F, (supp e).Nonempty)
+    (μ : ι → ℝ) (hμ_nn : ∀ e ∈ F, 0 ≤ μ e) {c₀ Φ : ℝ} (hc₀ : 0 ≤ c₀) (hΦ_le : Φ ≤ c₀)
+    (hpin : ∀ y : Fin N,
+      ∑ e ∈ F.filter (fun e ↦ y ∈ supp e), μ e * Real.exp (c₀ * ((supp e).card : ℝ)) ≤ Φ)
+    (y : Fin N) :
+    ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
+        ∏ e ∈ γ, μ e ≤ Φ :=
+  KrylovChaos.lemma_A_3_multiType_connected_polymer_sum_eq_A4 F supp hne μ hμ_nn hc₀ hΦ_le hpin y

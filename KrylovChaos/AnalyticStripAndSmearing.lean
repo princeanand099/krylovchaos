@@ -14,10 +14,11 @@ import KrylovChaos.Section9EndToEnd
 This module provides:
 1. **Theorem 1.2(a)** literal exponential spectral-measure integrability and exact Eq. (1.15)
    bound `∫ ω, exp((β/2 + κ') |ω|) ∂μ ≤ 2 C_W² (1 - κ'/κ)^{-s_W/(r-1)}`.
-2. **Theorem 1.2(b)** convergent-rate specialization (`Tendsto (b n / n) atTop (nhds α)`).
+2. **Theorem 1.2(b)** convergent-rate specialization (`Tendsto (b n / n) atTop (nhds α)`),
+   including `EReal` (`r_W = ⊤`) and concrete qubit family packaging.
 3. **Theorem 1.2(c)** one-sided and combined `EReal` holomorphic OTOC strip extensions on
-   `S_OTOC = (1/2) max(r_W, r_V) ≥ β/4 + κ/2`, including the thermodynamic-limit Eq. (1.17)
-   dominance inequalities throughout `S_OTOC` and `holoStripHalfWidth` wiring.
+   `S_OTOC = (1/2) max(r_W, r_V) ≥ β/4 + κ/2`, including the uniform 3-way `EReal`
+   `Filter.liminf` Eq. (1.17) bound throughout `S_OTOC` and `holoStripHalfWidth` wiring.
 4. **Proposition 9.1(1)** infinite-volume entireness (`Differentiable ℂ` and
    `holoStripHalfWidth μ_σ = ⊤` for any finite measure `μ` and `σ > 0`), normalized
    geometric-mean bound with `C' = μ(ℝ) / μ_σ(ℝ)`, and real-valuedness of
@@ -207,6 +208,84 @@ theorem theorem_1_2b_convergent_rate_chain (μ : Measure ℝ) (b : ℕ → ℝ)
   have h := theorem_1_2b_from_holoStripHalfWidth_finite μ b hβ hκ hrW_eq hrW_lb hr₀ hb_pos hmom_eq
   rw [hlim.liminf_eq] at h
   exact h
+
+/-- **Theorem 1.2(b) — Convergent Rate Specialization (`EReal`, including `r_W = ⊤`)**:
+Whenever `α_T^{(W)} := lim_{n → ∞} b_n / n` exists,
+`(2 α : EReal) ≤ π / r_W ≤ 2π / (β + 2κ) < 2π / β` (uniformly covering `r_W = ⊤`). -/
+theorem theorem_1_2b_convergent_rate_chain_ereal (μ : Measure ℝ) (b : ℕ → ℝ)
+    {β κ α : ℝ} (hβ : 0 < β) (hκ : 0 < κ)
+    (hrW_lb : ((β / 2 + κ : ℝ) : EReal) ≤ holoStripHalfWidth μ)
+    (hr₀ : ∃ r₀ : ℝ, 0 < r₀ ∧ Integrable (fun ω : ℝ ↦ Real.cosh (r₀ * ω)) μ)
+    (hb_pos : ∀ h ≥ 1, 0 < b h)
+    (hmom_eq : ∀ n : ℕ,
+      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * n) ∂μ)
+    (hlim : Tendsto (fun n : ℕ ↦ b n / (n : ℝ)) atTop (nhds α)) :
+    ((2 * α : ℝ) : EReal) ≤ piDivEReal (holoStripHalfWidth μ) ∧
+    piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) ∧
+    ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal) := by
+  have h := theorem_1_2b_from_holoStripHalfWidth_ereal μ b hβ hκ hrW_lb hr₀ hb_pos hmom_eq
+  rw [hlim.liminf_eq] at h
+  exact h
+
+/-- **Theorem 1.2(b) — Concrete Qubit Family End-to-End Rate Bound (`EReal`)**:
+Directly chains `theorem_1_2a_concrete_family_holoStrip`, `thermo_limit_lanczos_moment_eq_spectralMeasure`,
+and `theorem_1_2b_from_holoStripHalfWidth_ereal` for a concrete `r`-local qubit family `(H_N, W_N)`. -/
+theorem theorem_1_2b_concrete_qubit_family_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W : ℝ} (hJ : 0 < Jsite) (hβ : 0 < β) (hCW : 0 ≤ C_W)
+    (E : (N : ℕ) → Finset (Finset (Fin N)))
+    (hcard : ∀ N, ∀ X ∈ E N, X.card ≤ r)
+    (h : (N : ℕ) → Finset (Fin N) → QubitOp N)
+    (hsupp : ∀ N X, h N X ∈ supportedOn X)
+    (hH : ∀ N, (∑ X ∈ E N, h N X).IsHermitian)
+    (hsite : ∀ N, ∀ x : Fin N, ∑ X ∈ (E N).filter (fun X ↦ x ∈ X), opNorm (h N X) ≤ Jsite)
+    (U₀ : (N : ℕ) → Finset (Fin N)) (hU₀ : ∀ N, (U₀ N).card ≤ sW)
+    (W : (N : ℕ) → QubitOp N) (hWherm : ∀ N, (W N).IsHermitian)
+    (hW : ∀ N, W N ∈ supportedOn (U₀ N)) (hW_norm : ∀ N, opNorm (W N) ≤ C_W)
+    (hW_norm_W : ∀ N, gibbsWightmanNormSq (concreteGibbsData (hH N) β) (W N) = 1)
+    (μ : Measure ℝ) [IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (W N)))
+        atTop (nhds (∫ ω, f ω ∂μ)))
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Tendsto
+      (fun N ↦ lanczosCoeff (concreteGibbsData (hH N) β) (∑ X ∈ E N, h N X) (W N) k)
+      atTop (nhds (b_inf k))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b_inf k / (k : ℝ)) atTop
+    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
+    (((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
+  intro κ
+  have hκ_pos : 0 < κ := by
+    dsimp only [κ]
+    have hr1 : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
+    positivity
+  have h12a := theorem_1_2a_concrete_family_holoStrip hr hJ hβ.le hCW E hcard h hsupp hH hsite
+    U₀ hU₀ W hWherm hW hW_norm μ hweak
+  have hκ_half_pos : 0 < κ / 2 := by linarith
+  have hκ_half_lt : κ / 2 < κ := by linarith
+  have h1sub_half : 0 < 1 - (κ / 2) / κ := by rw [sub_pos, div_lt_one hκ_pos]; exact hκ_half_lt
+  set M_half : ℝ := 2 * C_W ^ 2 * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ)))
+  have hM_half_nn : 0 ≤ M_half := mul_nonneg (by positivity) (Real.rpow_nonneg h1sub_half.le _)
+  have hunif_half : ∀ N, Integrable (fun ω : ℝ ↦ Real.cosh ((β / 2 + κ / 2) * ω))
+      (concreteWightmanSpectralMeasure (hH N) β (W N)) ∧
+    ∫ ω : ℝ, Real.cosh ((β / 2 + κ / 2) * ω) ∂(concreteWightmanSpectralMeasure (hH N) β (W N)) ≤ M_half := by
+    intro N
+    have hN := theorem_1_2a_concrete_spectralMeasure_cosh_bound hr (E N) (hcard N) (h N)
+      (hsupp N) (hH N) hJ (hsite N) (hU₀ N) (hWherm N) (hW N) hβ.le hκ_half_pos.le hκ_half_lt
+    refine ⟨hN.1, le_trans hN.2 ?_⟩
+    dsimp only [M_half]
+    have hsq : (opNorm (W N)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W N), hW_norm N]
+    exact mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg h1sub_half.le _)
+  have hmom_eq : ∀ n : ℕ,
+      ((jacobiMat (2 * n + 1) b_inf) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * n) ∂μ := fun n ↦
+    thermo_limit_lanczos_moment_eq_spectralMeasure (fun N ↦ ∑ X ∈ E N, h N X) W hH hWherm β hW_norm_W μ
+      hweak (by linarith : 0 < β / 2 + κ / 2) hM_half_nn hunif_half b_inf hb_tend n
+  have hr₀ : ∃ r₀ : ℝ, 0 < r₀ ∧ Integrable (fun ω : ℝ ↦ Real.cosh (r₀ * ω)) μ :=
+    ⟨β / 2 + κ / 2, by linarith, (h12a.1 (κ / 2) hκ_half_pos.le hκ_half_lt).1⟩
+  exact theorem_1_2b_from_holoStripHalfWidth_ereal μ b_inf hβ hκ_pos h12a.2 hr₀ hb_pos hmom_eq
 
 /-! ### 3. Theorem 1.2(c): One-Sided and `EReal` `S_OTOC = (1/2) max(r_W, r_V)` Strip Extensions -/
 
@@ -487,9 +566,8 @@ Wired to `r_W = holoStripHalfWidth μ_W` and `r_V = holoStripHalfWidth μ_V` (`E
 1. `((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC := halfEReal (max r_W r_V)`.
 2. `F` extends holomorphically to `stripEReal S_OTOC` with `TendstoLocallyUniformlyOn` and
    `F t = F_real t`.
-3. Throughout `stripEReal S_OTOC`, `F(t + i τ)` obeys the Eq. (1.17) `liminf` bounds:
-   - whenever `|τ| < r_W / 2`: `‖F(t + iτ)‖ ≤ min (C_V² liminf_N C_W(τ)) (liminf_N T_{τ,N}(t))`;
-   - whenever `|τ| < r_V / 2`: `‖F(t + iτ)‖ ≤ C_W² liminf_N C_V(-τ)`. -/
+3. Uniformly throughout `stripEReal S_OTOC`, `F(t + i τ)` obeys the full 3-way `EReal` `Filter.liminf`
+   Eq. (1.17) bound against `C_V² C_W(τ)`, `C_W² C_V(-τ)`, and `T_{τ,N}(t)`. -/
 theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     {Jsite β C_W C_V : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W) (hCV : 0 ≤ C_V)
     (E : (N : ℕ) → Finset (Finset (Fin N)))
@@ -528,13 +606,11 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     (∀ t : ℝ, F (t : ℂ) = F_real t) ∧
     TendstoLocallyUniformlyOn (fun N z ↦ concreteOTOC (hH N) β (W N) (V N) z) F atTop
       (stripEReal S_OTOC) ∧
-    (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < halfEReal rW →
-      ‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ ≤
-        min (C_V ^ 2 * Filter.liminf (fun N ↦ concreteWightmanNormAtShift (hH N) β (W N) τ 0) atTop)
-            (Filter.liminf (fun N ↦ concreteTimeOrderedT (hH N) β (W N) (V N) t τ) atTop)) ∧
-    (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < halfEReal rV →
-      ‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ ≤
-        C_W ^ 2 * Filter.liminf (fun N ↦ concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0) atTop) := by
+    (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < S_OTOC →
+      ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) ≤
+        min (Filter.liminf (fun N ↦ ((C_V ^ 2 * concreteWightmanNormAtShift (hH N) β (W N) τ 0 : ℝ) : EReal)) atTop)
+          (min (Filter.liminf (fun N ↦ ((C_W ^ 2 * concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0 : ℝ) : EReal)) atTop)
+            (Filter.liminf (fun N ↦ ((concreteTimeOrderedT (hH N) β (W N) (V N) t τ : ℝ) : EReal)) atTop))) := by
   intro κ rW rV S_OTOC F
   have hκ_pos : 0 < κ := by
     dsimp only [κ]
@@ -564,7 +640,14 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     (fun N ↦ ∑ X ∈ E N, h N X) W V hH hWherm hVherm hV_norm hshiftW_unif F_real hreal_lim
   have hV_ext := theorem_1_2c_one_sided_V_strip hSV_pos hCW
     (fun N ↦ ∑ X ∈ E N, h N X) W V hH hWherm hVherm hW_norm hshiftV_unif F_real hreal_lim
-  refine ⟨hS_ge, ?_, hW_ext.2.1, ?_, hW_ext.2.2.2, hV_ext.2.2.2⟩
+  have hlu : TendstoLocallyUniformlyOn (fun N z ↦ concreteOTOC (hH N) β (W N) (V N) z) F atTop
+      (stripEReal S_OTOC) := by
+    rcases le_total (halfEReal rW) (halfEReal rV) with hle | hle
+    · have heq : S_OTOC = halfEReal rV := by dsimp only [S_OTOC]; rw [halfEReal_max, max_eq_right hle]
+      rw [heq]; exact hV_ext.2.2.1
+    · have heq : S_OTOC = halfEReal rW := by dsimp only [S_OTOC]; rw [halfEReal_max, max_eq_left hle]
+      rw [heq]; exact hW_ext.2.2.1
+  refine ⟨hS_ge, ?_, hW_ext.2.1, hlu, ?_⟩
   · have hU : stripEReal S_OTOC = stripEReal (halfEReal rW) ∪ stripEReal (halfEReal rV) := by
       dsimp only [S_OTOC]; rw [halfEReal_max, stripEReal_max]
     rw [hU]
@@ -572,11 +655,30 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     rcases hz with hzW | hzV
     · exact ((hW_ext.1 z hzW).differentiableAt ((isOpen_stripEReal _).mem_nhds hzW)).differentiableWithinAt
     · exact ((hV_ext.1 z hzV).differentiableAt ((isOpen_stripEReal _).mem_nhds hzV)).differentiableWithinAt
-  · rcases le_total (halfEReal rW) (halfEReal rV) with hle | hle
-    · have heq : S_OTOC = halfEReal rV := by dsimp only [S_OTOC]; rw [halfEReal_max, max_eq_right hle]
-      rw [heq]; exact hV_ext.2.2.1
-    · have heq : S_OTOC = halfEReal rW := by dsimp only [S_OTOC]; rw [halfEReal_max, max_eq_left hle]
-      rw [heq]; exact hW_ext.2.2.1
+  · intro t τ hτ
+    have hz_mem : ((t : ℂ) + Complex.I * (τ : ℂ)) ∈ stripEReal S_OTOC := by
+      simpa [stripEReal] using hτ
+    have hpt : Tendsto (fun N ↦ concreteOTOC (hH N) β (W N) (V N) ((t : ℂ) + Complex.I * (τ : ℂ)))
+        atTop (nhds (F ((t : ℂ) + Complex.I * (τ : ℂ)))) :=
+      hlu.tendsto_at hz_mem
+    have hnorm_ereal : Tendsto (fun N ↦ ((‖concreteOTOC (hH N) β (W N) (V N) ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal))
+        atTop (nhds ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) :=
+      EReal.tendsto_coe.mpr hpt.norm
+    have hlim_eq : ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) =
+        Filter.liminf (fun N ↦ ((‖concreteOTOC (hH N) β (W N) (V N) ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) atTop :=
+      hnorm_ereal.liminf_eq.symm
+    rw [hlim_eq]
+    refine le_min ?_ (le_min ?_ ?_)
+    · refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ EReal.coe_le_coe_iff.mpr ?_)
+      have h3 := (concreteOTOC_three_way_eq_1_17 (hH N) (hWherm N) (hVherm N) β t τ).1
+      have hVsq : (opNorm (V N)) ^ 2 ≤ C_V ^ 2 := by nlinarith [opNorm_nonneg (V N), hV_norm N]
+      exact le_trans h3 (mul_le_mul_of_nonneg_right hVsq (gibbsWightmanNormSq_nonneg _ _))
+    · refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ EReal.coe_le_coe_iff.mpr ?_)
+      have h3 := (concreteOTOC_three_way_eq_1_17 (hH N) (hWherm N) (hVherm N) β t τ).2.1
+      have hWsq : (opNorm (W N)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W N), hW_norm N]
+      exact le_trans h3 (mul_le_mul_of_nonneg_right hWsq (gibbsWightmanNormSq_nonneg _ _))
+    · refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ EReal.coe_le_coe_iff.mpr ?_)
+      exact concreteOTOC_norm_le_timeOrderedT (hH N) (hWherm N) (hVherm N) β t τ
 
 /-! ### 4. Proposition 9.1(1): Infinite-Volume Entireness, Normalized Rate, & Real OTOC -/
 
