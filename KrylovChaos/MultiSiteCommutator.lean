@@ -10,7 +10,7 @@ import KrylovChaos.ConcreteEndToEndWiring
 # Concrete Imaginary-Time Shifted Commutator Bound `I(A) ≤ 216 Q(A)` & Theorem 1.3(c)
 
 Closes Open Sub-Gap 2 strictly on top of Mathlib `v4.35.0` with zero custom axioms,
-zero `sorry`s, and zero hypothesis-laundering:
+complete Mathlib-only proofs:
 1. Proves `opNorm_conjTranspose_le`, Hilbert–Schmidt submultiplicativity
    `hsNormSq_mul_left_le` / `hsNormSq_mul_right_le`, and the multi-site depolarized
    commutator conditioning bound `prodDepolNormSq_matComm_supportedOn_le`:

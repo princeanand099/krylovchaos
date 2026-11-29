@@ -11,7 +11,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 # Concrete Non-Commutative Polymer Expansion for Lemma 7.2 & Unconditional Theorem 1.3(a)–(b)
 
 Closes Open Sub-Gap 1 strictly on top of Mathlib `v4.35.0` with zero custom axioms,
-zero `sorry`s, and zero hypothesis-laundering:
+complete Mathlib-only proofs:
 1. Defines the concrete support submodule `supportedOn U ⊆ QubitOp N` and proves
    disjoint-support commutation and closure under multiplication.
 2. Defines the depolarized dual frame `depolDualF`, global dual weight `depolDualWeight`,
