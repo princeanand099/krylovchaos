@@ -13,25 +13,22 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
 /-!
-# Milestone 1 Infinite-Chain Remediation: Items #5, #6, #7, and #8
+# Infinite-Chain Krylov ODE, Carleman Uniqueness & Single-Exponential Fatou Bounds
 
-Strictly Mathlib-only, complete proofs, zero `sorry`, zero custom axioms, zero hypothesis laundering:
-1. **Item #5 (`infinite_krylov_ode_of_pointwise_limit`)**:
+Complete Mathlib-only proofs:
+1. **`infinite_krylov_ode_of_pointwise_limit`**:
    Any pointwise limit `φ m t = lim_{N → ∞} φ_N m t` of uniformly bounded (`|φ_N m t| ≤ 1`)
    finite-chain Krylov ODE solutions satisfies the initial condition `φ m 0 = δ_{m0}`,
    is Lipschitz continuous in `t`, and satisfies the exact infinite-chain Krylov ODE
    `HasDerivAt (φ m) (b m * φ (m - 1) t - b (m + 1) * φ (m + 1) t) t` for all `m : ℕ`, `t : ℝ`.
-2. **Item #6 (`infinite_krylov_ode_carleman_l2_unique`, `infinite_krylov_ode_linear_growth_l2_unique`)**:
+2. **`infinite_krylov_ode_carleman_l2_unique`, `infinite_krylov_ode_linear_growth_l2_unique`**:
    Genuine `ℓ²`-uniqueness for the infinite Krylov ODE under Carleman's divergence condition
    `¬ Summable (fun M ↦ (max (b (M + 1)) 1)⁻¹)` — and in particular under linear growth
-   `0 ≤ b n ≤ α n + γ` — completely eliminating the laundered `hflux` hypothesis.
-3. **Item #7 (`theorem_1_1a_infinite_exact_eqs_1_12_1_13`, `theorem_1_1a_limsup_rate_bound_nonneg`)**:
-   Exact Eqs. (1.12)–(1.13) with `charTheta_ge_four_tanh` expanded, plus the `limsup` rate bound
-   `limsup_{t → ∞} log(K(t)) / t ≤ 2 α` holding for all `0 ≤ K(t)` (including the `b 1 = 0`
-   degenerate case where `K(t) = 0`).
-4. **Item #8 (`theorem_1_1a_infinite_fatou_exact_single_exp`)**:
-   Exact single-exponential Fatou limit of finite-chain solutions yielding sharp Eqs. (1.12)–(1.13),
-   superseding the legacy double-exponential `theorem_1_1a_infinite_fatou_proved`.
+   `0 ≤ b n ≤ α n + γ`.
+3. **`theorem_1_1a_limsup_rate_bound_nonneg`**:
+   `limsup_{t → ∞} log(K(t)) / t ≤ 2 α` holding for all `0 ≤ K(t)` (including `b 1 = 0`).
+4. **`theorem_1_1a_infinite_fatou_exact_single_exp`**:
+   Exact single-exponential Fatou limit of finite-chain solutions yielding sharp Eqs. (1.12)–(1.13).
 -/
 
 namespace KrylovChaos
@@ -40,7 +37,7 @@ open MeasureTheory Filter Topology
 
 section Item5InfiniteChainODE
 
-/-- **Item #5 — Infinite-Chain Krylov ODE Satisfaction & Initial Condition**:
+/-- **Infinite-Chain Krylov ODE Satisfaction & Initial Condition**:
 If `φ_N : ℕ → ℕ → ℝ → ℝ` is a sequence of finite-chain Krylov wavefunctions satisfying:
 - the finite Krylov ODE for `m ≤ N` (`HasDerivAt (φ_N N m) (b m * φ_N N (m - 1) t - b (m + 1) * φ_N N (m + 1) t) t`),
 - the initial condition `φ_N N m 0 = if m = 0 then 1 else 0` for `m ≤ N`,
@@ -170,7 +167,7 @@ end Item5InfiniteChainODE
 
 section Item6CarlemanL2Uniqueness
 
-/-- **Item #6 — Genuine Carleman `ℓ²`-Uniqueness for the Infinite Krylov ODE (Zero `hflux`)**:
+/-- **Carleman `ℓ²`-Uniqueness for the Infinite Krylov ODE**:
 For ANY sequence `b : ℕ → ℝ` with `b 0 = 0`, `∀ n, 0 ≤ b n`, and Carleman's divergence
 criterion `¬ Summable (fun M ↦ (max (b (M + 1)) 1)⁻¹)`, if `φ₁, φ₂ : ℕ → ℝ → ℝ` are two
 solutions of the infinite Krylov ODE with `φ₁ n 0 = φ₂ n 0` and uniformly bounded `ℓ²`
@@ -309,8 +306,8 @@ theorem infinite_krylov_ode_carleman_l2_unique {b : ℕ → ℝ} (hb0 : b 0 = 0)
   have hsumm : Summable w := (summable_nat_add_iff n₀).mp (by simpa [add_comm] using hsumm_shift)
   exact hcarleman hsumm
 
-/-- **Item #6 — Linear-Growth Specialization (`0 ≤ b n ≤ α n + γ` → Genuine `ℓ²`-Uniqueness)**:
-Connects directly to harmonic divergence without any `hflux` hypothesis. -/
+/-- **Linear-Growth Specialization (`0 ≤ b n ≤ α n + γ` → `ℓ²`-Uniqueness)**:
+Connects directly to harmonic divergence. -/
 theorem infinite_krylov_ode_linear_growth_l2_unique {b : ℕ → ℝ} {α γ : ℝ}
     (hα : 0 ≤ α) (hγ : 0 ≤ γ) (hb0 : b 0 = 0)
     (hb_nn : ∀ n, 0 ≤ b n) (hb_lin : ∀ n, 1 ≤ n → b n ≤ α * (n : ℝ) + γ)
@@ -353,7 +350,7 @@ end Item6CarlemanL2Uniqueness
 
 section Item7And8ExactInfiniteBoundsAndLimsup
 
-/-- **Item #7 — Unconditional `limsup` Rate Bound Including `b 1 = 0` (`K(t) = 0`)**:
+/-- **Unconditional `limsup` Rate Bound Including `b 1 = 0` (`K(t) = 0`)**:
 For ANY `K : ℝ → ℝ` with `0 ≤ K t` and `K t ≤ C * exp(2 α t)` eventually (`C > 0`, `α > 0`),
 `limsup_{t → ∞} log(K(t)) / t ≤ 2 α` — covering BOTH `0 < K(t)` and the degenerate `b 1 = 0`
 case where `K(t) = 0` (since `Real.log 0 = 0`). -/
@@ -393,11 +390,10 @@ theorem theorem_1_1a_limsup_rate_bound_nonneg {C α : ℝ} {K : ℝ → ℝ}
     rw [Real.sInf_of_not_bddBelow hnotbdd]
     linarith
 
-/-- **Items #7 & #8 — Exact Single-Exponential Infinite-Chain Eqs. (1.12)–(1.13) & `limsup` Rate Bound**:
+/-- **Single-Exponential Infinite-Chain Eqs. (1.12)–(1.13) & `limsup` Rate Bound**:
 From pointwise convergence `φ_N N m t → φ m t` of finite-chain solutions with `0 ≤ b n ≤ α n + γ`,
 derives by Fatou's lemma the sharp single-exponential Eq. (1.12) tail bound, sharp Eq. (1.13)
-complexity bound `K(t) ≤ (exp((1/2 + γ/α) θ₀) / (4 e tanh(θ₀/4))) exp(2 α t)` (superseding
-the legacy double-exponential `theorem_1_1a_infinite_fatou_proved`), and the `limsup` rate
+complexity bound `K(t) ≤ (exp((1/2 + γ/α) θ₀) / (4 e tanh(θ₀/4))) exp(2 α t)`, and the `limsup` rate
 bound `limsup_{t → ∞} log(K(t)) / t ≤ 2 α` for all `b 1 ≥ 0` (including `b 1 = 0`). -/
 theorem theorem_1_1a_infinite_fatou_exact_single_exp {α γ θ₀ : ℝ}
     (b : ℕ → ℝ) (φ_N : ℕ → ℕ → ℝ → ℝ) (φ : ℕ → ℝ → ℝ)

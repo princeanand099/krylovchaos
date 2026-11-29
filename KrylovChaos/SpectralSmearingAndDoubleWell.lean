@@ -14,7 +14,7 @@ import Mathlib.Tactic
 /-!
 # Gaussian Time-Smearing (Prop. 9.1(1)), Double-Well Schur Complement & Barrier Tunneling (Prop. 9.1(3), Lemma B.1)
 
-Resolves Flaw #10 concretely on `QubitOp N` and block/barrier matrices:
+Concrete operator-level results on `QubitOp N` and block/barrier matrices:
 1. **Proposition 9.1(1) (`gaussianSmear`, `prop_9_1_part1_spectral_density`,
    `prop_9_1_part1_subgaussian_moments`)**:
    Constructs the Gaussian time-smeared operator `O_σ` in the eigenbasis of `H : QubitOp N`,
@@ -402,8 +402,8 @@ theorem barrierHoppingMatrix_pow_row_sum_le (L : ℕ) (t_hop : ℝ) :
           mul_le_mul_of_nonneg_right (ih i) (by positivity)
       _ = (2 * |t_hop|) ^ (k + 1) := by rw [pow_succ]
 
-/-- **Lemma B.1 (Concrete Exponential Barrier Tunneling Bound via Neumann Series, Flaw #10)**:
-For barrier height `E_B > 2 * |t_hop|` and width `L`, every partial sum `M` of the Neumann
+/-- **Lemma B.1 (Concrete Exponential Barrier Tunneling Bound via Neumann Series)**:
+For barrier height `E_B > 2 * |t_hop|` and width `L`, every finite truncation `M` of the Neumann
 series for `(E_B I - T)⁻¹_{0, L}` obeys the exact exponential tunneling suppression:
 `|∑_{k=0}^{M-1} E_B^{-(k+1)} (T^k)_{0, L}| ≤ (1 / E_B) * (2 |t_hop| / E_B)^L / (1 - 2 |t_hop| / E_B)`. -/
 theorem lemma_B_1_barrier_neumann_tunneling (L : ℕ) {E_B t_hop : ℝ}
@@ -423,8 +423,7 @@ theorem lemma_B_1_barrier_neumann_tunneling (L : ℕ) {E_B t_hop : ℝ}
     · rw [if_pos hLk, abs_mul, abs_of_nonneg (pow_nonneg (inv_nonneg.mpr hE_pos.le) _)]
       have hle_sum : |(barrierHoppingMatrix L t_hop ^ k) ⟨0, Nat.zero_lt_succ L⟩ ⟨L, Nat.lt_succ_self L⟩| ≤
           ∑ j : Fin (L + 1), |(barrierHoppingMatrix L t_hop ^ k) ⟨0, Nat.zero_lt_succ L⟩ j| :=
-        Finset.single_le_sum (f := fun j ↦ |(barrierHoppingMatrix L t_hop ^ k) ⟨0, Nat.zero_lt_succ L⟩ j|)
-          (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ _)
+        Finset.single_le_sum (f := fun j ↦ |(barrierHoppingMatrix L t_hop ^ k) ⟨0, Nat.zero_lt_succ L⟩ j|) (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ _)
       have hrow := barrierHoppingMatrix_pow_row_sum_le L t_hop k ⟨0, Nat.zero_lt_succ L⟩
       have hpow_eq : (E_B⁻¹) ^ (k + 1) * (2 * |t_hop|) ^ k = (1 / E_B) * q ^ k := by
         simp only [q, div_pow, pow_succ, one_div, inv_pow]; ring
