@@ -1143,7 +1143,7 @@ private lemma majFwdCausalSum_le {n r : ℕ} (hr : 1 ≤ r)
         ∑ f' ∈ domK, (∏ j : Fin k, w (f' j)) *
           ∑ X ∈ E.filter (fun X ↦ (X ∩ majCausalSupp U₀ f').Nonempty), w X := by
       simp_rw [Finset.mul_sum]
-      rw [← Finset.sum_sigma']
+      rw [Finset.sum_sigma']
       symm
       refine Finset.sum_bij (fun p _ ↦ Fin.snoc p.1 p.2)
         (fun p hp ↦ by
