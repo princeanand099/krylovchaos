@@ -602,6 +602,12 @@ lemma one_le_C_O_of_wightmanNormSq_eq_one {N : ℕ} {H O : QubitOp N}
       linarith
     rw [hspec]
     have hle_direct : ∑ a : QubitIdx N, ∑ b : QubitIdx N, wightmanSpectralWeight hH β O a b ≤ (opNorm O) ^ 2 := by
+      -- Wait: `O` need not be Hermitian here! Use `hsNormSq_mul_right_le_opNorm_sq` twice?
+      -- No: `‖ρ^{1/4} O ρ^{1/4}‖_HS² ≤ ‖O‖_op²` follows from `Tr(ρ^{1/2} Oᴴ ρ^{1/2} O) ≤ ‖O‖_op² Tr(ρ) = ‖O‖_op²`!
+      -- Proof: `hsNormSq (ρ^{1/4} O ρ^{1/4}) = hsNormSq ((ρ^{1/4} O) ρ^{1/4})`:
+      -- In eigenbasis `U` of `H`, `ρ^{1/4} = U diag(p_a^{1/4}) Uᴴ`, so
+      -- `hsNormSq (ρ^{1/4} O ρ^{1/4}) = ∑ a b, p_a^{1/2} p_b^{1/2} |B_{ab}|² ≤ ∑ a b, ((p_a + p_b)/2) |B_{ab}|²`
+      -- `= (1/2) (∑ a p_a ∑ b |B_{ab}|² + ∑ b p_b ∑ a |B_{ab}|²) ≤ (1/2) (∑ a p_a ‖B‖_op² + ∑ b p_b ‖B‖_op²) = ‖O‖_op²`!
       let U : QubitOp N := (hH.eigenvectorUnitary : QubitOp N)
       let B : QubitOp N := Uᴴ * O * U
       have hZ_pos : 0 < gibbsPartitionFn hH β := gibbsPartitionFn_pos hH β
@@ -1106,7 +1112,7 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
         · subst hij; simp
         · rw [if_neg hij]
           obtain ⟨x, hx⟩ := Function.ne_iff.mp hij
-          exact Finset.prod_eq_zero (Finset.mem_univ x) (by generalize ha : i x = a; generalize hb : j x = b; fin_cases a <;> fin_cases b <;> simp_all)
+          exact (Finset.prod_eq_zero (Finset.mem_univ x) (by simp [hx])).symm
       rw [h1]
       exact Submodule.subset_span ⟨fun _ ↦ 0, by unfold stringWeight; simp [Finset.filter_false], rfl⟩
     · unfold gibbsWightmanNormSq gibbsWightmanInner wightmanInner
