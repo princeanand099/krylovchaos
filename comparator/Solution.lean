@@ -90,7 +90,7 @@ theorem prop_4_1_krylov_filtration {E : Type*} [AddCommGroup E] [Module ℂ E]
     (O : ℕ → E) (hO0 : O 0 ∈ V (min N s₀))
     (hstep : ∀ n, ∃ a b : ℂ, O (n + 1) = a • L (O n) + (if n = 0 then 0 else b • O (n - 1))) :
     ∀ n : ℕ, O n ∈ V (min N (s₀ + (r - 1) * n)) :=
-  KrylovChaos.prop_4_1_krylov_filtration V hV_mono L hL O hO0 hstep
+  KrylovChaos.prop_4_1_krylov_filtration hr V hV_mono L hL O hO0 hstep
 
 theorem theorem_1_1b_static_reduction
     {α lamL δ C₀ C₁ C₂ : ℝ} {r s₀ : ℕ}
@@ -185,7 +185,10 @@ theorem theorem_1_3b_constants {r : ℕ} {β Jsite : ℝ}
     (3 / 2 : ℝ) * (1 - β / (4 * invLocalityScale r Jsite))⁻¹ ^ 2 * 9 < 54 ∧
     2 * β * (3 : ℝ) ^ (r - 1) * Real.exp 1 * (r : ℝ) * Jsite ≤ 1 / 2 ∧
     (3 / 8 : ℝ) * (24 : ℝ) ^ 2 = 216 :=
-  KrylovChaos.theorem_1_3b_constants hr hJ hβ0 hβ
+  by
+    have h := KrylovChaos.theorem_1_3b_constants hr hJ hβ0
+      (by simpa only [betaWC, KrylovChaos.betaWC] using hβ)
+    simpa only [invLocalityScale, KrylovChaos.invLocalityScale] using h
 
 theorem theorem_1_3c_mss_lyapunov_bound {α lamL A B C : ℝ}
     (hα : 0 < α) (hlam : 0 < lamL) (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C)
@@ -464,15 +467,16 @@ theorem prop_9_1_part3_doubleWell_end_to_end_eq_9_3 {D : ℕ} (hD : 4 ≤ D) :
   · have hmain := KrylovChaos.prop_9_1_part3_doubleWell_end_to_end_eq_9_3 hD
     have hK_eq : ∀ E_B : ℝ, ∀ hEB : 2 < E_B,
         ‖∑ j : Fin D, star ((((φp E_B j - φm E_B j) / Real.sqrt 2 : ℝ) : ℂ)) *
-          ((Complex.exp (-Complex.I * (Ep E_B : ℂ) * ((Real.pi / |Em E_B - Ep E_B|) : ℂ)) * (φp E_B j : ℂ) +
-            Complex.exp (-Complex.I * (Em E_B : ℂ) * ((Real.pi / |Em E_B - Ep E_B|) : ℂ)) * (φm E_B j : ℂ)) /
+          ((Complex.exp (-Complex.I * (Ep E_B : ℂ) * ((Real.pi / |Em E_B - Ep E_B| : ℝ) : ℂ)) * (φp E_B j : ℂ) +
+            Complex.exp (-Complex.I * (Em E_B : ℂ) * ((Real.pi / |Em E_B - Ep E_B| : ℝ) : ℂ)) * (φm E_B j : ℂ)) /
               (Real.sqrt 2 : ℂ))‖ ^ 2 =
           KrylovChaos.doubleWellKrylovK hD hEB (KrylovChaos.doubleWellTunnelTime hD hEB) := by
       intro E_B hEB
-      have hL := KrylovChaos.doubleWell_krylov_complexity_from_lanczos hD hEB
-        (KrylovChaos.doubleWellTunnelTime hD hEB)
-      simpa only [Ep, Em, φp, φm, dif_pos hEB, KrylovChaos.doubleWellPsiEvol,
-        KrylovChaos.doubleWellK1, KrylovChaos.doubleWellTunnelTime] using hL.symm
+      have hL := (KrylovChaos.doubleWell_krylov_complexity_from_lanczos hD hEB
+        (KrylovChaos.doubleWellTunnelTime hD hEB)).2
+      simpa only [Ep, Em, φp, φm, dif_pos hEB, zero_mul, one_mul, zero_add,
+        KrylovChaos.vecInner, KrylovChaos.doubleWellPsiEvol,
+        KrylovChaos.doubleWellK1, KrylovChaos.doubleWellTunnelTime, RCLike.star_def] using hL
     dsimp only
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro E_B hEB
@@ -491,7 +495,7 @@ theorem prop_9_1_part3_doubleWell_end_to_end_eq_9_3 {D : ℕ} (hD : 4 ≤ D) :
       filter_upwards [Filter.eventually_gt_atTop (2 : ℝ)] with E_B hEB
       rw [hK_eq E_B hEB]
       simp only [Ep, Em, φp, φm, dif_pos hEB, KrylovChaos.doubleWellDeltaQ,
-        KrylovChaos.doubleWellKrylovK, KrylovChaos.doubleWellSigma0,
+        KrylovChaos.doubleWellSigma0,
         KrylovChaos.doubleWellPsiEvol, KrylovChaos.doubleWellPsi0,
         KrylovChaos.doubleWellTunnelTime, KrylovChaos.doubleWellQExp,
         KrylovChaos.doubleWellQ2Exp]
