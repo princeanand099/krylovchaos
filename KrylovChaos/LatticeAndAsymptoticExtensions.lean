@@ -6,6 +6,8 @@ Authors: Prince Anand
 import KrylovChaos.Cor65LatticeBound
 import KrylovChaos.Milestone4Section9AppB
 import KrylovChaos.Section9EndToEnd
+import KrylovChaos.MultiSiteConditioningAndPolymers
+import KrylovChaos.TightenedTheoremPackaging
 
 /-!
 # Concrete `ℤ^d` Lattice Corollary 6.5 & Section 9.1(1) Normalized / Asymptotic Extensions
@@ -21,6 +23,15 @@ This module provides:
 3. **Proposition 9.1(1) — `ε → 0⁺` `IsLittleO` OTOC Smearing Corollary**
    (`prop_9_1_part1_concrete_2d_otoc_isLittleO`): derives the literal `o(ε)` asymptotic
    preservation of the OTOC Lyapunov exponent from `prop_9_1_part1_concrete_2d_otoc_smearing`.
+4. **Majorana Lemma 2.1(2)–(3) Complex & Both-Sign Imaginary-Time Bounds**
+   (`lemma_2_1_majorana_exp_bound_complex`, `lemma_2_1_majorana_imag_time_bound`).
+5. **Majorana Theorem 1.2(b) End-to-End Family Rate Bound** (`theorem_1_2b_majorana_family_rate_bound`).
+6. **Lemma B.1(1) Eigenvalue Simplicity** (`doubleWellTridiag_eigenvalues_injective`,
+   `lemma_B_1_part1_complete_with_simple`).
+7. **Proposition 9.1(1) Combined Complex-Norm OTOC Bound & `b 0`-Free Geometric Mean**
+   (`prop_9_1_part1_concrete_2d_otoc_smearing_complex`, `prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0`).
+8. **Theorem 1.1(a) Junk-Value-Free `EReal` `Filter.limsup` Rate Bound**
+   (`theorem_1_1a_limsup_rate_bound_nonneg_ereal`).
 -/
 
 namespace KrylovChaos
@@ -272,5 +283,457 @@ theorem prop_9_1_part1_concrete_2d_otoc_isLittleO
       K₁ * Real.exp (-(Δt ε ^ 2) / (2 * σ ^ 2)) := rfl
   change _ ≤ c * |ε|
   linarith
+
+/-! ### 4. Majorana Lemma 2.1(2)–(3) Arbitrary Complex `z` & Both-Sign `±i τ/4` Bounds -/
+
+set_option maxHeartbeats 800000 in
+/-- **Lemma 2.1(2)–(3) (Concrete Majorana Complex `heisenbergEvol` Bound, Eqs. 2.4–2.5)**:
+For any even-parity `r`-local Majorana Hamiltonian `H = ∑ X ∈ E, h X` (`r ≥ 2`, site norm `≤ Jsite`),
+any `W ∈ majoranaSupportedSubmodule n U₀` (`|U₀| ≤ sW`), and any complex time `z : ℂ` with `‖z‖ < κ`:
+`opNorm (heisenbergEvol hH z W) ≤ opNorm W * (1 - ‖z‖ / κ)^{-sW / (r - 1)}`. -/
+theorem lemma_2_1_majorana_exp_bound_complex {n r sW : ℕ} (hr : 2 ≤ r)
+    (E : Finset (Finset (Fin (2 * n)))) (hcard : ∀ X ∈ E, X.card ≤ r)
+    (h : Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ X, h X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : (∑ X ∈ E, h X).IsHermitian)
+    {Jsite : ℝ} (hJ : 0 < Jsite)
+    (hsite : ∀ x : Fin (2 * n), ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
+    {U₀ : Finset (Fin (2 * n))} (hU₀ : U₀.card ≤ sW)
+    {W : QubitOp n} (hW : W ∈ majoranaSupportedSubmodule n U₀)
+    {z : ℂ} (hz_lt : ‖z‖ < 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    opNorm (heisenbergEvol hH z W) ≤
+      opNorm W * (1 - ‖z‖ / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by
+  classical
+  intro κ
+  have hr1_pos : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
+  have hκ_pos : 0 < κ := by dsimp only [κ]; positivity
+  set α : ℝ := (sW : ℝ) / ((r - 1 : ℕ) : ℝ)
+  set κ' : ℝ := ‖z‖
+  have hκ'0 : 0 ≤ κ' := norm_nonneg z
+  set q : ℝ := κ' / κ
+  have hα_nn : 0 ≤ α := by positivity
+  have hq0 : 0 ≤ q := div_nonneg hκ'0 hκ_pos.le
+  have hq1 : q < 1 := (div_lt_one hκ_pos).mpr hz_lt
+  have hq_eq : q = 2 * κ' * ((r - 1 : ℕ) : ℝ) * Jsite := by
+    dsimp only [q, κ]; field_simp [hr1_pos.ne', hJ.ne']
+  have hhas := hasSum_heisenbergEvol_adPow hH z W
+  let φ : QubitOp n →L[ℂ] (EuclideanSpace ℂ (QubitIdx n) →L[ℂ] EuclideanSpace ℂ (QubitIdx n)) :=
+    LinearMap.toContinuousLinearMap
+      { toFun := opToCLM
+        map_add' := opToCLM_add
+        map_smul' := fun c A ↦ by simp [opToCLM_smul] }
+  have hhas_clm := hhas.map φ φ.continuous
+  have hterm : ∀ k : ℕ,
+      ‖φ (((Complex.I * z) ^ k / (k.factorial : ℂ)) •
+        adPowMat (∑ X ∈ E, h X) k W)‖ ≤
+      opNorm W * (risingBinomCoeff α k * q ^ k) := by
+    intro k
+    change opNorm (((Complex.I * z) ^ k / (k.factorial : ℂ)) •
+      adPowMat (∑ X ∈ E, h X) k W) ≤ _
+    rw [opNorm_smul]
+    have hcoeff : ‖(Complex.I * z) ^ k / (k.factorial : ℂ)‖ =
+        κ' ^ k / (k.factorial : ℝ) := by
+      rw [norm_div, norm_pow, norm_mul, Complex.norm_I, one_mul, Complex.norm_natCast]
+    rw [hcoeff]
+    have had_le : opNorm (adPowMat (∑ X ∈ E, h X) k W) ≤
+        (2 : ℝ) ^ k * (∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀),
+          ∏ j : Fin k, opNorm (h (f j))) * opNorm W := by
+      rw [adPowMat_eq_sum_causal_majorana E h hsupp hW k]
+      calc opNorm (∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀), iterCommMajorana h f W)
+          ≤ ∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀), opNorm (iterCommMajorana h f W) :=
+            opNorm_sum_le _ _
+        _ ≤ ∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀),
+              (2 : ℝ) ^ k * (∏ j : Fin k, opNorm (h (f j))) * opNorm W :=
+            Finset.sum_le_sum fun f _ ↦ opNorm_iterCommMajorana_le h W f
+        _ = (2 : ℝ) ^ k * (∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀),
+              ∏ j : Fin k, opNorm (h (f j))) * opNorm W := by
+            rw [Finset.mul_sum, Finset.sum_mul]
+    have hfwd := majFwdCausalSum_le (by omega : 1 ≤ r) E hcard
+      (fun X ↦ opNorm (h X)) (fun X _ ↦ opNorm_nonneg _) hJ.le hsite U₀ k
+    have hprod_le : (∏ j ∈ Finset.range k, ((U₀.card : ℝ) + (j : ℝ) * ((r - 1 : ℕ) : ℝ))) ≤
+        ((r - 1 : ℕ) : ℝ) ^ k * (∏ j ∈ Finset.range k, (α + (j : ℝ))) := by
+      calc (∏ j ∈ Finset.range k, ((U₀.card : ℝ) + (j : ℝ) * ((r - 1 : ℕ) : ℝ)))
+          ≤ ∏ j ∈ Finset.range k, ((sW : ℝ) + (j : ℝ) * ((r - 1 : ℕ) : ℝ)) := by
+            refine prod_le_prod_nonneg (Finset.range k) _ _ (fun j _ ↦ by positivity) (fun j _ ↦ ?_)
+            have hU' : (U₀.card : ℝ) ≤ (sW : ℝ) := by exact_mod_cast hU₀
+            linarith
+        _ = ∏ j ∈ Finset.range k, (((r - 1 : ℕ) : ℝ) * (α + (j : ℝ))) := by
+            refine Finset.prod_congr rfl fun j _ ↦ ?_
+            dsimp only [α]; field_simp [hr1_pos.ne']
+        _ = ((r - 1 : ℕ) : ℝ) ^ k * (∏ j ∈ Finset.range k, (α + (j : ℝ))) := by
+            rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
+    have hfact_pos : (0 : ℝ) < (k.factorial : ℝ) := by positivity
+    calc κ' ^ k / (k.factorial : ℝ) * opNorm (adPowMat (∑ X ∈ E, h X) k W)
+        ≤ κ' ^ k / (k.factorial : ℝ) * ((2 : ℝ) ^ k *
+            (∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀),
+              ∏ j : Fin k, opNorm (h (f j))) * opNorm W) :=
+          mul_le_mul_of_nonneg_left had_le (by positivity)
+      _ ≤ κ' ^ k / (k.factorial : ℝ) * ((2 : ℝ) ^ k *
+            ((∏ j ∈ Finset.range k, ((U₀.card : ℝ) + (j : ℝ) * ((r - 1 : ℕ) : ℝ))) * Jsite ^ k) * opNorm W) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hfwd (by positivity)) (opNorm_nonneg W)) (by positivity)
+      _ ≤ κ' ^ k / (k.factorial : ℝ) * ((2 : ℝ) ^ k *
+            ((((r - 1 : ℕ) : ℝ) ^ k * ∏ j ∈ Finset.range k, (α + (j : ℝ))) * Jsite ^ k) * opNorm W) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hprod_le (by positivity)) (by positivity))
+            (opNorm_nonneg W)) (by positivity)
+      _ = opNorm W * (risingBinomCoeff α k * q ^ k) := by
+          unfold risingBinomCoeff
+          rw [hq_eq, mul_pow, mul_pow, mul_pow]
+          field_simp [hfact_pos.ne']
+  rcases risingBinom_tsum_le_rpow hα_nn hq0 hq1 with ⟨hsumm, htsum_le⟩
+  have hsumm_norm : Summable (fun k : ℕ ↦
+      ‖φ (((Complex.I * z) ^ k / (k.factorial : ℂ)) •
+        adPowMat (∑ X ∈ E, h X) k W)‖) :=
+    Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm (hsumm.mul_left (opNorm W))
+  have hle_tsum : ‖φ (heisenbergEvol hH z W)‖ ≤
+      ∑' k : ℕ, opNorm W * (risingBinomCoeff α k * q ^ k) := by
+    rw [← hhas_clm.tsum_eq]
+    exact le_trans (norm_tsum_le_tsum_norm hsumm_norm)
+      (Summable.tsum_le_tsum hterm hsumm_norm (hsumm.mul_left (opNorm W)))
+  rw [tsum_mul_left] at hle_tsum
+  exact le_trans hle_tsum (mul_le_mul_of_nonneg_left htsum_le (opNorm_nonneg W))
+
+/-- **Lemma 2.1(2)–(3) (Concrete Majorana Both-Sign Imaginary-Time Bound at `±i τ / 4`, Eqs. 2.4–2.5)**:
+For any `|τ| < 4 κ`, both `heisenbergEvol hH (i τ / 4) W` and `heisenbergEvol hH (-i τ / 4) W`
+satisfy `opNorm ≤ opNorm W * (1 - |τ| / (4 κ))^{-sW / (r - 1)}`. -/
+theorem lemma_2_1_majorana_imag_time_bound {n r sW : ℕ} (hr : 2 ≤ r)
+    (E : Finset (Finset (Fin (2 * n)))) (hcard : ∀ X ∈ E, X.card ≤ r)
+    (h : Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ X, h X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : (∑ X ∈ E, h X).IsHermitian)
+    {Jsite : ℝ} (hJ : 0 < Jsite)
+    (hsite : ∀ x : Fin (2 * n), ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
+    {U₀ : Finset (Fin (2 * n))} (hU₀ : U₀.card ≤ sW)
+    {W : QubitOp n} (hW : W ∈ majoranaSupportedSubmodule n U₀)
+    {τ : ℝ} (hτ : |τ| < 4 * (1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    opNorm (heisenbergEvol hH (Complex.I * ((τ / 4 : ℝ) : ℂ)) W) ≤
+      opNorm W * (1 - |τ| / (4 * κ)) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) ∧
+    opNorm (heisenbergEvol hH (-(Complex.I * ((τ / 4 : ℝ) : ℂ))) W) ≤
+      opNorm W * (1 - |τ| / (4 * κ)) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by
+  intro κ
+  have hnorm_p : ‖Complex.I * ((τ / 4 : ℝ) : ℂ)‖ = |τ| / 4 := by
+    rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_div,
+      abs_of_pos (by norm_num : (0 : ℝ) < 4)]
+  have hnorm_m : ‖-(Complex.I * ((τ / 4 : ℝ) : ℂ))‖ = |τ| / 4 := by
+    rw [norm_neg, hnorm_p]
+  have hlt : |τ| / 4 < κ := by dsimp only [κ]; linarith
+  have hdiv : |τ| / 4 / κ = |τ| / (4 * κ) := by rw [div_div]
+  constructor
+  · have h1 := lemma_2_1_majorana_exp_bound_complex hr E hcard h hsupp hH hJ hsite hU₀ hW
+      (by rwa [hnorm_p])
+    dsimp only at h1
+    rwa [hnorm_p, hdiv] at h1
+  · have h2 := lemma_2_1_majorana_exp_bound_complex hr E hcard h hsupp hH hJ hsite hU₀ hW
+      (by rwa [hnorm_m])
+    dsimp only at h2
+    rwa [hnorm_m, hdiv] at h2
+
+/-! ### 5. Majorana Theorem 1.2(b) End-to-End Family Rate Bound (Discharging `hmom_eq`) -/
+
+/-- **Theorem 1.2(b) — Concrete Majorana Family End-to-End Rate Bound (`EReal`)**:
+Discharges the moment identity `hmom_eq` directly from Wightman normalization `hW_norm_W` and
+Lanczos convergence `hb_tend` via `thermo_limit_lanczos_moment_eq_spectralMeasure`, mirroring
+`theorem_1_2b_concrete_qubit_family_rate_bound`. -/
+theorem theorem_1_2b_majorana_family_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W : ℝ} (hJ : 0 < Jsite) (hβ : 0 < β) (hCW : 0 ≤ C_W)
+    (E : (n : ℕ) → Finset (Finset (Fin (2 * n))))
+    (hcard : ∀ n, ∀ X ∈ E n, X.card ≤ r)
+    (h : (n : ℕ) → Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ n X, h n X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : ∀ n, (∑ X ∈ E n, h n X).IsHermitian)
+    (hsite : ∀ n, ∀ x : Fin (2 * n), ∑ X ∈ (E n).filter (fun X ↦ x ∈ X), opNorm (h n X) ≤ Jsite)
+    (U₀ : (n : ℕ) → Finset (Fin (2 * n))) (hU₀ : ∀ n, (U₀ n).card ≤ sW)
+    (W : (n : ℕ) → QubitOp n) (hWherm : ∀ n, (W n).IsHermitian)
+    (hW : ∀ n, W n ∈ majoranaSupportedSubmodule n (U₀ n)) (hW_norm : ∀ n, opNorm (W n) ≤ C_W)
+    (hW_norm_W : ∀ n, gibbsWightmanNormSq (concreteGibbsData (hH n) β) (W n) = 1)
+    (μ : Measure ℝ) [IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (W n)))
+        atTop (nhds (∫ ω, f ω ∂μ)))
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Tendsto
+      (fun n ↦ lanczosCoeff (concreteGibbsData (hH n) β) (∑ X ∈ E n, h n X) (W n) k)
+      atTop (nhds (b_inf k))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b_inf k / (k : ℝ)) atTop
+    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
+    (((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
+  intro κ
+  have hκ_pos : 0 < κ := by
+    dsimp only [κ]
+    have hr1 : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
+    positivity
+  have h12a := theorem_1_2a_majorana_family_holoStrip hr hJ hβ.le hCW E hcard h hsupp hH hsite
+    U₀ hU₀ W hWherm hW hW_norm μ hweak
+  have hκ_half_pos : 0 < κ / 2 := by linarith
+  have hκ_half_lt : κ / 2 < κ := by linarith
+  have h1sub_half : 0 < 1 - (κ / 2) / κ := by rw [sub_pos, div_lt_one hκ_pos]; exact hκ_half_lt
+  set M_half : ℝ := 2 * C_W ^ 2 * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ)))
+  have hM_half_nn : 0 ≤ M_half := mul_nonneg (by positivity) (Real.rpow_nonneg h1sub_half.le _)
+  have hunif_half : ∀ n, Integrable (fun ω : ℝ ↦ Real.cosh ((β / 2 + κ / 2) * ω))
+      (concreteWightmanSpectralMeasure (hH n) β (W n)) ∧
+    ∫ ω : ℝ, Real.cosh ((β / 2 + κ / 2) * ω) ∂(concreteWightmanSpectralMeasure (hH n) β (W n)) ≤ M_half := by
+    intro n
+    refine ⟨integrable_concreteWightmanSpectralMeasure (hH n) β (W n) _, ?_⟩
+    rw [integral_concreteWightmanSpectralMeasure (hH n) β (W n)]
+    have hcosh_le : ∀ ω : ℝ, Real.cosh ((β / 2 + κ / 2) * ω) ≤ Real.exp ((β / 2 + κ / 2) * |ω|) := by
+      intro ω
+      rw [Real.cosh_eq]
+      have h1 : (β / 2 + κ / 2) * ω ≤ (β / 2 + κ / 2) * |ω| :=
+        mul_le_mul_of_nonneg_left (le_abs_self ω) (by linarith)
+      have h2 : -((β / 2 + κ / 2) * ω) ≤ (β / 2 + κ / 2) * |ω| := by
+        rw [← mul_neg]; exact mul_le_mul_of_nonneg_left (neg_le_abs ω) (by linarith)
+      linarith [Real.exp_le_exp.mpr h1, Real.exp_le_exp.mpr h2]
+    have hsum_le : ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+        wightmanSpectralWeight (hH n) β (W n) a b *
+          Real.cosh ((β / 2 + κ / 2) * ((hH n).eigenvalues a - (hH n).eigenvalues b)) ≤
+        ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+        wightmanSpectralWeight (hH n) β (W n) a b *
+          Real.exp ((β / 2 + κ / 2) * |(hH n).eigenvalues a - (hH n).eigenvalues b|) :=
+      Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦
+        mul_le_mul_of_nonneg_left (hcosh_le _) (wightmanSpectralWeight_nonneg (hH n) β (W n) a b)
+    have h52 := theorem_1_2a_concrete_eq52_trace_bound (hH n) (hWherm n) β (κ / 2)
+    have h53 := theorem_1_2a_concrete_eq53_opNorm_bound (hH n) β (κ / 2) (W n)
+    have h54 := lemma_2_1_majorana_exp_bound hr (E n) (hcard n) (h n) (hsupp n) (hH n)
+      hJ (hsite n) (hU₀ n) (hW n) hκ_half_pos.le hκ_half_lt
+    dsimp only at h54
+    have hsq : (opNorm (W n)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W n), hW_norm n]
+    calc ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+            wightmanSpectralWeight (hH n) β (W n) a b *
+              Real.cosh ((β / 2 + κ / 2) * ((hH n).eigenvalues a - (hH n).eigenvalues b))
+        ≤ ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+            wightmanSpectralWeight (hH n) β (W n) a b *
+              Real.exp ((β / 2 + κ / 2) * |(hH n).eigenvalues a - (hH n).eigenvalues b|) := hsum_le
+      _ ≤ 2 * (opNorm (W n) * opNorm (heisenbergEvol (hH n) (-(Complex.I * ((κ / 2 : ℝ) : ℂ))) (W n))) := by
+          linarith
+      _ ≤ 2 * (opNorm (W n) * (opNorm (W n) * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h54 (opNorm_nonneg _)) (by norm_num)
+      _ = 2 * (opNorm (W n)) ^ 2 * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by ring
+      _ ≤ M_half := mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg h1sub_half.le _)
+  have hmom_eq : ∀ k : ℕ,
+      ((jacobiMat (2 * k + 1) b_inf) ^ (2 * k)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * k) ∂μ := fun k ↦
+    thermo_limit_lanczos_moment_eq_spectralMeasure (fun n ↦ ∑ X ∈ E n, h n X) W hH hWherm β hW_norm_W μ
+      hweak (by linarith : 0 < β / 2 + κ / 2) hM_half_nn hunif_half b_inf hb_tend k
+  have hr₀ : ∃ r₀ : ℝ, 0 < r₀ ∧ Integrable (fun ω : ℝ ↦ Real.cosh (r₀ * ω)) μ := by
+    refine ⟨β / 2 + κ / 2, by linarith, ?_⟩
+    have hexp := (h12a.1 (κ / 2) hκ_half_pos.le hκ_half_lt).1
+    refine hexp.mono' (by fun_prop : Continuous (fun ω : ℝ ↦ Real.cosh ((β / 2 + κ / 2) * ω))).aestronglyMeasurable
+      (Eventually.of_forall fun ω ↦ ?_)
+    rw [Real.norm_of_nonneg (Real.cosh_pos _).le, Real.cosh_eq]
+    have h1 : (β / 2 + κ / 2) * ω ≤ (β / 2 + κ / 2) * |ω| :=
+      mul_le_mul_of_nonneg_left (le_abs_self ω) (by linarith)
+    have h2 : -((β / 2 + κ / 2) * ω) ≤ (β / 2 + κ / 2) * |ω| := by
+      rw [← mul_neg]; exact mul_le_mul_of_nonneg_left (neg_le_abs ω) (by linarith)
+    linarith [Real.exp_le_exp.mpr h1, Real.exp_le_exp.mpr h2]
+  exact theorem_1_2b_from_holoStripHalfWidth_ereal μ b_inf hβ hκ_pos h12a.2 hr₀ hb_pos hmom_eq
+
+/-! ### 6. Lemma B.1(1) Eigenvalue Simplicity (`Function.Injective hL.eigenvalues`) -/
+
+/-- **Lemma B.1(1) — Simplicity (Injectivity) of All `D` Eigenvalues of `doubleWellTridiag D E_B`**:
+Because every off-diagonal entry of `doubleWellTridiag D E_B` is `1 ≠ 0`, any eigenvector vanishing
+at coordinate `0` is identically zero; hence all `D` eigenvalues are pairwise distinct. -/
+theorem doubleWellTridiag_eigenvalues_injective (D : ℕ) (E_B : ℝ) :
+    Function.Injective (doubleWellTridiag_isHermitian D E_B).eigenvalues := by
+  intro i j hij
+  by_contra hne
+  set hL := doubleWellTridiag_isHermitian D E_B
+  let U : Matrix (Fin D) (Fin D) ℝ := (hL.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℝ)
+  have hU_orth : Uᵀ * U = 1 := by
+    simpa [U, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using
+      Matrix.mem_unitaryGroup_iff'.mp hL.eigenvectorUnitary.2
+  have hspec : doubleWellTridiag D E_B = U * Matrix.diagonal hL.eigenvalues * Uᵀ := by
+    simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def, Matrix.star_eq_conjTranspose,
+      Matrix.conjTranspose_eq_transpose_of_trivial] using hL.spectral_theorem
+  let col : Fin D → (Fin D → ℝ) := fun k r ↦ U r k
+  have hcol_eig : ∀ k : Fin D, doubleWellTridiag D E_B *ᵥ col k = hL.eigenvalues k • col k := by
+    intro k
+    have hmul : (doubleWellTridiag D E_B * U) = U * Matrix.diagonal hL.eigenvalues := by
+      rw [hspec, Matrix.mul_assoc, hU_orth, Matrix.mul_one]
+    ext r
+    have h1 := congr_fun (congr_fun hmul r) k
+    simpa [col, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.mul_diagonal, Pi.smul_apply,
+      smul_eq_mul, mul_comm] using h1
+  have hcol_dot : ∀ k l : Fin D, col k ⬝ᵥ col l = if k = l then 1 else 0 := by
+    intro k l
+    have h1 := congr_fun (congr_fun hU_orth k) l
+    simpa [col, dotProduct, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using h1
+  have hD_pos : 0 < D := Nat.pos_of_ne_zero (fun h0 ↦ by subst h0; exact Fin.elim0 i)
+  let z0 : Fin D := ⟨0, hD_pos⟩
+  have hker : ∀ (μ : ℝ) (w : Fin D → ℝ),
+      doubleWellTridiag D E_B *ᵥ w = μ • w → w z0 = 0 → ∀ m : ℕ, (hm : m < D) → w ⟨m, hm⟩ = 0 := by
+    intro μ w hw hw0 m
+    induction m using Nat.strong_induction_on with
+    | h m ih =>
+      intro hm
+      cases m with
+      | zero => exact hw0
+      | succ k =>
+        have hk : k < D := Nat.lt_of_succ_lt hm
+        have hrow := congr_fun hw ⟨k, hk⟩
+        simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hrow
+        have hsum_eq : ∑ l : Fin D, doubleWellTridiag D E_B ⟨k, hk⟩ l * w l = w ⟨k + 1, hm⟩ := by
+          rw [Finset.sum_eq_single ⟨k + 1, hm⟩]
+          · simp [doubleWellTridiag]
+          · intro l _ hl_ne
+            by_cases hlt : l.val < k + 1
+            · have hwl : w l = 0 := by
+                have := ih l.val hlt l.isLt
+                simpa using this
+              rw [hwl, mul_zero]
+            · have hgt : k + 1 < l.val := lt_of_le_of_ne (Nat.le_of_not_lt hlt)
+                (fun heq ↦ hl_ne (Fin.ext heq.symm))
+              have hzero : doubleWellTridiag D E_B ⟨k, hk⟩ l = 0 := by
+                unfold doubleWellTridiag
+                simp only [Matrix.of_apply]
+                rw [if_neg (fun heq ↦ by have := congrArg Fin.val heq; dsimp at this; omega)]
+                rw [if_neg (by dsimp; omega)]
+              rw [hzero, zero_mul]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        have hwk : w ⟨k, hk⟩ = 0 := ih k (Nat.lt_succ_self k) hk
+        rw [hsum_eq, hwk, mul_zero] at hrow
+        exact hrow
+  let w : Fin D → ℝ := col j z0 • col i - col i z0 • col j
+  have hw_eig : doubleWellTridiag D E_B *ᵥ w = hL.eigenvalues i • w := by
+    dsimp only [w]
+    rw [Matrix.mulVec_sub, Matrix.mulVec_smul, Matrix.mulVec_smul, hcol_eig i, hcol_eig j, ← hij]
+    ext r; simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
+  have hw0 : w z0 = 0 := by dsimp only [w]; simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
+  have hw_all : w = 0 := funext fun r ↦ hker (hL.eigenvalues i) w hw_eig hw0 r.val r.isLt
+  have hcj0 : col j z0 = 0 := by
+    have hdot : col i ⬝ᵥ w = 0 := by rw [hw_all, dotProduct_zero]
+    have hcalc : col i ⬝ᵥ w = col j z0 := by
+      dsimp only [w]
+      rw [dotProduct_sub, dotProduct_smul, dotProduct_smul, hcol_dot i i, hcol_dot i j,
+        if_pos rfl, if_neg hne]
+      simp [smul_eq_mul]
+    linarith
+  have hcolj_zero : col j = 0 :=
+    funext fun r ↦ hker (hL.eigenvalues j) (col j) (hcol_eig j) hcj0 r.val r.isLt
+  have h1 : col j ⬝ᵥ col j = 1 := by rw [hcol_dot j j, if_pos rfl]
+  rw [hcolj_zero, dotProduct_zero] at h1
+  norm_num at h1
+
+/-- **Lemma B.1(1) — Complete Spectral Partition + Eigenvalue Simplicity**:
+Bundles `lemma_B_1_part1_complete` (`card = 2` below `E_B - 2`, `card = D - 2` in `[E_B - 2, E_B + 2]`)
+together with `Function.Injective hL.eigenvalues` (all `D` eigenvalues simple). -/
+theorem lemma_B_1_part1_complete_with_simple {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 < E_B) :
+    let hL := doubleWellTridiag_isHermitian D E_B
+    (Finset.univ.filter (fun k : Fin D ↦ hL.eigenvalues k < E_B - 2)).card = 2 ∧
+    (Finset.univ.filter (fun k : Fin D ↦ E_B - 2 ≤ hL.eigenvalues k ∧
+      hL.eigenvalues k ≤ E_B + 2)).card = D - 2 ∧
+    Function.Injective hL.eigenvalues :=
+  ⟨(lemma_B_1_part1_complete hD hEB).1, (lemma_B_1_part1_complete hD hEB).2,
+    doubleWellTridiag_eigenvalues_injective D E_B⟩
+
+/-! ### 7. Proposition 9.1(1) Combined Complex-Norm OTOC Bound & `b 0`-Free Geometric Mean -/
+
+/-- **Proposition 9.1(1) — Combined Complex-Norm Gaussian-Smeared OTOC Bound**:
+For Hermitian `W₀, V : QubitOp N`, combines `prop_9_1_part1_concrete_2d_otoc_smearing` with
+`concreteOTOC_gaussianSmearBochner_im_eq_zero` to bound the full complex norm
+`‖F_σ(t) - (F_d - ε e^{σ² λ_L²/4} e^{λ_L t})‖`. -/
+theorem prop_9_1_part1_concrete_2d_otoc_smearing_complex {N : ℕ} {H : QubitOp N}
+    (hH : H.IsHermitian) (β : ℝ) (W₀ V : QubitOp N)
+    (hW₀ : W₀.IsHermitian) (hV : V.IsHermitian)
+    {σ lamL Δt M_bound C_R F_d ε t : ℝ}
+    (hσ : 0 < σ) (hlam : 0 < lamL) (hΔ : σ ^ 2 * (lamL / 2) ≤ Δt)
+    (hM : 0 ≤ M_bound) (hCR : 0 ≤ C_R)
+    (hF_bdd : ∀ t₁ t₂ : ℝ, |(concreteTwoTimeOTOC hH β W₀ V t₁ t₂).re| ≤ M_bound)
+    (hF_win : ∀ s₁ s₂ : ℝ, |s₁| ≤ Δt → |s₂| ≤ Δt →
+      |(concreteTwoTimeOTOC hH β W₀ V (t + s₁) (t + s₂)).re -
+        (F_d - ε * Real.exp (lamL * (t + (s₁ + s₂) / 2)))| ≤ C_R) :
+    ‖concreteOTOC hH β (gaussianSmearBochner hH σ W₀) V (t : ℂ) -
+      ((F_d - ε * Real.exp (σ ^ 2 * lamL ^ 2 / 4) * Real.exp (lamL * t) : ℝ) : ℂ)‖ ≤
+      C_R + 2 * (M_bound + |F_d|) * Real.exp (-(Δt ^ 2) / (2 * σ ^ 2)) +
+        2 * |ε| * Real.exp (lamL * t) * Real.exp (σ ^ 2 * lamL ^ 2 / 4) *
+          Real.exp (-((Δt - σ ^ 2 * (lamL / 2)) ^ 2) / (2 * σ ^ 2)) := by
+  have him : (concreteOTOC hH β (gaussianSmearBochner hH σ W₀) V (t : ℂ)).im = 0 :=
+    concreteOTOC_gaussianSmearBochner_im_eq_zero hH hW₀ hV hσ β t
+  have hre := prop_9_1_part1_concrete_2d_otoc_smearing hH β W₀ V hσ hlam hΔ hM hCR hF_bdd hF_win
+  set z : ℂ := concreteOTOC hH β (gaussianSmearBochner hH σ W₀) V (t : ℂ)
+  set r : ℝ := F_d - ε * Real.exp (σ ^ 2 * lamL ^ 2 / 4) * Real.exp (lamL * t)
+  have hnorm_eq : ‖z - (r : ℂ)‖ = |z.re - r| := by
+    have hz_eq : z - (r : ℂ) = ((z.re - r : ℝ) : ℂ) := by
+      apply Complex.ext
+      · simp
+      · simp [him]
+    rw [hz_eq, Complex.norm_real, Real.norm_eq_abs]
+  rw [hnorm_eq]
+  exact hre
+
+/-- **Proposition 9.1(1) — Normalized Geometric-Mean Bound Without `b 0` Hypothesis**:
+Drops the unnecessary `hb0 : 0 ≤ b 0` hypothesis from `prop_9_1_part1_geom_mean_sqrt_n_normalized`,
+since `jacobiMat` never accesses `b 0`. -/
+theorem prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0 (μ : Measure ℝ) [IsFiniteMeasure μ]
+    {σ : ℝ} (hσ : 0 < σ)
+    (hnorm_pos : 0 < ((gaussianSmearedMeasure μ σ) Set.univ).toReal)
+    (b : ℕ → ℝ) (hb_pos : ∀ h ≥ 1, 0 < b h)
+    (hmom_eq : ∀ n : ℕ,
+      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ((gaussianSmearedMeasure μ σ) Set.univ).toReal⁻¹ *
+          ∫ ω : ℝ, ω ^ (2 * n) ∂(gaussianSmearedMeasure μ σ))
+    {n : ℕ} (hn : 1 ≤ n) :
+    let C' : ℝ := (μ Set.univ).toReal / ((gaussianSmearedMeasure μ σ) Set.univ).toReal
+    (∏ k ∈ Finset.range n, b (k + 1)) ^ ((1 : ℝ) / (n : ℝ)) ≤
+      (Real.sqrt C' / (σ * Real.sqrt (Real.exp 1))) * Real.sqrt (n : ℝ) := by
+  let b' : ℕ → ℝ := fun k ↦ if k = 0 then 0 else b k
+  have hb'0 : 0 ≤ b' 0 := by simp [b']
+  have hb'_pos : ∀ h ≥ 1, 0 < b' h := fun h hh ↦ by
+    have hne : h ≠ 0 := by omega
+    simpa [b', hne] using hb_pos h hh
+  have hmom' : ∀ m : ℕ,
+      ((jacobiMat (2 * m + 1) b') ^ (2 * m)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ((gaussianSmearedMeasure μ σ) Set.univ).toReal⁻¹ *
+          ∫ ω : ℝ, ω ^ (2 * m) ∂(gaussianSmearedMeasure μ σ) := fun m ↦ by
+    have hjac : jacobiMat (2 * m + 1) b' = jacobiMat (2 * m + 1) b := by
+      ext i j; simp [jacobiMat, b']
+    rw [hjac]; exact hmom_eq m
+  have hres := prop_9_1_part1_geom_mean_sqrt_n_normalized μ hσ hnorm_pos b' hb'0 hb'_pos hmom' hn
+  have hprod : (∏ k ∈ Finset.range n, b' (k + 1)) = ∏ k ∈ Finset.range n, b (k + 1) :=
+    Finset.prod_congr rfl fun k _ ↦ by simp [b']
+  simpa [hprod] using hres
+
+/-! ### 8. Theorem 1.1(a) Junk-Value-Free `EReal` `Filter.limsup` Rate Bound -/
+
+/-- **Theorem 1.1(a) (`EReal` Companion) — Junk-Value-Free `EReal` `limsup` Rate Bound**:
+For ANY `K : ℝ → ℝ` with `0 ≤ K t` and `K t ≤ C * exp(2 α t)` eventually (`C > 0`, `α > 0`),
+`Filter.limsup (fun t ↦ ((Real.log (K t) / t : ℝ) : EReal)) Filter.atTop ≤ ((2 * α : ℝ) : EReal)`,
+avoiding conditionally-complete-lattice `ℝ` `sInf_of_not_bddBelow` behavior. -/
+theorem theorem_1_1a_limsup_rate_bound_nonneg_ereal {C α : ℝ} {K : ℝ → ℝ}
+    (hC : 0 < C) (hα : 0 < α)
+    (hK : ∀ᶠ t : ℝ in Filter.atTop, 0 ≤ K t ∧ K t ≤ C * Real.exp (2 * α * t)) :
+    Filter.limsup (fun t : ℝ ↦ ((Real.log (K t) / t : ℝ) : EReal)) Filter.atTop ≤
+      ((2 * α : ℝ) : EReal) := by
+  have hbound : ∀ᶠ t : ℝ in Filter.atTop,
+      ((Real.log (K t) / t : ℝ) : EReal) ≤ ((max (Real.log C) 0 / t + 2 * α : ℝ) : EReal) := by
+    filter_upwards [hK, Filter.eventually_gt_atTop (0 : ℝ)] with t ⟨hKt_nn, hKt_le⟩ ht_pos
+    rw [EReal.coe_le_coe_iff]
+    by_cases h0 : K t = 0
+    · rw [h0, Real.log_zero, zero_div]
+      have : 0 ≤ max (Real.log C) 0 / t := div_nonneg (le_max_right _ _) ht_pos.le
+      linarith
+    · have hKt_pos : 0 < K t := lt_of_le_of_ne hKt_nn (Ne.symm h0)
+      have hlog : Real.log (K t) ≤ max (Real.log C) 0 + 2 * α * t := by
+        calc Real.log (K t)
+            ≤ Real.log (C * Real.exp (2 * α * t)) := Real.log_le_log hKt_pos hKt_le
+          _ = Real.log C + 2 * α * t := by
+              rw [Real.log_mul hC.ne' (Real.exp_pos _).ne', Real.log_exp]
+          _ ≤ max (Real.log C) 0 + 2 * α * t := by linarith [le_max_left (Real.log C) 0]
+      calc Real.log (K t) / t
+          ≤ (max (Real.log C) 0 + 2 * α * t) / t := div_le_div_of_nonneg_right hlog ht_pos.le
+        _ = max (Real.log C) 0 / t + 2 * α := by field_simp [ht_pos.ne']
+  have hlim_real : Filter.Tendsto (fun t : ℝ ↦ max (Real.log C) 0 / t + 2 * α) Filter.atTop (nhds (2 * α)) := by
+    have h0 : Filter.Tendsto (fun t : ℝ ↦ max (Real.log C) 0 / t) Filter.atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    simpa using h0.add_const (2 * α)
+  have hlim : Filter.Tendsto (fun t : ℝ ↦ ((max (Real.log C) 0 / t + 2 * α : ℝ) : EReal))
+      Filter.atTop (nhds ((2 * α : ℝ) : EReal)) :=
+    (EReal.continuous_coe_real.tendsto (2 * α)).comp hlim_real
+  rw [← hlim.limsup_eq]
+  exact Filter.limsup_le_limsup hbound
 
 end KrylovChaos

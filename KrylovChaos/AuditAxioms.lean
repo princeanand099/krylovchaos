@@ -380,3 +380,13 @@ Every listed headline theorem depends strictly on a subset of
 #print axioms KrylovChaos.cor_6_5_all_time_Zd_lattice
 #print axioms KrylovChaos.prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized
 #print axioms KrylovChaos.prop_9_1_part1_concrete_2d_otoc_isLittleO
+
+-- Round-3 adversarial audit additions (Items 7-11)
+#print axioms KrylovChaos.lemma_2_1_majorana_exp_bound_complex
+#print axioms KrylovChaos.lemma_2_1_majorana_imag_time_bound
+#print axioms KrylovChaos.theorem_1_2b_majorana_family_rate_bound
+#print axioms KrylovChaos.doubleWellTridiag_eigenvalues_injective
+#print axioms KrylovChaos.lemma_B_1_part1_complete_with_simple
+#print axioms KrylovChaos.prop_9_1_part1_concrete_2d_otoc_smearing_complex
+#print axioms KrylovChaos.prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0
+#print axioms KrylovChaos.theorem_1_1a_limsup_rate_bound_nonneg_ereal
