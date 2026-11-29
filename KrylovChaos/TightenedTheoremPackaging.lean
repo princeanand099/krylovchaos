@@ -40,7 +40,7 @@ This module provides:
 namespace KrylovChaos
 
 open scoped BigOperators
-open Matrix Filter Topology
+open Matrix Filter Topology MeasureTheory
 
 /-! ### 1. Proposition 9.1(2): `bimodalState` ↔ `BimodalExact` Wiring & `∀ N ≥ N₀` Violation -/
 
@@ -82,7 +82,7 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
         refine Finset.prod_eq_one fun x _ ↦ ?_
         by_cases hx0 : x.1 = 0
         · have hx : x = ⟨0, by omega⟩ := Fin.ext hx0
-          subst hx; simp [bimodalBasis1, proj1]
+          rw [hx]; simp [bimodalBasis1, proj1]
         · have hx : x ≠ ⟨0, by omega⟩ := fun h ↦ hx0 (congr_arg Fin.val h)
           simp [hx0, bimodalBasis1, hx, proj0]
       · rw [if_neg hp]
@@ -92,7 +92,7 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
         refine Finset.prod_eq_zero (Finset.mem_univ x) ?_
         by_cases hx0 : x.1 = 0
         · have hx' : x = ⟨0, by omega⟩ := Fin.ext hx0
-          subst hx'
+          rw [hx'] at hx ⊢
           have hp0 : p ⟨0, by omega⟩ = 0 := by
             generalize h : p ⟨0, by omega⟩ = b0; fin_cases b0
             · rfl
@@ -118,7 +118,7 @@ theorem bimodalRhoHalfDiag_sq_eq_bimodalState {N : ℕ} (hN : 2 ≤ N) :
         | succ m => simp [pow_succ, mul_comm]
       have hne : (2 : ℂ) ^ N ≠ 0 := pow_ne_zero N (by norm_num)
       have hne1 : (2 : ℂ) ^ (N - 1) ≠ 0 := pow_ne_zero (N - 1) (by norm_num)
-      rw [one_div, one_div, inv_pow, ← mul_inv, hpow]
+      rw [← inv_pow, ← mul_inv, hpow]
     · rw [if_neg hp0, if_neg hp0, mul_zero, zero_add]
       by_cases hp1 : p = bimodalBasis1 hN
       · rw [if_pos hp1, if_pos hp1, mul_one, ← Complex.ofReal_mul, ← sq, inv_pow,
@@ -151,51 +151,64 @@ theorem bimodalJADiag_eq_jBeta_witness {N : ℕ} (hN : 2 ≤ N) :
       Matrix.diagonal (fun s : Fin N → Fin 2 ↦ (bimodalJADiag hN s : ℂ)) := by
   intro ρQ
   unfold jBeta eq91WitnessOp
-  ext p q
-  simp only [ρQ, Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.diagonal_apply, Matrix.smul_apply,
-    kronOp, Matrix.of_apply, smul_eq_mul]
-  by_cases hpq : p = q
-  · subst hpq
-    rw [if_pos rfl]
-    have hproj : (∏ y : Fin N, (if y = ⟨0, by omega⟩ then Matrix.of ![![(0 : ℂ), 0], ![0, 1]] else 1) (p y) (p y)) =
-        if p ⟨0, by omega⟩ = 1 then 1 else 0 := by
+  have hZ_entry : ∀ p q : Fin N → Fin 2,
+      pauliSite (⟨0, by omega⟩ : Fin N) 3 p q =
+        if p = q then (if p ⟨0, by omega⟩ = 0 then (1 : ℂ) else -1) else 0 := by
+    intro p q
+    unfold pauliSite pauliString kronOp
+    simp only [Matrix.of_apply]
+    by_cases hpq : p = q
+    · subst hpq; rw [if_pos rfl]
       rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin N))]
       have her : ∏ y ∈ Finset.univ.erase (⟨0, by omega⟩ : Fin N),
-          (if y = ⟨0, by omega⟩ then Matrix.of ![![(0 : ℂ), 0], ![0, 1]] else 1) (p y) (p y) = 1 :=
-        Finset.prod_eq_one fun y hy ↦ by simp [(Finset.mem_erase.mp hy).1]
+          pauliMat (if y = ⟨0, by omega⟩ then 3 else 0) (p y) (p y) = 1 :=
+        Finset.prod_eq_one fun y hy ↦ by
+          simp only [(Finset.mem_erase.mp hy).1, ↓reduceIte]
+          generalize hpy : p y = b; fin_cases b <;> simp [pauliMat]
       rw [her, mul_one, if_pos rfl]
-      generalize hp0 : p ⟨0, by omega⟩ = b0; fin_cases b0 <;> simp
-    rw [hproj]
+      generalize hp0 : p ⟨0, by omega⟩ = b0; fin_cases b0 <;> simp [pauliMat]
+    · rw [if_neg hpq]
+      obtain ⟨y, hy⟩ := Function.ne_iff.mp hpq
+      refine Finset.prod_eq_zero (Finset.mem_univ y) ?_
+      by_cases hy0 : y = ⟨0, by omega⟩
+      · rw [hy0] at hy ⊢; simp only [↓reduceIte]
+        generalize hpy : p ⟨0, by omega⟩ = b1; generalize hqy : q ⟨0, by omega⟩ = b2
+        fin_cases b1 <;> fin_cases b2 <;> simp_all [pauliMat]
+      · simp only [hy0, ↓reduceIte]
+        generalize hpy : p y = b1; generalize hqy : q y = b2
+        fin_cases b1 <;> fin_cases b2 <;> simp_all [pauliMat]
+  ext p q
+  simp only [ρQ, Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.diagonal_apply, Matrix.smul_apply,
+    Matrix.sub_apply, Matrix.one_apply, smul_eq_mul, hZ_entry]
+  by_cases hpq : p = q
+  · subst hpq
+    simp only [↓reduceIte]
     have hnn : 0 ≤ bimodalRhoHalfDiag hN p := by
       unfold bimodalRhoHalfDiag; split_ifs <;> positivity
     have hsq : (Real.sqrt (bimodalRhoHalfDiag hN p) : ℂ) * (Real.sqrt (bimodalRhoHalfDiag hN p) : ℂ) =
         (bimodalRhoHalfDiag hN p : ℂ) := by
       rw [← Complex.ofReal_mul, Real.mul_self_sqrt hnn]
+    have hmul : (Real.sqrt (bimodalRhoHalfDiag hN p) : ℂ) *
+        ((Real.sqrt 2 / 2 : ℝ) * (1 - if p ⟨0, by omega⟩ = 0 then (1 : ℂ) else -1)) *
+        (Real.sqrt (bimodalRhoHalfDiag hN p) : ℂ) =
+        (bimodalRhoHalfDiag hN p : ℂ) *
+        ((Real.sqrt 2 / 2 : ℝ) * (1 - if p ⟨0, by omega⟩ = 0 then (1 : ℂ) else -1)) := by
+      rw [mul_right_comm, hsq]
+    rw [hmul]
     unfold bimodalJADiag bimodalRhoHalfDiag
-    by_cases hp1 : p = bimodalBasis1 hN
-    · subst hp1
-      have hp0 : bimodalBasis1 hN ⟨0, by omega⟩ = 1 := by simp [bimodalBasis1]
-      have hp0ne : bimodalBasis1 hN ⟨0, by omega⟩ ≠ 0 := by rw [hp0]; decide
-      simp only [hp0, hp0ne, ↓reduceIte, mul_one]
-      rw [mul_assoc, mul_comm ((Real.sqrt 2 : ℝ) : ℂ) _, ← mul_assoc, ← Complex.ofReal_mul,
-        Real.mul_self_sqrt (by positivity), ← Complex.ofReal_mul,
-        inv_mul_cancel₀ (Real.sqrt_ne_zero'.mpr (by norm_num))]
-      simp
-    · by_cases hp0 : p ⟨0, by omega⟩ = 1
-      · have hp0ne : p ⟨0, by omega⟩ ≠ 0 := by rw [hp0]; decide
-        simp [hp0, hp0ne, hp1]
+    by_cases hp0 : p ⟨0, by omega⟩ = 0
+    · have hp_ne : p ≠ bimodalBasis1 hN := by intro h; subst h; simp [bimodalBasis1] at hp0
+      simp [hp0, hp_ne]
+    · by_cases hp1 : p = bimodalBasis1 hN
+      · subst hp1
+        simp only [hp0, ↓reduceIte]
+        have hsqrt2 : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * (((Real.sqrt 2 : ℝ) : ℂ) / 2 * (1 - -1)) = 1 := by
+          have hne : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast Real.sqrt_ne_zero'.mpr (by norm_num)
+          field_simp [hne]; ring
+        push_cast
+        exact hsqrt2
       · simp [hp0, hp1]
-  · rw [if_neg hpq]
-    have hex : ∃ y : Fin N, p y ≠ q y := by
-      by_contra hall; push Not at hall; exact hpq (funext hall)
-    rcases hex with ⟨y, hy⟩
-    have h0 : (∏ z : Fin N, (if z = ⟨0, by omega⟩ then Matrix.of ![![(0 : ℂ), 0], ![0, 1]] else 1) (p z) (q z)) = 0 := by
-      refine Finset.prod_eq_zero (Finset.mem_univ y) ?_
-      by_cases hy0 : y = ⟨0, by omega⟩
-      · subst hy0; simp only [↓reduceIte]
-        generalize hpy : p ⟨0, by omega⟩ = by1; generalize hqy : q ⟨0, by omega⟩ = by2; fin_cases by1 <;> fin_cases by2 <;> simp_all
-      · simp [hy0, hy]
-    rw [h0]; simp
+  · simp [hpq]
 
 /-- **Proposition 9.1(2) — Uniform `∀ N ≥ N₀, ∀ ε ∈ (0, 1/4]` Violation of (H2) for Eq. (9.1)**:
 For any `δ ∈ [0, 1)` and `C₁, C₂ ≥ 0`, there exists `N₀ ≥ 2` such that for EVERY `N ≥ N₀` and
@@ -314,26 +327,19 @@ theorem lemma_B_1_eq_B2_explicit {D : ℕ} (hD : 4 ≤ D) {E_B E : ℝ} (hEB : 2
   rcases doubleWellDecayQ_le_inv_bounds hEB with ⟨hq_inv1, hq_inv2⟩
   have hsq0 : v ⟨0, by omega⟩ ^ 2 ≤ 1 / 2 := by
     have hmirror : v ⟨D - 1, by omega⟩ ^ 2 = v ⟨0, by omega⟩ ^ 2 := by
+      have hsum : ∑ k : Fin D, (if 0 + k.val + 1 = D then (1 : ℝ) else 0) * v k = v ⟨D - 1, by omega⟩ := by
+        rw [Finset.sum_eq_single ⟨D - 1, by omega⟩]
+        · simp [show 0 + (D - 1) + 1 = D by omega]
+        · intro k _ hk
+          have hne : 0 + k.val + 1 ≠ D := fun h ↦ hk (Fin.ext (by dsimp; omega))
+          simp [hne]
+        · intro h; exact absurd (Finset.mem_univ _) h
       rcases hpar with hp | hm
       · have h0 := congr_fun hp ⟨0, by omega⟩
         simp only [Matrix.mulVec, dotProduct, parityMat, Matrix.of_apply] at h0
-        have hsum : ∑ k : Fin D, (if k.val + 0 + 1 = D then (1 : ℝ) else 0) * v k = v ⟨D - 1, by omega⟩ := by
-          rw [Finset.sum_eq_single ⟨D - 1, by omega⟩]
-          · simp [show D - 1 + 0 + 1 = D by omega]
-          · intro k _ hk
-            have hne : k.val + 0 + 1 ≠ D := fun h ↦ hk (Fin.ext (by omega))
-            simp [hne]
-          · intro h; exact absurd (Finset.mem_univ _) h
         rw [hsum] at h0; rw [h0]
       · have h0 := congr_fun hm ⟨0, by omega⟩
         simp only [Matrix.mulVec, dotProduct, parityMat, Matrix.of_apply, Pi.neg_apply] at h0
-        have hsum : ∑ k : Fin D, (if k.val + 0 + 1 = D then (1 : ℝ) else 0) * v k = v ⟨D - 1, by omega⟩ := by
-          rw [Finset.sum_eq_single ⟨D - 1, by omega⟩]
-          · simp [show D - 1 + 0 + 1 = D by omega]
-          · intro k _ hk
-            have hne : k.val + 0 + 1 ≠ D := fun h ↦ hk (Fin.ext (by omega))
-            simp [hne]
-          · intro h; exact absurd (Finset.mem_univ _) h
         rw [hsum] at h0; rw [h0, neg_sq]
     have hne : (⟨0, by omega⟩ : Fin D) ≠ ⟨D - 1, by omega⟩ := by intro h; have := congr_arg Fin.val h; dsimp at this; omega
     have h2le : v ⟨0, by omega⟩ ^ 2 + v ⟨D - 1, by omega⟩ ^ 2 ≤ ∑ k : Fin D, v k ^ 2 := by
@@ -355,9 +361,7 @@ theorem lemma_B_1_eq_B2_explicit {D : ℕ} (hD : 4 ≤ D) {E_B E : ℝ} (hEB : 2
     have h2 : q ^ (D - 1 - j.val) ≤ q ^ d := pow_le_pow_of_le_one hq_pos.le hq_lt1.le (min_le_right _ _)
     linarith
   have hqd : q ^ d = q * q ^ (d - 1) := by
-    cases d with
-    | zero => omega
-    | succ m => simp [pow_succ, mul_comm]
+    rw [← pow_succ', Nat.sub_add_cancel hd1]
   have hqpow_le : q ^ (d - 1) ≤ (2 / E_B) ^ (d - 1) := pow_le_pow_left₀ hq_pos.le hq_inv2 (d - 1)
   have hsqrt2 : (1 / Real.sqrt 2) * 2 = Real.sqrt 2 := by
     rw [one_div, inv_mul_eq_div, div_eq_iff (Real.sqrt_ne_zero'.mpr (by norm_num))]
@@ -605,11 +609,6 @@ lemma one_le_C_O_of_wightmanNormSq_eq_one {N : ℕ} {H O : QubitOp N}
       rfl
     rw [hnorm_eq]
     have h2 : hsNormSq (G.ρQuarter * O * G.ρQuarter) ≤ (opNorm O) ^ 2 * hsNormSq G.ρHalf := by
-      have hl : hsNormSq (G.ρQuarter * O * G.ρQuarter) =
-          (Matrix.trace (G.ρQuarter * Oᴴ * G.ρHalf * O * G.ρQuarter)).re := by
-        unfold hsNormSq
-        rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, G.ρQuarter_herm]
-        congr 1; simp only [Matrix.mul_assoc, G.sq_quarter]
       have hspec : gibbsWightmanNormSq G O =
           ∑ a : QubitIdx N, ∑ b : QubitIdx N, wightmanSpectralWeight hH β O a b := by
         have h0 := theorem_1_2a_concrete_strip_cosh hH β 0 O
@@ -633,19 +632,20 @@ lemma one_le_C_O_of_wightmanNormSq_eq_one {N : ℕ} {H O : QubitOp N}
                 (opToCLM M w).ofLp i = ∑ k : QubitIdx N, M i k * w.ofLp k := fun M w i ↦ by
               simp [opToCLM, EuclideanSpace.equiv, Matrix.mulVec, dotProduct]
             simp_rw [hop, map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
-            trans ∑ l : QubitIdx N, ∑ k : QubitIdx N, (Uᴴ * U) l k * (starRingEnd ℂ (v.ofLp l) * v.ofLp k)
+            trans ∑ l : QubitIdx N, ∑ k : QubitIdx N, (Uᴴ * U) k l * (starRingEnd ℂ (v.ofLp k) * v.ofLp l)
             · rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun l _ ↦ ?_
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun k _ ↦ ?_
               simp only [Matrix.mul_apply, Finset.sum_mul, Matrix.conjTranspose_apply, Complex.star_def]
               refine Finset.sum_congr rfl fun i _ ↦ by ring
-            · simp only [hUstar, Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
+            · simp only [hUstar, Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
                 Finset.mem_univ, ↓reduceIte]
               refine Finset.sum_congr rfl fun l _ ↦ mul_comm _ _
           have h1 := congr_arg Complex.re hin
           rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h1
-          simpa only [RCLike.ofReal_real_eq_id, id_eq, ← Complex.ofReal_pow, Complex.ofReal_re] using h1
+          simp only [Complex.ofReal_eq_coe, ← Complex.ofReal_pow, Complex.ofReal_re] at h1
+          exact h1
         nlinarith [norm_nonneg (opToCLM U v), norm_nonneg v]
       have hUstar_norm : opNorm Uᴴ ≤ 1 := le_trans (opNorm_conjTranspose_le U) hU_norm
       have hB_norm : opNorm B ≤ opNorm O := by
@@ -743,14 +743,14 @@ lemma one_le_C_O_of_wightmanNormSq_eq_one {N : ℕ} {H O : QubitOp N}
                 (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun b _ ↦
                   mul_le_mul_of_nonneg_left (hcol b) (mul_nonneg hinv_nn (Real.exp_pos _).le)) (by norm_num))
           _ = (opNorm O) ^ 2 := by
-              rw [← Finset.sum_mul, ← Finset.sum_mul, hsum_p]; ring
+              rw [← Finset.sum_mul, hsum_p]; ring
       have hrho_hs : hsNormSq G.ρHalf = 1 := by
-        unfold hsNormSq
+        unfold hsNormSq hsInner
         have h1 : G.ρHalfᴴ * G.ρHalf = G.ρβ := by rw [G.ρHalf_herm, G.sq_half]
         rw [h1, G.trace_one]; simp
       rw [hrho_hs, mul_one]; exact hle_sum
     have hrho_hs : hsNormSq G.ρHalf = 1 := by
-      unfold hsNormSq
+      unfold hsNormSq hsInner
       have h1 : G.ρHalfᴴ * G.ρHalf = G.ρβ := by rw [G.ρHalf_herm, G.sq_half]
       rw [h1, G.trace_one]; simp
     rw [hrho_hs, mul_one] at h2
@@ -802,7 +802,8 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
     one_le_C_O_of_wightmanNormSq_eq_one (hH 1) β (hO_norm 1) (hO_op 1)
   have hC2_nn : 0 ≤ bgDecouplingC2 r s₀ C_O := by
     unfold bgDecouplingC2
-    have hCO_nn : 0 ≤ C_O := by linarith
+    have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (s₀ + 1) := one_le_pow₀ (by norm_num)
+    have hlog : 0 ≤ Real.log (C_O * (2 : ℝ) ^ (s₀ + 1)) := Real.log_nonneg (by nlinarith)
     positivity
   constructor
   · apply Real.sSup_le _ (by linarith)
@@ -915,7 +916,7 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
             rw [Real.sqrt_mul (mul_nonneg (Nat.cast_nonneg N₀) hK0_nn)]
         _ ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt ((N₀ : ℝ) * K0) *
               Real.exp (2 * α * t) := by
-            rw [mul_assoc]
+            rw [← mul_assoc]
             exact mul_le_mul_of_nonneg_left hsq_le (mul_nonneg hcoef_nn (Real.sqrt_nonneg _))
     have hterm3 : A₃ ≤ A₃ * Real.exp (2 * α * t) := by
       have : 0 ≤ A₃ := mul_nonneg hC2_nn (Real.sqrt_nonneg _)
@@ -1017,8 +1018,8 @@ private lemma rawThermalSize_eq_sum {N : ℕ} (G : GibbsData N) (A : QubitOp N) 
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   have h1 : hsInner (jBeta G.ρQuarter A) (siteSizeOp x (jBeta G.ρQuarter A)) =
       hsInner (siteSizeOp x (jBeta G.ρQuarter A)) (siteSizeOp x (jBeta G.ρQuarter A)) := by
-    rw [← siteSizeOp_idem x (jBeta G.ρQuarter A)]
-    exact siteSizeOp_self_adj x (jBeta G.ρQuarter A) (siteSizeOp x (jBeta G.ρQuarter A))
+    conv_lhs => rw [← siteSizeOp_idem x (jBeta G.ρQuarter A)]
+    exact (siteSizeOp_self_adj x (jBeta G.ρQuarter A) (siteSizeOp x (jBeta G.ρQuarter A))).symm
   exact congr_arg Complex.re h1
 
 lemma filtrationSubmodule_conjTranspose {N s : ℕ} {A : QubitOp N}
@@ -1098,7 +1099,7 @@ private lemma rawThermalSize_herm_split {N : ℕ} (G : GibbsData N) (A B : Qubit
       X * X + Y * Y + Complex.I • (X * Y - Y * X) := by
     rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hSA.eq, hSB.eq,
       Complex.star_def, Complex.conj_I, neg_smul, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add,
-      Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, smul_smul,
+      Matrix.neg_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mul, smul_neg, smul_smul,
       Complex.I_mul_I, neg_smul, one_smul]
     ext i j; simp; ring
   rw [hXY, Matrix.trace_add, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_sub,
@@ -1129,7 +1130,7 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
           obtain ⟨x, hx⟩ := Function.ne_iff.mp hij
           exact Finset.prod_eq_zero (Finset.mem_univ x) (by simp [hx])
       rw [h1]
-      exact Submodule.subset_span ⟨fun _ ↦ 0, by simp [stringWeight], rfl⟩
+      exact Submodule.subset_span ⟨fun _ ↦ 0, by unfold stringWeight; simp, rfl⟩
     · unfold gibbsWightmanNormSq gibbsWightmanInner wightmanInner
       rw [Matrix.conjTranspose_one, Matrix.mul_one, Matrix.mul_one, G.sq_half, G.trace_one]; simp
   have hbdd_all : BddAbove S_all := by
@@ -1213,7 +1214,6 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
     conv_lhs => rw [hA_eq]; exact gibbsWightmanNormSq_herm_split G Are Aim hAre_herm hAim_herm
   have hraw_split : rawThermalSize G A = rawThermalSize G Are + rawThermalSize G Aim := by
     conv_lhs => rw [hA_eq]; exact rawThermalSize_herm_split G Are Aim hAre_herm hAim_herm
-  -- For any Hermitian `X ∈ V_s`, `rawThermalSize G X - gibbsWightmanNormSq G X * S_bg ≤ sSup S_herm * gibbsWightmanNormSq G X`.
   have hscale : ∀ X : QubitOp N, X ∈ filtrationSubmodule N s → X.IsHermitian →
       rawThermalSize G X - gibbsWightmanNormSq G X * S_bg ≤ sSup S_herm * gibbsWightmanNormSq G X := by
     intro X hX hXh
@@ -1279,17 +1279,18 @@ theorem lambdaMSS_eq_sSup_hermitian {N : ℕ} (G : GibbsData N) (s : ℕ) :
       change rawThermalSize G Xn - S_bg ≤ sSup S_herm at hle_sup
       rw [hXn_raw, hc2] at hle_sup
       have hmul := mul_le_mul_of_nonneg_right hle_sup hXpos.le
-      rw [sub_mul, inv_mul_cancel_right₀ hXpos.ne'] at hmul
+      rw [sub_mul, mul_right_comm, inv_mul_cancel₀ hXpos.ne', one_mul] at hmul
       linarith
   have h1 := hscale Are hAre_mem hAre_herm
   have h2 := hscale Aim hAim_mem hAim_herm
   change rawThermalSize G A - S_bg ≤ sSup S_herm
   have hSbg_split : S_bg = gibbsWightmanNormSq G Are * S_bg + gibbsWightmanNormSq G Aim * S_bg := by
-    have : gibbsWightmanNormSq G Are + gibbsWightmanNormSq G Aim = 1 := by linarith
-    nlinarith
+    rw [← add_mul, show gibbsWightmanNormSq G Are + gibbsWightmanNormSq G Aim = 1 by linarith, one_mul]
   calc rawThermalSize G A - S_bg
       = (rawThermalSize G Are - gibbsWightmanNormSq G Are * S_bg) +
-        (rawThermalSize G Aim - gibbsWightmanNormSq G Aim * S_bg) := by rw [hraw_split, hSbg_split]; ring
+        (rawThermalSize G Aim - gibbsWightmanNormSq G Aim * S_bg) := by
+          conv_lhs => rw [hraw_split, hSbg_split]
+          ring
     _ ≤ sSup S_herm * gibbsWightmanNormSq G Are + sSup S_herm * gibbsWightmanNormSq G Aim := add_le_add h1 h2
     _ = sSup S_herm * (gibbsWightmanNormSq G Are + gibbsWightmanNormSq G Aim) := by ring
     _ = sSup S_herm := by rw [← hnorm_split, hAnorm, mul_one]

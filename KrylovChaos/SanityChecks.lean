@@ -17,6 +17,7 @@ import KrylovChaos.WightmanIsometry
 import KrylovChaos.HighTempSharpBounds
 import KrylovChaos.Section9EndToEnd
 import KrylovChaos.MainTheoremPackaging
+import KrylovChaos.TightenedTheoremPackaging
 
 /-!
 # Non-Vacuity Witnesses and Concrete Small-Case Sanity Checks
@@ -108,8 +109,8 @@ theorem sanity_eq91_bimodal_N2 :
     ((2 - 1 : ℝ) / 4) * (1 - (1 / 32 : ℝ) - 2 * Real.sqrt (2 * (1 / 32 : ℝ) / (2 : ℝ) ^ 2)) ≤
       lambdaMSS
         (eq91BimodalGibbs 2 ⟨0, by omega⟩ (by norm_num : (0 : ℝ) < 1 / 32) (by norm_num : (1 / 32 : ℝ) < 1)) 1 :=
-  ⟨eq91WitnessOp_wightmanNormSq (N := 2) ⟨0, by omega⟩ (by norm_num) (by norm_num),
-   eq91Bimodal_lambdaMSS_lower (N := 2) (by omega) ⟨0, by omega⟩ (by norm_num) (by norm_num)⟩
+  ⟨eq91WitnessOp_wightmanNormSq ⟨0, by omega⟩ (by norm_num) (by norm_num),
+   eq91Bimodal_lambdaMSS_lower (by omega) ⟨0, by omega⟩ (by norm_num) (by norm_num)⟩
 
 /-- Concrete `D = 4, E_B = 4` non-vacuity witness for the 2D double-well Lanczos basis `{|K₀⟩, |K₁⟩}`. -/
 theorem sanity_doubleWell_lanczos_D4_EB4 :
@@ -144,6 +145,7 @@ theorem sanity_prop_6_2_sharp_N2 :
     (Jsite := 1) (β := 1) (by norm_num)
     (fun _ ↦ by simp) (by norm_num) (by norm_num) (1 : QubitOp 2)
 
+
 /-- Concrete `N = 4, Δ = 2 < N - 1` non-vacuity witness for the 1D nearest-neighbor Ising chain,
 confirming active-edge degree `Δ = 2 < 3` in `prop_8_3_ising_explicit_eq_8_4_cosh`. -/
 theorem sanity_ising_1d_chain_N4_Delta2 (f : SpinConfig 4 → ℝ) :
@@ -172,5 +174,112 @@ theorem sanity_ising_1d_chain_N4_Delta2 (f : SpinConfig 4 → ℝ) :
     rw [abs_zero, zero_add]
     rw [hsum_edge (fun p ↦ (if p.1 = i then |J p.1 p.2| else 0) + (if p.2 = i then |J p.1 p.2| else 0))]
     fin_cases i <;> (simp [Fin.sum_univ_four, J]; try norm_num)
+
+
+/-- Nontrivial interacting witness for **Theorem 1.1(a)** on `Nmax = 1` with `b 1 = 1`,
+`φ 0 t = cos t`, `φ 1 t = sin t` (exact harmonic-oscillator Krylov chain). -/
+theorem sanity_theorem_1_1a_nontrivial_N1 (t : ℝ) (ht : 0 ≤ t) :
+    let b : ℕ → ℝ := fun n ↦ if n = 1 then 1 else 0
+    let φ : ℕ → ℝ → ℝ := fun n s ↦ if n = 0 then Real.cos s else if n = 1 then Real.sin s else 0
+    finiteKrylovComplexity 1 φ t = Real.sin t ^ 2 ∧
+    finiteKrylovComplexity 1 φ t ≤
+      (Real.exp ((1 / 2 + (0 : ℝ) / 1) * 1) / (4 * Real.exp 1 * Real.tanh (1 / 4))) *
+        Real.exp (2 * 1 * t) := by
+  intro b φ
+  constructor
+  · unfold finiteKrylovComplexity
+    simp [Finset.sum_range_succ, φ]
+  · refine theorem_1_1a_finite_complexity
+      (Nmax := 1) (α := 1) (γ := 0) (θ₀ := 1) (b := b) (φ := φ)
+      (by norm_num) le_rfl (by norm_num) (by simp [b]) (by simp [b])
+      (fun n _ _ ↦ by dsimp only [b]; split_ifs <;> positivity)
+      (fun n hn _ ↦ by
+        dsimp only [b]
+        split_ifs with h1
+        · subst h1; norm_num
+        · positivity)
+      (fun n hn s ↦ by
+        have hn01 : n = 0 ∨ n = 1 := by omega
+        rcases hn01 with rfl | rfl
+        · simpa [b, φ] using Real.hasDerivAt_cos s
+        · simpa [b, φ] using Real.hasDerivAt_sin s)
+      (fun n hn ↦ by
+        have hn01 : n = 0 ∨ n = 1 := by omega
+        rcases hn01 with rfl | rfl <;> simp [φ])
+      t ht
+
+/-- Nontrivial interacting 2-qubit witness for **Proposition 6.2** and **Theorem 1.3(a)** Eq. (1.20):
+`N = 2`, `E = {{0, 1}}`, interacting Hamiltonian `H = Z₀ Z₁`, `J_site = 1`, `β = highTempBetaWC 2 1`,
+and non-commuting observable `A = X₀`. -/
+theorem sanity_prop_6_2_and_1_3a_interacting_N2 :
+    let E : Finset (Finset (Fin 2)) := {Finset.univ}
+    let h : Finset (Fin 2) → QubitOp 2 := fun Z ↦ if Z = Finset.univ then pauliString (fun _ ↦ 3) else 0
+    let hH : (∑ Z ∈ E, h Z).IsHermitian := by
+      simpa [E, h] using pauliString_herm (N := 2) (fun _ ↦ 3)
+    let β : ℝ := highTempBetaWC 2 1
+    let G := concreteGibbsData hH β
+    let A : QubitOp 2 := pauliSite ⟨0, by omega⟩ 1
+    otocCW G A ≤ (3 / 2 : ℝ) * (1 - β / (4 * (1 / (2 * ((2 - 1 : ℕ) : ℝ) * 1))))⁻¹ ^ 2 *
+        ∑ x : Fin 2, gibbsWightmanNormSq G (siteSizeOp x A) ∧
+    (gibbsWightmanInner G A (wightmanQ G A)).re ≤
+        ∑ x : Fin 2, gibbsWightmanNormSq G (siteSizeOp x A) ∧
+    ∑ x : Fin 2, gibbsWightmanNormSq G (siteSizeOp x A) ≤
+        9 * (gibbsWightmanInner G A (wightmanQ G A)).re := by
+  intro E h hH β G A
+  have hne : ∀ X ∈ E, X.Nonempty := by
+    intro X hX; rw [Finset.mem_singleton.mp hX]; exact Finset.univ_nonempty
+  have hcard : ∀ X ∈ E, X.card ≤ 2 := by
+    intro X hX; rw [Finset.mem_singleton.mp hX]; simp
+  have hsupp : ∀ X : Finset (Fin 2), h X ∈ supportedOn X := by
+    intro X
+    dsimp only [h]
+    split_ifs with hX
+    · subst hX; exact Submodule.subset_span ⟨fun _ ↦ 3, fun x hx ↦ absurd (Finset.mem_univ x) hx, rfl⟩
+    · exact Submodule.zero_mem _
+  have hop_Z : opNorm (pauliString (N := 2) (fun _ ↦ 3)) ≤ 1 := by
+    unfold opNorm
+    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
+    rw [one_mul]
+    have hdiag : ∀ i j : QubitIdx 2,
+        pauliString (N := 2) (fun _ ↦ 3) i j =
+          if i = j then (∏ x : Fin 2, if i x = 0 then (1 : ℂ) else -1) else 0 := by
+      intro i j
+      unfold pauliString kronOp
+      simp only [Matrix.of_apply]
+      by_cases hij : i = j
+      · subst hij; rw [if_pos rfl]
+        refine Finset.prod_congr rfl fun x _ ↦ ?_
+        generalize hix : i x = b; fin_cases b <;> simp [pauliMat]
+      · rw [if_neg hij]
+        obtain ⟨x, hx⟩ := Function.ne_iff.mp hij
+        refine Finset.prod_eq_zero (Finset.mem_univ x) ?_
+        generalize hix : i x = b1; generalize hjx : j x = b2
+        fin_cases b1 <;> fin_cases b2 <;> simp_all [pauliMat]
+    have hsq : ‖opToCLM (pauliString (N := 2) (fun _ ↦ 3)) v‖ ^ 2 = ‖v‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      have hcomp : (opToCLM (pauliString (N := 2) (fun _ ↦ 3)) v).ofLp i =
+          (∏ x : Fin 2, if i x = 0 then (1 : ℂ) else -1) * v.ofLp i := by
+        simp only [opToCLM, EuclideanSpace.equiv, ContinuousLinearMap.coe_mk', LinearMap.coe_mk,
+          AddHom.coe_mk, Matrix.mulVec, dotProduct, hdiag, ite_mul, zero_mul, Finset.sum_ite_eq,
+          Finset.mem_univ, ↓reduceIte]
+      rw [hcomp, norm_mul]
+      have hunit : ‖∏ x : Fin 2, if i x = 0 then (1 : ℂ) else -1‖ = 1 := by
+        rw [norm_prod]
+        refine Finset.prod_eq_one fun x _ ↦ ?_
+        split_ifs <;> simp
+      rw [hunit, one_mul]
+    nlinarith [norm_nonneg (opToCLM (pauliString (N := 2) (fun _ ↦ 3)) v), norm_nonneg v]
+  have hsite : ∀ x : Fin 2, ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ (1 : ℝ) := by
+    intro x
+    have hfilt : E.filter (fun X ↦ x ∈ X) = {Finset.univ} := by
+      ext X; simp [E]
+    rw [hfilt, Finset.sum_singleton]; simpa [h] using hop_Z
+  have hβ0 : 0 ≤ β := (highTempBetaWC_pos (by omega) (by norm_num)).le
+  have h62 := prop_6_2_sharp_r_local_high_temp (by omega) E hne hcard h hsupp hH
+    (by norm_num) hsite hβ0 le_rfl A
+  have h13a := theorem_1_3a_high_temp_eq_1_20 (by omega) E hne hcard h hsupp hH
+    (by norm_num) hsite hβ0 le_rfl A
+  exact ⟨h62, h13a.1, h13a.2⟩
 
 end KrylovChaos

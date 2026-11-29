@@ -6,7 +6,7 @@ Authors: Prince Anand
 import KrylovChaos
 
 /-!
-# Comprehensive Kernel Axiom Verification for `KrylovChaos` (All 82 Library Modules)
+# Comprehensive Kernel Axiom Verification for `KrylovChaos` (All 85 Library Modules)
 
 Run with `lake env lean KrylovChaos/AuditAxioms.lean`.
 Every listed headline theorem depends strictly on a subset of
@@ -328,3 +328,44 @@ Every listed headline theorem depends strictly on a subset of
 #print axioms KrylovChaos.isingPhiMaxExact_le_linear_active
 #print axioms KrylovChaos.prop_8_3_ising_explicit_eq_8_4_cosh
 #print axioms KrylovChaos.prop_8_3_ising_explicit_eq_8_4_exp
+
+-- Section 6 Literal Product-Exponential Cumulant Bound (ProductExpCumulant.lean)
+#print axioms KrylovChaos.normalizedTrace_exp_mul_exp_eq_polymerZ
+#print axioms KrylovChaos.lemma_6_3_product_exp_cumulant_bound
+
+-- Analytic Strip Extensions, Exponential Spectral Tails, and Gaussian Smearing (AnalyticStripAndSmearing.lean)
+#print axioms KrylovChaos.integral_exp_abs_le_of_weak_limit
+#print axioms KrylovChaos.theorem_1_2a_concrete_family_exp_bound
+#print axioms KrylovChaos.theorem_1_2b_convergent_rate_chain
+#print axioms KrylovChaos.theorem_1_2c_one_sided_W_strip
+#print axioms KrylovChaos.theorem_1_2c_one_sided_V_strip
+#print axioms KrylovChaos.theorem_1_2c_general_otoc_strip_complete
+#print axioms KrylovChaos.prop_9_1_part1_infinite_vol_entire
+#print axioms KrylovChaos.prop_9_1_part1_geom_mean_sqrt_n_normalized
+#print axioms KrylovChaos.concreteOTOC_im_eq_zero_of_isHermitian
+#print axioms KrylovChaos.concreteOTOC_gaussianSmearBochner_im_eq_zero
+
+-- Multi-Site Conditioning, Multi-Type Polymers, and Majorana Theorems (MultiSiteConditioningAndPolymers.lean)
+#print axioms KrylovChaos.lemma_7_3_multisite_conditioning
+#print axioms KrylovChaos.lemma_7_3_part1_eq_7_10
+#print axioms KrylovChaos.sum_multiTypeConnectedPolymers_le_treeSum
+#print axioms KrylovChaos.lemma_A_3_multiType_connected_polymer_sum
+#print axioms KrylovChaos.lemma_2_1_majorana_exp_bound
+#print axioms KrylovChaos.theorem_1_2a_majorana_family_holoStrip
+#print axioms KrylovChaos.theorem_1_2b_majorana_rate_bound
+#print axioms KrylovChaos.theorem_1_2c_majorana_otoc_strip
+
+-- Tightened Concrete Theorem Packaging & Quantitative Corollaries (TightenedTheoremPackaging.lean)
+#print axioms KrylovChaos.bimodalRhoHalfDiag_sq_eq_bimodalState
+#print axioms KrylovChaos.bimodalJADiag_eq_jBeta_witness
+#print axioms KrylovChaos.prop_9_1_part2_eq91_violates_H2_eventually
+#print axioms KrylovChaos.lemma_B_1_eq_B2_explicit
+#print axioms KrylovChaos.prop_9_1_part3_explicit_inv_EB_sq_rates
+#print axioms KrylovChaos.lemma_B_1_part1_complete
+#print axioms KrylovChaos.theorem_1_3b_static_high_temp
+#print axioms KrylovChaos.theorem_1_3b_high_temp_clean
+#print axioms KrylovChaos.one_le_C_O_of_wightmanNormSq_eq_one
+#print axioms KrylovChaos.theorem_1_3c_sSup_lyapunov_bound
+#print axioms KrylovChaos.theorem_1_3c_concrete_family_with_eq_1_24
+#print axioms KrylovChaos.prop_4_3_lambdaMSS_arbitrary_product_state_normalized
+#print axioms KrylovChaos.lambdaMSS_eq_sSup_hermitian
