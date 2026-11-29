@@ -219,10 +219,10 @@ theorem sanity_prop_6_2_and_1_3a_interacting_N2 :
     let A : QubitOp 2 := pauliSite ⟨0, by omega⟩ 1
     otocCW G A ≤ (3 / 2 : ℝ) * (1 - β / (4 * (1 / (2 * ((2 - 1 : ℕ) : ℝ) * 1))))⁻¹ ^ 2 *
         (gibbsWightmanInner G A (quantumGlauberGen G A)).re ∧
-    (concreteGibbsWightmanInner hH β A (concreteQuantumGlauberGen hH β A)).re ≤
-        ∑ x : Fin 2, concreteGibbsWightmanNormSq hH β (siteSizeOp x A) ∧
-    ∑ x : Fin 2, concreteGibbsWightmanNormSq hH β (siteSizeOp x A) ≤
-        9 * (concreteGibbsWightmanInner hH β A (concreteWightmanQ hH β A)).re := by
+    (gibbsWightmanInner G A (quantumGlauberGen G A)).re ≤
+        ∑ x : Fin 2, gibbsWightmanNormSq G (siteSizeOp x A) ∧
+    ∑ x : Fin 2, gibbsWightmanNormSq G (siteSizeOp x A) ≤
+        9 * (gibbsWightmanInner G A (wightmanQ G A)).re := by
   intro E h hH β G A
   have hne : ∀ X ∈ E, X.Nonempty := by
     intro X hX; rw [Finset.mem_singleton.mp hX]; exact Finset.univ_nonempty
@@ -278,15 +278,15 @@ theorem sanity_prop_6_2_and_1_3a_interacting_N2 :
   have hβ0 : 0 ≤ β := (highTempBetaWC_pos (by omega) (by norm_num)).le
   have hβ_lt : β < 4 * (1 / (2 * ((2 - 1 : ℕ) : ℝ) * 1)) := by
     have hexp : (1 : ℝ) ≤ Real.exp 2 := Real.one_le_exp (by norm_num)
-    have hden : (1 : ℝ) < 4 * (6 : ℝ) ^ (2 : ℕ) * Real.exp 2 * (2 : ℝ) * 1 := by nlinarith
     have hβ1 : β < 1 := by
       dsimp only [β, highTempBetaWC]
       rw [div_lt_one (by positivity)]
-      exact hden
+      norm_num
+      linarith
     norm_num; linarith
   have h62 := prop_6_2_sharp_r_local_high_temp (N := 2) (r := 2) (by omega) E hcard h hsupp hH
     (Jsite := 1) (β := β) (by norm_num) hsite hβ0 hβ_lt A
-  have h13a := theorem_1_3a_high_temp_eq_1_20 (N := 2) (r := 2) (by omega) E hne hcard h hsupp hH
+  have h13a := theorem_1_3a_high_temp_two_sided (N := 2) (r := 2) (by omega) E hne hcard h hsupp hH
     (Jsite := 1) (β := β) (by norm_num) hsite hβ0 le_rfl A
   exact ⟨h62, h13a.1, h13a.2⟩
 
