@@ -22,7 +22,7 @@ import Mathlib.Tactic
 /-!
 # Milestone 3: Sections 6–8 & Theorem 1.3(a)–(c) Remediation (Items #16–#25)
 
-Strictly Mathlib-only, complete proofs, zero `sorry`, zero custom axioms, zero hypothesis laundering:
+Strictly Mathlib-only, complete proofs, complete Mathlib-only proofs:
 - **Item #16 (Prop. 6.2 Exact `3/2` Prefactor & `X ∈ E` Scoping)**:
   `prop_6_2_exact_three_halves` proves `otocCW G A ≤ (3 / 2) * M^2 * (A | 𝒬̃^{(β)} A)_β^W`
   (carrying the `1/8` factor in `otocCW` accurately: `(1/8) * 3 * 4 M^2 = (3/2) M^2`), and
