@@ -959,7 +959,7 @@ theorem theorem_1_3c_sSup_lyapunov_bound {r s₀ : ℕ} (hr : 2 ≤ r)
         ← Real.rpow_def_of_pos hN_pos]
     rw [hexp_eq] at hK
     have hpow_ge1 : (1 : ℝ) ≤ (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) :=
-      Real.one_le_rpow (by linarith) (by have : 0 < 1 - ε := by linarith; positivity)
+      Real.one_le_rpow (by linarith) (mul_nonneg (div_nonneg (by linarith) hlam.le) (by linarith))
     have hK_le : ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ) ≤
         K0 * (N : ℝ) ^ ((2 * α / lam) * (1 - ε)) := by
       have h1 := mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg (α := ℝ) (r - 1))
