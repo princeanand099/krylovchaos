@@ -3,6 +3,7 @@ import KrylovChaos.AnalyticStripAndSmearing
 import KrylovChaos.Araki1DConcrete
 import KrylovChaos.ArakiOneDim
 import KrylovChaos.ArakiOneDimAllTemp
+import KrylovChaos.AuditRemediation
 import KrylovChaos.Basic
 import KrylovChaos.BimodalExact
 import KrylovChaos.BimodalFullRank
