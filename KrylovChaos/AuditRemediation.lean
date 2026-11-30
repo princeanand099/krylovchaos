@@ -359,19 +359,40 @@ theorem theorem_1_2b_majorana_family_rate_bound_nonneg_beta {r sW : ℕ} (hr : 2
           Real.exp ((β / 2 + κ / 2) * |(hH n).eigenvalues a - (hH n).eigenvalues b|) :=
       Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦
         mul_le_mul_of_nonneg_left (hcosh_le _) (wightmanSpectralWeight_nonneg (hH n) β (W n) a b)
-    have hfin := theorem_1_2a_majorana_finite_exp_bound hr (E n) (hcard n) (h n) (hsupp n)
-      (hH n) hJ (hsite n) (hU₀ n) (hWherm n) (hW n) hβ hκ_half_pos.le hκ_half_lt
+    have h52 := theorem_1_2a_concrete_eq52_trace_bound (hH n) (hWherm n) β (κ / 2)
+    have h53 := theorem_1_2a_concrete_eq53_opNorm_bound (hH n) β (κ / 2) (W n)
+    have h54 := lemma_2_1_majorana_exp_bound hr (E n) (hcard n) (h n) (hsupp n) (hH n)
+      hJ (hsite n) (hU₀ n) (hW n) hκ_half_pos.le hκ_half_lt
+    dsimp only at h54
     have hsq : (opNorm (W n)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W n), hW_norm n]
-    have hM_ge : 2 * (opNorm (W n)) ^ 2 * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) ≤ M_half :=
-      mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg h1sub_half.le _)
-    exact le_trans (le_trans hsum_le hfin) hM_ge
-  have hmom_eq : ∀ m : ℕ,
-      ((jacobiMat (2 * m + 1) b_inf) ^ (2 * m)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
-        ∫ ω : ℝ, ω ^ (2 * m) ∂μ := fun m ↦
+    calc ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+            wightmanSpectralWeight (hH n) β (W n) a b *
+              Real.cosh ((β / 2 + κ / 2) * ((hH n).eigenvalues a - (hH n).eigenvalues b))
+        ≤ ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+            wightmanSpectralWeight (hH n) β (W n) a b *
+              Real.exp ((β / 2 + κ / 2) * |(hH n).eigenvalues a - (hH n).eigenvalues b|) := hsum_le
+      _ ≤ 2 * (opNorm (W n) * opNorm (heisenbergEvol (hH n) (-(Complex.I * ((κ / 2 : ℝ) : ℂ))) (W n))) := by
+          linarith
+      _ ≤ 2 * (opNorm (W n) * (opNorm (W n) * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h54 (opNorm_nonneg _)) (by norm_num)
+      _ = 2 * (opNorm (W n)) ^ 2 * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by ring
+      _ ≤ M_half := mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg h1sub_half.le _)
+  have hmom_eq : ∀ k : ℕ,
+      ((jacobiMat (2 * k + 1) b_inf) ^ (2 * k)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * k) ∂μ := fun k ↦
     thermo_limit_lanczos_moment_eq_spectralMeasure (fun n ↦ ∑ X ∈ E n, h n X) W hH hWherm β hW_norm_W μ
-      hweak (by linarith : 0 < β / 2 + κ / 2) hM_half_nn hunif_half b_inf hb_tend m
-  have hr₀ : ∃ r₀ : ℝ, 0 < r₀ ∧ Integrable (fun ω : ℝ ↦ Real.cosh (r₀ * ω)) μ :=
-    ⟨β / 2 + κ / 2, by linarith, (h12a.1 (κ / 2) hκ_half_pos.le hκ_half_lt).1⟩
+      hweak (by linarith : 0 < β / 2 + κ / 2) hM_half_nn hunif_half b_inf hb_tend k
+  have hr₀ : ∃ r₀ : ℝ, 0 < r₀ ∧ Integrable (fun ω : ℝ ↦ Real.cosh (r₀ * ω)) μ := by
+    refine ⟨β / 2 + κ / 2, by linarith, ?_⟩
+    have hexp := (h12a.1 (κ / 2) hκ_half_pos.le hκ_half_lt).1
+    refine hexp.mono' (by fun_prop : Continuous (fun ω : ℝ ↦ Real.cosh ((β / 2 + κ / 2) * ω))).aestronglyMeasurable
+      (Eventually.of_forall fun ω ↦ ?_)
+    rw [Real.norm_of_nonneg (Real.cosh_pos _).le, Real.cosh_eq]
+    have h1 : (β / 2 + κ / 2) * ω ≤ (β / 2 + κ / 2) * |ω| :=
+      mul_le_mul_of_nonneg_left (le_abs_self ω) (by linarith)
+    have h2 : -((β / 2 + κ / 2) * ω) ≤ (β / 2 + κ / 2) * |ω| := by
+      rw [← mul_neg]; exact mul_le_mul_of_nonneg_left (neg_le_abs ω) (by linarith)
+    linarith [Real.exp_le_exp.mpr h1, Real.exp_le_exp.mpr h2]
   exact theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta μ b_inf hβ hκ_pos h12a.2 hr₀ hb_pos hmom_eq
 
 /-- Evenness of `concreteWightmanNormAtShift` in `τ` for Hermitian `W`. -/
@@ -385,6 +406,7 @@ theorem concreteWightmanNormAtShift_neg_tau {N : ℕ} {H W : QubitOp N}
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
   have hsymm : wightmanSpectralWeight hH β W b a = wightmanSpectralWeight hH β W a b := by
     unfold wightmanSpectralWeight
+    dsimp only
     set U : QubitOp N := (hH.eigenvectorUnitary : QubitOp N)
     have hBh : (Uᴴ * W * U)ᴴ = Uᴴ * W * U := by
       rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
@@ -465,7 +487,7 @@ private lemma abs_tanh_le_tanh_of_abs_le {x M : ℝ} (h : |x| ≤ M) :
       rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
       have hpos1 : (0 : ℝ) < Real.exp u + Real.exp (-u) := add_pos (Real.exp_pos _) (Real.exp_pos _)
       have hpos2 : (0 : ℝ) < Real.exp (2 * u) + 1 := by positivity
-      have hexp2 : Real.exp (2 * u) = Real.exp u * Real.exp u := by
+      have hexp2 : Real.exp (u * 2) = Real.exp u * Real.exp u := by
         rw [← Real.exp_add]; ring_nf
       have hinv : Real.exp (-u) = (Real.exp u)⁻¹ := Real.exp_neg u
       field_simp [hpos1.ne', hpos2.ne', (Real.exp_pos u).ne']
