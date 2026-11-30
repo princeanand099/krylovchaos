@@ -6,7 +6,7 @@ Authors: Prince Anand
 import KrylovChaos
 
 /-!
-# Comprehensive Kernel Axiom Verification for `KrylovChaos` (All 86 Library Modules)
+# Comprehensive Kernel Axiom Verification for `KrylovChaos` (All 87 Library Modules)
 
 Run with `lake env lean KrylovChaos/AuditAxioms.lean`.
 Every listed headline theorem depends strictly on a subset of
@@ -390,3 +390,14 @@ Every listed headline theorem depends strictly on a subset of
 #print axioms KrylovChaos.prop_9_1_part1_concrete_2d_otoc_smearing_complex
 #print axioms KrylovChaos.prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0
 #print axioms KrylovChaos.theorem_1_1a_limsup_rate_bound_nonneg_ereal
+
+-- Round-4 adversarial audit remediation additions (AuditRemediation.lean)
+#print axioms KrylovChaos.prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0
+#print axioms KrylovChaos.prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO
+#print axioms KrylovChaos.theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta
+#print axioms KrylovChaos.theorem_1_2b_concrete_qubit_family_rate_bound_nonneg_beta
+#print axioms KrylovChaos.theorem_1_2b_majorana_family_rate_bound_nonneg_beta
+#print axioms KrylovChaos.concreteWightmanNormAtShift_neg_tau
+#print axioms KrylovChaos.theorem_1_2c_concrete_eq_1_15_even_tau
+#print axioms KrylovChaos.theorem_1_3c_unified_complete
+#print axioms KrylovChaos.lemma_8_2_ising_hs_mixture_eq_8_3
