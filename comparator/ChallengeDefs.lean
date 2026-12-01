@@ -448,4 +448,179 @@ noncomputable def halfEReal (r : EReal) : EReal :=
 def stripEReal (S : EReal) : Set ℂ :=
   {z : ℂ | ((|z.im| : ℝ) : EReal) < S}
 
+/-- Hilbert–Schmidt inner product `⟨A, B⟩_HS = Tr(A† B)`. -/
+def hsInner {ι : Type*} [Fintype ι] [DecidableEq ι] (A B : Matrix ι ι ℂ) : ℂ :=
+  Matrix.trace (Aᴴ * B)
+
+/-- Total Hilbert–Schmidt operator-size superoperator `𝒮(M) = ∑_x 𝒮_x(M)`. -/
+noncomputable def totalSizeOp {N : ℕ} (M : QubitOp N) : QubitOp N :=
+  ∑ x : Fin N, siteSizeOp x M
+
+/-- Concrete Gibbs density matrix `ρ_β = exp(-β H) / Z(β)` on `QubitOp N`. -/
+noncomputable def gibbsRho {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian) (β : ℝ) : QubitOp N :=
+  ((gibbsPartitionFn hH β)⁻¹ : ℂ) • hermFunc hH (fun E ↦ (Real.exp (-β * E) : ℂ))
+
+/-- Concrete thermal-subtracted Hilbert–Schmidt operator size `𝒮_β(A)` (Eq. 1.9). -/
+noncomputable def concreteMssThermalSize {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (A : QubitOp N) : ℝ :=
+  (hsInner (jBeta (gibbsRhoQuarter hH β) A) (totalSizeOp (jBeta (gibbsRhoQuarter hH β) A))).re -
+  (hsInner (gibbsRhoHalf hH β) (totalSizeOp (gibbsRhoHalf hH β))).re
+
+/-- Concrete static thermal-size supremum `Λ_β^{MSS}(s)` (Eq. 1.11). -/
+noncomputable def concreteLambdaMSS {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (s : ℕ) : ℝ :=
+  sSup { r : ℝ | ∃ A ∈ filtrationSubmodule N s,
+    concreteGibbsWightmanNormSq hH β A = 1 ∧ r = concreteMssThermalSize hH β A }
+
+/-- Concrete Wightman Lanczos recursion state `(𝒪_n, 𝒪_{n-1}, b_n)` on `QubitOp N` (Eq. 2.6). -/
+noncomputable def concreteLanczosState {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (O : QubitOp N) : ℕ → QubitOp N × QubitOp N × ℝ
+  | 0 =>
+    let nrm := Real.sqrt (concreteGibbsWightmanNormSq hH β O)
+    (if nrm = 0 then 0 else ((nrm⁻¹ : ℝ) : ℂ) • O, 0, 0)
+  | n + 1 =>
+    let (On, Oprev, bn) := concreteLanczosState hH β O n
+    let Anext := matComm H On - (bn : ℂ) • Oprev
+    let bnext := Real.sqrt (concreteGibbsWightmanNormSq hH β Anext)
+    (if bnext = 0 then 0 else ((bnext⁻¹ : ℝ) : ℂ) • Anext, On, bnext)
+
+/-- Concrete `n`-th Wightman Krylov basis operator `𝒪_n^{(β)}` (Eq. 2.6). -/
+noncomputable def concreteLanczosOp {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (O : QubitOp N) (n : ℕ) : QubitOp N :=
+  (concreteLanczosState hH β O n).1
+
+/-- Concrete `n`-th Wightman Lanczos coefficient `b_{n,T}^{(W)}` (Eq. 2.6). -/
+noncomputable def concreteLanczosCoeff {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (O : QubitOp N) (n : ℕ) : ℝ :=
+  (concreteLanczosState hH β O n).2.2
+
+/-- Concrete Krylov wavefunction `φ_n^{(β)}(t) = (-i)^n (𝒪_n^{(β)} | 𝒪(t))_β^W`. -/
+noncomputable def concreteKrylovWavefn {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (O : QubitOp N) (n : ℕ) (t : ℝ) : ℂ :=
+  (-Complex.I) ^ n * concreteGibbsWightmanInner hH β (concreteLanczosOp hH β O n)
+    (heisenbergEvol hH (t : ℂ) O)
+
+/-- Concrete Krylov complexity `K_β^W(t) = ∑_{n < 4^N} n |φ_n^{(β)}(t)|²`. -/
+noncomputable def concreteKrylovComplexity {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (O : QubitOp N) (t : ℝ) : ℝ :=
+  ∑ n ∈ Finset.range (4 ^ N), (n : ℝ) * ‖concreteKrylovWavefn hH β O n t‖ ^ 2
+
+/-- Jordan–Wigner Pauli-string word for the `j`-th Majorana mode on `n` qubits. -/
+def jwWord (n : ℕ) (j : Fin (2 * n)) : Fin n → Fin 4 :=
+  fun x ↦
+    if x.1 < j.1 / 2 then 3
+    else if x.1 = j.1 / 2 then (if j.1 % 2 = 0 then 1 else 2)
+    else 0
+
+/-- Normalized Majorana probe `V_j = √2 γ_j` as a concrete Pauli string on `QubitOp n`. -/
+def majoranaProbe (n : ℕ) (j : Fin (2 * n)) : QubitOp n :=
+  pauliString (jwWord n j)
+
+/-- Global fermion parity operator `P = Z_0 ⊗ ⋯ ⊗ Z_{n-1}` on `QubitOp n`. -/
+def fermionParityOp (n : ℕ) : QubitOp n :=
+  pauliString (fun _ ↦ 3)
+
+/-- Ordered Majorana string `M_Q = V_{j_1} ⋯ V_{j_{|Q|}}`. -/
+def majoranaString (n : ℕ) (Q : Finset (Fin (2 * n))) : QubitOp n :=
+  (Q.sort (· ≤ ·)).foldr (fun j acc ↦ majoranaProbe n j * acc) 1
+
+/-- Majorana filtration subspace `𝒱_s^{Maj} = span { M_Q | |Q| ≤ s }`. -/
+def majoranaFiltrationSubmodule (n s : ℕ) : Submodule ℂ (QubitOp n) :=
+  Submodule.span ℂ { M : QubitOp n | ∃ Q : Finset (Fin (2 * n)), Q.card ≤ s ∧ M = majoranaString n Q }
+
+/-- Even-parity Majorana filtration subspace `𝒱_r^{Maj, even}`. -/
+def majoranaEvenFiltrationSubmodule (n r : ℕ) : Submodule ℂ (QubitOp n) :=
+  Submodule.span ℂ { M : QubitOp n | ∃ P : Finset (Fin (2 * n)),
+    P.card ≤ r ∧ Even P.card ∧ M = majoranaString n P }
+
+/-- Majorana operators supported on a subset `U ⊆ {0, …, 2n-1}` of Majorana modes. -/
+def majoranaSupportedSubmodule (n : ℕ) (U : Finset (Fin (2 * n))) : Submodule ℂ (QubitOp n) :=
+  Submodule.span ℂ { M : QubitOp n | ∃ Q : Finset (Fin (2 * n)), Q ⊆ U ∧ M = majoranaString n Q }
+
+/-- Even-parity Majorana operators supported on `U ⊆ {0, …, 2n-1}`. -/
+def majoranaEvenSupportedSubmodule (n : ℕ) (U : Finset (Fin (2 * n))) : Submodule ℂ (QubitOp n) :=
+  Submodule.span ℂ { M : QubitOp n | ∃ Q : Finset (Fin (2 * n)), Q ⊆ U ∧ Even Q.card ∧ M = majoranaString n Q }
+
+/-- Single-mode even-sector Majorana size projector `(1/2)(M - V_j M V_j)`. -/
+noncomputable def majoranaModeSizeOp (n : ℕ) (j : Fin (2 * n)) (M : QubitOp n) : QubitOp n :=
+  (1 / 2 : ℂ) • (M - majoranaProbe n j * M * majoranaProbe n j)
+
+/-- Total even-sector `2n`-mode Majorana size superoperator. -/
+noncomputable def majoranaTotalSizeOp (n : ℕ) (M : QubitOp n) : QubitOp n :=
+  ∑ j : Fin (2 * n), majoranaModeSizeOp n j M
+
+/-- Single-mode odd-sector Majorana size projector `(1/2)(M + V_j M V_j)`. -/
+noncomputable def majoranaOddModeSizeOp (n : ℕ) (j : Fin (2 * n)) (M : QubitOp n) : QubitOp n :=
+  (1 / 2 : ℂ) • (M + majoranaProbe n j * M * majoranaProbe n j)
+
+/-- Total odd-sector `2n`-mode Majorana size superoperator. -/
+noncomputable def majoranaOddTotalSizeOp (n : ℕ) (M : QubitOp n) : QubitOp n :=
+  ∑ j : Fin (2 * n), majoranaOddModeSizeOp n j M
+
+/-- Even-parity projection `M_even = (1/2)(M + P M P)`. -/
+noncomputable def evenPart (n : ℕ) (M : QubitOp n) : QubitOp n :=
+  (1 / 2 : ℂ) • (M + fermionParityOp n * M * fermionParityOp n)
+
+/-- Odd-parity projection `M_odd = (1/2)(M - P M P)`. -/
+noncomputable def oddPart (n : ℕ) (M : QubitOp n) : QubitOp n :=
+  (1 / 2 : ℂ) • (M - fermionParityOp n * M * fermionParityOp n)
+
+/-- Parity-aware Majorana operator-size superoperator `𝒮_Maj`. -/
+noncomputable def majoranaParitySizeOp (n : ℕ) (M : QubitOp n) : QubitOp n :=
+  majoranaTotalSizeOp n (evenPart n M) + majoranaOddTotalSizeOp n (oddPart n M)
+
+/-- Concrete parity-aware Majorana thermal-subtracted operator size `𝒮_β^{Maj}(A)`. -/
+noncomputable def concreteMajoranaThermalSize {n : ℕ} {H : QubitOp n} (hH : H.IsHermitian)
+    (β : ℝ) (A : QubitOp n) : ℝ :=
+  (hsInner (jBeta (gibbsRhoQuarter hH β) A) (majoranaParitySizeOp n (jBeta (gibbsRhoQuarter hH β) A))).re -
+  (hsInner (gibbsRhoHalf hH β) (majoranaParitySizeOp n (gibbsRhoHalf hH β))).re
+
+/-- Concrete Majorana static thermal-size supremum `Λ_β^{MSS,Maj}(s)`. -/
+noncomputable def concreteMajoranaLambdaMSS {n : ℕ} {H : QubitOp n} (hH : H.IsHermitian)
+    (β : ℝ) (s : ℕ) : ℝ :=
+  sSup { x : ℝ | ∃ A : QubitOp n, A ∈ majoranaFiltrationSubmodule n s ∧
+    concreteGibbsWightmanNormSq hH β A = 1 ∧ x = concreteMajoranaThermalSize hH β A }
+
+/-- Perturbed density matrix `ρ_A = (𝒥_β A)ᴴ (𝒥_β A)`. -/
+noncomputable def rhoO_op {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian) (β : ℝ) (O : QubitOp N) :
+    QubitOp N :=
+  (jBeta (gibbsRhoQuarter hH β) O)ᴴ * jBeta (gibbsRhoQuarter hH β) O
+
+/-- Thermal background operator `ℬ_β` (Eq. 6.4). -/
+noncomputable def thermalBackgroundOp {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) : QubitOp N :=
+  ((1 / 8 : ℝ) : ℂ) • ∑ x : Fin N, ∑ α : Fin 3,
+    let Δ := heisenbergEvol hH (-Complex.I * ((β / 2 : ℝ) : ℂ)) (pauliSite x α.succ) -
+      pauliSite x α.succ
+    Δ * Δᴴ
+
+/-- Exact background-fluctuation term `III(A) = Re Tr((ρ_A - ρ_β) ℬ_β)` (Eq. 6.6). -/
+noncomputable def shiftedThermalSizeIII {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (A : QubitOp N) : ℝ :=
+  (((rhoO_op hH β A - gibbsRho hH β) * thermalBackgroundOp hH β).trace).re
+
+/-- Explicit background-decoupling constant `C₂(r, s₀, C_O)`. -/
+noncomputable def bgDecouplingC2 (r s₀ : ℕ) (C_O : ℝ) : ℝ :=
+  4 * Real.sqrt 2 * (2 * Real.log (C_O * (2 : ℝ) ^ (s₀ + 1)) + 1) * (12 * Real.exp 1 * (r : ℝ))
+
+/-- Wightman Lyapunov exponent `λ_{L,T}^{(W)}` defined via `sSup` over scrambling-time admissible rates. -/
+noncomputable def wightmanLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))}
+    {h : (N : ℕ) → Finset (Fin N) → QubitOp N}
+    (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian) (β : ℝ) (O : (N : ℕ) → QubitOp N) : ℝ :=
+  sSup { lam : ℝ | 0 < lam ∧ ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
+    ∀ N ≥ N₁,
+      let tN := ((1 - ε) / lam) * Real.log (N : ℝ)
+      c * (N : ℝ) ^ (1 - ε) ≤
+        concreteOtocCW (hH N) β (heisenbergEvol (hH N) (tN : ℂ) (O N)) }
+
+/-- MSS Lyapunov exponent `λ_{L,T}^{(MSS)}` defined via `sSup` over scrambling-time admissible rates. -/
+noncomputable def mssLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))}
+    {h : (N : ℕ) → Finset (Fin N) → QubitOp N}
+    (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian) (β : ℝ) (O : (N : ℕ) → QubitOp N) : ℝ :=
+  sSup { lam : ℝ | 0 < lam ∧ ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
+    ∀ N ≥ N₁,
+      let tN := ((1 - ε) / lam) * Real.log (N : ℝ)
+      c * (N : ℝ) ^ (1 - ε) ≤
+        concreteMssThermalSize (hH N) β (heisenbergEvol (hH N) (tN : ℂ) (O N)) }
+
 end ChallengeDefs

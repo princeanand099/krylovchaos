@@ -10,12 +10,13 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 /-!
 # Locked Headline Theorem Statements for `KrylovChaos` (`comparator` Challenge)
 
-Contains the 51 locked headline theorem signatures corresponding to
+Contains the 54 locked headline theorem signatures corresponding to
 *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* (Prince Anand, 2026),
-covering the infinite-chain Theorem 1.1(a), concrete `QubitOp N` and `MeasureTheory.Measure ℝ`
-Theorems 1.2(a)–(c), concrete high-temperature Theorems 1.3(a)–(b) Eqs. (1.20)–(1.21),
-1D all-temperature Proposition 8.1, active-edge Classical Ising Proposition 8.3 Eq. (8.4),
-`D × D` double-well Lemma B.1 and Proposition 9.1(1)/(3) Eq. (9.3), and the 4 ground-up
+covering the infinite-chain Theorem 1.1(a), concrete qubit and Majorana Theorem 1.1(b),
+concrete `QubitOp N` and `MeasureTheory.Measure ℝ` Theorems 1.2(a)–(c), concrete
+high-temperature Proposition 6.4(2) and Theorems 1.3(a)–(c), 1D all-temperature
+Proposition 8.1, active-edge Classical Ising Proposition 8.3 Eq. (8.4), `D × D`
+double-well Lemma B.1 and Proposition 9.1(3) Eq. (9.3), and the 4 ground-up
 literature theorems (Carleman, Kotecký–Preiss, Vitali/Montel, Araki 1D).
 -/
 
@@ -98,21 +99,6 @@ theorem prop_4_1_krylov_filtration {E : Type*} [AddCommGroup E] [Module ℂ E]
     ∀ n : ℕ, O n ∈ V (min N (s₀ + (r - 1) * n)) := by
   sorry
 
-theorem theorem_1_1b_static_reduction
-    {α lamL δ C₀ C₁ C₂ : ℝ} {r s₀ : ℕ}
-    (hr : 1 ≤ r) (hα : 0 < α) (hlam : 0 < lamL) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
-    (hH1 : ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
-      ∀ N ≥ N₁,
-        let tN := ((1 - ε) / lamL) * Real.log (N : ℝ)
-        let MN := (1 / Real.tanh 1) * Real.exp (2 * α * tN) * Real.log (N : ℝ) + 1
-        let sN := (s₀ : ℝ) + ((r : ℝ) - 1) * MN
-        c * (N : ℝ) ^ (1 - ε) ≤
-          C₁ * sN + C₂ * (N : ℝ) ^ δ * sN ^ (1 - δ) +
-          2 * C₀ * (N : ℝ)⁻¹ + C₀ ^ 2 * (N : ℝ) ^ (-3 : ℝ)) :
-    lamL ≤ 2 * α := by
-  sorry
-
 theorem prop_4_3_product_state_static_bound {N s : ℕ} {mmax : ℝ}
     (m : Fin N → ℝ) (hm_le : ∀ x, |m x| ≤ mmax) (hmmax : mmax < 1)
     (c : (Fin N → Fin 4) → ℂ)
@@ -165,43 +151,11 @@ theorem theorem_1_2c_otoc_dominance {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Matrix.trace (Bᴴ * B * (V * V))).re ≤ vNormSq * hsNormSq B := by
   sorry
 
-theorem prop_6_4_decoupling_combine {Sβ I II III Bavg C₂ cB N : ℝ}
-    (hI : 0 ≤ I) (hN : 0 ≤ N) (hcB : 0 ≤ cB)
-    (hdecomp : Sβ = I + II + III)
-    (hIII : |III| ≤ C₂ * Real.sqrt N)
-    (hII : |II| ≤ 2 * Real.sqrt I * Real.sqrt (Bavg + III))
-    (hB : Bavg + |III| ≤ cB * N) :
-    Sβ ≤ I + (2 * Real.sqrt cB) * Real.sqrt (N * I) + C₂ * Real.sqrt N := by
-  sorry
-
-theorem theorem_1_3a_reverse_poincare {N : ℕ} {ι : Type*} [Fintype ι]
-    (w : ι → ℝ) (hw : ∀ s, 0 ≤ w s)
-    (sxSq projProdSq filtBetaSq : ι → Fin N → ℝ)
-    (qTilde : ℝ)
-    (hlower : qTilde ≤ ∑ x : Fin N, ∑ s : ι, w s * sxSq s x)
-    (hcond : ∀ s x, sxSq s x ≤ 9 * projProdSq s x)
-    (hfilt : ∀ s, (∑ x : Fin N, projProdSq s x) ≤ ∑ k : Fin N, filtBetaSq s k) :
-    qTilde ≤ (∑ x : Fin N, ∑ s : ι, w s * sxSq s x) ∧
-    (∑ x : Fin N, ∑ s : ι, w s * sxSq s x) ≤
-      9 * (∑ k : Fin N, ∑ s : ι, w s * filtBetaSq s k) := by
-  sorry
-
 theorem theorem_1_3b_constants {r : ℕ} {β Jsite : ℝ}
     (hr : 2 ≤ r) (hJ : 0 < Jsite) (hβ0 : 0 ≤ β) (hβ : β ≤ betaWC r Jsite) :
     (3 / 2 : ℝ) * (1 - β / (4 * invLocalityScale r Jsite))⁻¹ ^ 2 * 9 < 54 ∧
     2 * β * (3 : ℝ) ^ (r - 1) * Real.exp 1 * (r : ℝ) * Jsite ≤ 1 / 2 ∧
     (3 / 8 : ℝ) * (24 : ℝ) ^ 2 = 216 := by
-  sorry
-
-theorem theorem_1_3c_mss_lyapunov_bound {α lamL A B C : ℝ}
-    (hα : 0 < α) (hlam : 0 < lamL) (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C)
-    (hH : ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
-      ∀ N ≥ N₁,
-        c * (N : ℝ) ^ (1 - ε) ≤
-          A * (N : ℝ) ^ ((2 * α / lamL) * (1 - ε)) +
-          B * Real.sqrt ((N : ℝ) * (N : ℝ) ^ ((2 * α / lamL) * (1 - ε))) +
-          C * Real.sqrt (N : ℝ)) :
-    lamL ≤ 2 * α := by
   sorry
 
 theorem lemma_8_2_hubbard_stratonovich_identity {u s z₁ z₂ : ℝ} (hu : 0 ≤ u)
@@ -707,4 +661,183 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0 (μ : MeasureTheory.Mea
     let C' : ℝ := (μ Set.univ).toReal / ((gaussianSmearedMeasure μ σ) Set.univ).toReal
     (∏ k ∈ Finset.range n, b (k + 1)) ^ ((1 : ℝ) / (n : ℝ)) ≤
       (Real.sqrt C' / (σ * Real.sqrt (Real.exp 1))) * Real.sqrt (n : ℝ) := by
+  sorry
+
+theorem theorem_1_1b_family_concrete_qubit_bounded_s
+    {r s₀ : ℕ} (hr : 1 ≤ r) {α γ lamL δ C₁ C₂ : ℝ} (β : ℝ)
+    (hα : 0 < α) (hγ : 0 ≤ γ) (hlam : 0 < lamL)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
+    (H_N O_N : (N : ℕ) → QubitOp N)
+    (hH : ∀ N, (H_N N).IsHermitian) (hO : ∀ N, (O_N N).IsHermitian)
+    (hHf : ∀ N, H_N N ∈ filtrationSubmodule N r)
+    (hOf : ∀ N, O_N N ∈ filtrationSubmodule N s₀)
+    (hOnorm : ∀ N, concreteGibbsWightmanNormSq (hH N) β (O_N N) = 1)
+    (hb_lin : ∀ N n, 1 ≤ n → n ≤ 4 ^ N - 1 →
+      concreteLanczosCoeff (hH N) β (O_N N) n ≤ α * (n : ℝ) + γ)
+    (hH2 : ∀ (N s : ℕ), 1 ≤ N → 1 ≤ s → s ≤ N →
+      concreteLambdaMSS (hH N) β s ≤
+        C₁ * (s : ℝ) + C₂ * (N : ℝ) ^ δ * ((s : ℝ) ^ (1 - δ)))
+    (hH1 : ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
+      ∀ N ≥ N₁,
+        let tN := ((1 - ε) / lamL) * Real.log (N : ℝ)
+        c * (N : ℝ) ^ (1 - ε) ≤
+          concreteMssThermalSize (hH N) β
+            (heisenbergEvol (hH N) (tN : ℂ) (O_N N))) :
+    lamL ≤ 2 * α := by
+  sorry
+
+theorem theorem_1_1b_family_majorana_2n_normalized {r s₀ : ℕ} (hr : 1 ≤ r)
+    {α γ C₁ C₂ δ lamL : ℝ} (β : ℝ)
+    (hα : 0 < α) (hγ : 0 ≤ γ) (hlam : 0 < lamL)
+    (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
+    (H_n O_n : (n : ℕ) → QubitOp n)
+    (hH : ∀ n, (H_n n).IsHermitian) (hO : ∀ n, (O_n n).IsHermitian)
+    (hHf : ∀ n, H_n n ∈ majoranaEvenFiltrationSubmodule n r)
+    (hOf : ∀ n, O_n n ∈ majoranaFiltrationSubmodule n s₀)
+    (hOnorm : ∀ n, concreteGibbsWightmanNormSq (hH n) β (O_n n) = 1)
+    (hb_lin : ∀ n k, 1 ≤ k → k ≤ 4 ^ n - 1 →
+      concreteLanczosCoeff (hH n) β (O_n n) k ≤ α * (k : ℝ) + γ)
+    (hH2 : ∀ (n s : ℕ), 1 ≤ n → 1 ≤ s → s ≤ 2 * n →
+      concreteMajoranaLambdaMSS (hH n) β s ≤
+        C₁ * (s : ℝ) + C₂ * ((2 * n : ℕ) : ℝ) ^ δ * ((s : ℝ) ^ (1 - δ)))
+    (hH1 : ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,
+      ∀ n ≥ N₁,
+        let tn := ((1 - ε) / lamL) * Real.log ((2 * n : ℕ) : ℝ)
+        c * ((2 * n : ℕ) : ℝ) ^ (1 - ε) ≤
+          concreteMajoranaThermalSize (hH n) β
+            (heisenbergEvol (hH n) (tn : ℂ) (O_n n))) :
+    lamL ≤ 2 * α := by
+  sorry
+
+theorem theorem_1_2b_concrete_qubit_family_rate_bound_nonneg_beta {r sW : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W)
+    (E : (N : ℕ) → Finset (Finset (Fin N)))
+    (hcard : ∀ N, ∀ X ∈ E N, X.card ≤ r)
+    (h : (N : ℕ) → Finset (Fin N) → QubitOp N)
+    (hsupp : ∀ N X, h N X ∈ supportedOn X)
+    (hH : ∀ N, (∑ X ∈ E N, h N X).IsHermitian)
+    (hsite : ∀ N, ∀ x : Fin N, ∑ X ∈ (E N).filter (fun X ↦ x ∈ X), opNorm (h N X) ≤ Jsite)
+    (U₀ : (N : ℕ) → Finset (Fin N)) (hU₀ : ∀ N, (U₀ N).card ≤ sW)
+    (W : (N : ℕ) → QubitOp N) (hWherm : ∀ N, (W N).IsHermitian)
+    (hW : ∀ N, W N ∈ supportedOn (U₀ N)) (hW_norm : ∀ N, opNorm (W N) ≤ C_W)
+    (hW_norm_W : ∀ N, concreteGibbsWightmanNormSq (hH N) β (W N) = 1)
+    (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (W N)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ)))
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Filter.Tendsto
+      (fun N ↦ concreteLanczosCoeff (hH N) β (W N) k)
+      Filter.atTop (nhds (b_inf k))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b_inf k / (k : ℝ)) Filter.atTop
+    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
+    (0 < β → ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
+  sorry
+
+theorem theorem_1_2b_majorana_family_rate_bound_nonneg_beta {r sW : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W)
+    (E : (n : ℕ) → Finset (Finset (Fin (2 * n))))
+    (hcard : ∀ n, ∀ X ∈ E n, X.card ≤ r)
+    (h : (n : ℕ) → Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ n X, h n X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : ∀ n, (∑ X ∈ E n, h n X).IsHermitian)
+    (hsite : ∀ n, ∀ x : Fin (2 * n), ∑ X ∈ (E n).filter (fun X ↦ x ∈ X), opNorm (h n X) ≤ Jsite)
+    (U₀ : (n : ℕ) → Finset (Fin (2 * n))) (hU₀ : ∀ n, (U₀ n).card ≤ sW)
+    (W : (n : ℕ) → QubitOp n) (hWherm : ∀ n, (W n).IsHermitian)
+    (hW : ∀ n, W n ∈ majoranaSupportedSubmodule n (U₀ n)) (hW_norm : ∀ n, opNorm (W n) ≤ C_W)
+    (hW_norm_W : ∀ n, concreteGibbsWightmanNormSq (hH n) β (W n) = 1)
+    (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (W n)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ)))
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Filter.Tendsto
+      (fun n ↦ concreteLanczosCoeff (hH n) β (W n) k)
+      Filter.atTop (nhds (b_inf k))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b_inf k / (k : ℝ)) Filter.atTop
+    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
+    (0 < β → ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
+  sorry
+
+theorem theorem_1_3b_high_temp_clean {N r s₀ : ℕ} (hr : 2 ≤ r)
+    (E : Finset (Finset (Fin N))) (hne : ∀ X ∈ E, X.Nonempty)
+    (hcard : ∀ X ∈ E, X.card ≤ r)
+    (h : Finset (Fin N) → QubitOp N) (hsupp : ∀ X, h X ∈ supportedOn X)
+    (hH : (∑ X ∈ E, h X).IsHermitian)
+    {Jsite β : ℝ} (hJ : 0 < Jsite)
+    (hsite : ∀ x : Fin N, ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
+    (hβ0 : 0 ≤ β) (hβ : β ≤ betaWC r Jsite)
+    {O : QubitOp N} (hO : O.IsHermitian)
+    (hOf : O ∈ filtrationSubmodule N s₀)
+    (hOnorm : concreteGibbsWightmanNormSq hH β O = 1)
+    (t : ℝ) :
+    concreteOtocCW hH β (heisenbergEvol hH (t : ℂ) O) ≤
+      54 * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity hH β O t + (s₀ : ℝ)) ∧
+    concreteOtocI hH β (heisenbergEvol hH (t : ℂ) O) ≤
+      216 * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity hH β O t + (s₀ : ℝ)) := by
+  sorry
+
+theorem theorem_1_3c_unified_complete {r s₀ : ℕ} (hr : 2 ≤ r)
+    {Jsite β α γ C_O : ℝ}
+    (hJ : 0 < Jsite) (hβ0 : 0 ≤ β) (hβ : β ≤ betaWC r Jsite)
+    (hα : 0 ≤ α) (hγ : 0 ≤ γ)
+    (E : (N : ℕ) → Finset (Finset (Fin N)))
+    (hE_ne : ∀ N, ∀ Z ∈ E N, Z.Nonempty)
+    (hE_card : ∀ N, ∀ Z ∈ E N, Z.card ≤ r)
+    (h : (N : ℕ) → Finset (Fin N) → QubitOp N)
+    (hh_supp : ∀ N Z, h N Z ∈ supportedOn Z)
+    (hH : ∀ N, (∑ Z ∈ E N, h N Z).IsHermitian)
+    (hH_site : ∀ N, ∀ x : Fin N, ∑ Z ∈ (E N).filter (fun Z ↦ x ∈ Z), opNorm (h N Z) ≤ Jsite)
+    (U₀ : (N : ℕ) → Finset (Fin N)) (hU₀ : ∀ N, (U₀ N).card ≤ s₀)
+    (O : (N : ℕ) → QubitOp N)
+    (hO : ∀ N, (O N).IsHermitian)
+    (hO_supp : ∀ N, O N ∈ supportedOn (U₀ N))
+    (hO_norm : ∀ N, concreteGibbsWightmanNormSq (hH N) β (O N) = 1)
+    (hO_op : ∀ N, opNorm (O N) ≤ C_O)
+    (hb_lin : ∀ N n, 1 ≤ n → n ≤ 4 ^ N - 1 →
+      concreteLanczosCoeff (hH N) β (O N) n ≤ α * (n : ℝ) + γ)
+    (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (O N)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ)))
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Filter.Tendsto
+      (fun N ↦ concreteLanczosCoeff (hH N) β (O N) k)
+      Filter.atTop (nhds (b_inf k)))
+    (hb_lim : Filter.Tendsto (fun n : ℕ ↦ b_inf n / (n : ℝ)) Filter.atTop (nhds α)) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    (∀ N ≥ 1, ∀ t : ℝ,
+      let K := ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) t + (s₀ : ℝ)
+      let C₂ := bgDecouplingC2 r s₀ C_O
+      concreteMssThermalSize (hH N) β (heisenbergEvol (hH N) (t : ℂ) (O N)) ≤
+        216 * K + 24 * Real.sqrt (3 * (1 + C₂)) * Real.sqrt ((N : ℝ) * K) + C₂ * Real.sqrt (N : ℝ)) ∧
+    wightmanLyapunovSup hH β O ≤ 2 * α ∧
+    mssLyapunovSup hH β O ≤ 2 * α ∧
+    2 * α ≤ 2 * Real.pi / (β + 2 * κ) ∧
+    (0 < β → 2 * α < 2 * Real.pi / β) := by
+  sorry
+
+theorem prop_6_4_part2_extended {N r s₀ : ℕ}
+    (hN : 1 ≤ N) (hr : 2 ≤ r)
+    (E : Finset (Finset (Fin N))) (hE_ne : ∀ Z ∈ E, Z.Nonempty) (hE_card : ∀ Z ∈ E, Z.card ≤ r)
+    (h : Finset (Fin N) → QubitOp N) (hh_supp : ∀ Z, h Z ∈ supportedOn Z)
+    (hH : (∑ Z ∈ E, h Z).IsHermitian)
+    {Jsite : ℝ} (hJ : 0 < Jsite)
+    (hH_site : ∀ x : Fin N, ∑ Z ∈ E.filter (fun Z ↦ x ∈ Z), opNorm (h Z) ≤ Jsite)
+    {β : ℝ} (hβ0 : 0 ≤ β) (hβ_cum : β ≤ 1 / (8 * Real.exp 2 * (r : ℝ) * Jsite))
+    {U₀ : Finset (Fin N)} (hU₀ : U₀.card ≤ s₀)
+    {O : QubitOp N} (hO_supp : O ∈ supportedOn U₀)
+    (hOnorm : concreteGibbsWightmanNormSq hH β O = 1)
+    {C_O : ℝ} (hCO_ge1 : 1 ≤ C_O) (hCO : opNorm O ≤ C_O) (t : ℝ) :
+    let Ot := heisenbergEvol hH (t : ℂ) O
+    |shiftedThermalSizeIII hH β Ot| ≤ bgDecouplingC2 r s₀ C_O * Real.sqrt (N : ℝ) ∧
+    ((gibbsRho hH β * thermalBackgroundOp hH β).trace).re ≤ (N : ℝ) ∧
+    concreteMssThermalSize hH β Ot ≤
+      concreteOtocI hH β Ot +
+      2 * Real.sqrt (concreteOtocI hH β Ot) * Real.sqrt ((N : ℝ) + bgDecouplingC2 r s₀ C_O * Real.sqrt (N : ℝ)) +
+      bgDecouplingC2 r s₀ C_O * Real.sqrt (N : ℝ) := by
   sorry
