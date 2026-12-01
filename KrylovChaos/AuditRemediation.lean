@@ -10,14 +10,14 @@ import KrylovChaos.LatticeAndAsymptoticExtensions
 
 Closes the remaining minor statement and packaging gaps identified in the top-to-bottom audit:
 1. `prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0`: drops the unused `0 ≤ b 0`
-   hypothesis from `prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized`.
+   hypothesis from `prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized` (in `EReal`).
 2. `prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO`: upgrades Proposition 9.1(1)
    from a fixed `t : ℝ` to an `ε`-dependent scrambling-window time `t : ℝ → ℝ` with error
    `o(ε e^{λ_L t(ε)})`.
 3. `theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta`,
    `theorem_1_2b_concrete_qubit_family_rate_bound_nonneg_beta`, and
    `theorem_1_2b_majorana_family_rate_bound_nonneg_beta`: Theorem 1.2(b) for all `β ≥ 0`
-   with the strict bound `< 2π / β` conditioned on `0 < β`.
+   with `EReal`-native `Filter.liminf` and strict bound `< 2π / β` conditioned on `0 < β`.
 4. `concreteWightmanNormAtShift_neg_tau`, `theorem_1_2c_concrete_eq_1_15_even_tau`, and
    `theorem_1_2c_general_otoc_strip_tightened`: evenness of `C_{β,V,N}^W(2 i τ)` in `τ`,
    matching manuscript Eq. (1.17) with `+τ` on both `W` and `V`, one-sided/unified
@@ -34,7 +34,7 @@ namespace KrylovChaos
 open scoped BigOperators
 open Matrix Filter Topology MeasureTheory
 
-/-- **Proposition 9.1(1) — Normalized-Moment Gaussian `liminf = 0` Without `b 0` Hypothesis**. -/
+/-- **Proposition 9.1(1) — Normalized-Moment Gaussian `liminf = 0` Without `b 0` Hypothesis (`EReal`)**. -/
 theorem prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0
     (μ : Measure ℝ) [IsFiniteMeasure μ]
     {σ : ℝ} (hσ : 0 < σ)
@@ -44,7 +44,7 @@ theorem prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0
       let μ_σ := μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         (μ_σ Set.univ).toReal⁻¹ * ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ) :
-    Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop = 0 := by
+    Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = 0 := by
   let b' : ℕ → ℝ := fun k ↦ if k = 0 then 0 else b k
   have hb'0 : 0 ≤ b' 0 := by simp [b']
   have hb'_pos : ∀ h ≥ 1, 0 < b' h := fun h hh ↦ by
@@ -61,8 +61,8 @@ theorem prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0
     exact hmom_eq m
   have hres := prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized
     μ hσ hZ b' hb'0 hb'_pos hmom'
-  have heq : Filter.liminf (fun n : ℕ ↦ b' n / (n : ℝ)) Filter.atTop =
-      Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop :=
+  have heq : Filter.liminf (fun n : ℕ ↦ ((b' n / (n : ℝ) : ℝ) : EReal)) Filter.atTop =
+      Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop :=
     Filter.liminf_congr (Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ by
       have hne : n ≠ 0 := by omega
       simp [b', hne]⟩)
@@ -175,13 +175,14 @@ theorem theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta (μ : Measure ℝ
     (hmom_eq : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ∫ ω : ℝ, ω ^ (2 * n) ∂μ) :
-    let L : ℝ := 2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop
-    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    let L : EReal := 2 * Filter.liminf (fun k : ℕ ↦ ((b k / (k : ℝ) : ℝ) : EReal)) Filter.atTop
+    (L ≤ piDivEReal (holoStripHalfWidth μ)) ∧
     (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
     (0 < β → ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
   intro L
   have hβκ_pos : 0 < β / 2 + κ := by linarith
-  have hstep_R : ∀ R : ℝ, 0 < R → (R : EReal) < holoStripHalfWidth μ → L ≤ Real.pi / R := by
+  have hstep_R : ∀ R : ℝ, 0 < R → (R : EReal) < holoStripHalfWidth μ →
+      L ≤ ((Real.pi / R : ℝ) : EReal) := by
     intro R hR_pos hR_lt
     unfold holoStripHalfWidth at hR_lt
     rcases lt_sSup_iff.mp hR_lt with ⟨r', ⟨R', rfl, hR'_pos, F, hF_holo, hF_real⟩, hR_lt_R'⟩
@@ -190,7 +191,7 @@ theorem theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta (μ : Measure ℝ
       hb_pos hmom_eq
     have hdiv_le : Real.pi / R' ≤ Real.pi / R :=
       div_le_div_of_nonneg_left Real.pi_pos.le hR_pos hR_lt_R'_real.le
-    exact le_trans hbd hdiv_le
+    exact le_trans hbd (EReal.coe_le_coe_iff.mpr hdiv_le)
   have hstrict_imp : 0 < β →
       ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal) := fun hβ_pos ↦
     EReal.coe_lt_coe_iff.mpr (div_lt_div_of_pos_left (by positivity) hβ_pos (by linarith))
@@ -199,30 +200,33 @@ theorem theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta (μ : Measure ℝ
     rw [hval] at hrW_lb
     exact absurd (lt_of_lt_of_le (EReal.bot_lt_coe (β / 2 + κ)) hrW_lb) (lt_irrefl _)
   | top =>
-    have hL_le_0 : L ≤ 0 := by
-      have hfn : Tendsto (fun m : ℕ ↦ Real.pi / ((m : ℝ) + 1)) atTop (nhds 0) :=
-        tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+    have hL_le_0 : L ≤ (0 : EReal) := by
+      have hfn : Tendsto (fun m : ℕ ↦ ((Real.pi / ((m : ℝ) + 1) : ℝ) : EReal))
+          atTop (nhds ((0 : ℝ) : EReal)) :=
+        EReal.tendsto_coe.mpr
+          (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
       refine ge_of_tendsto hfn ?_
       filter_upwards with m
       have hm_pos : (0 : ℝ) < (m : ℝ) + 1 := by positivity
       exact hstep_R ((m : ℝ) + 1) hm_pos (by rw [hval]; exact EReal.coe_lt_top _)
     refine ⟨?_, ?_, hstrict_imp⟩
     · simp only [piDivEReal, ↓reduceIte]
-      exact EReal.coe_le_coe_iff.mpr hL_le_0
+      exact hL_le_0
     · simp only [piDivEReal, ↓reduceIte]
       exact EReal.coe_le_coe_iff.mpr (by positivity)
   | coe rW =>
     rw [hval] at hrW_lb
     have hrW_ge : β / 2 + κ ≤ rW := EReal.coe_le_coe_iff.mp hrW_lb
     have hrW_pos : 0 < rW := by linarith
-    have hL_le_rW : L ≤ Real.pi / rW := by
+    have hL_le_rW : L ≤ ((Real.pi / rW : ℝ) : EReal) := by
       let seq : ℕ → ℝ := fun m ↦ rW - rW / ((m : ℝ) + 2)
       have hseq_tend : Tendsto seq atTop (nhds rW) := by
         have hdiv : Tendsto (fun m : ℕ ↦ rW / ((m : ℝ) + 2)) atTop (nhds 0) :=
           tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
         simpa [seq] using tendsto_const_nhds.sub hdiv
-      have hfn_tend : Tendsto (fun m : ℕ ↦ Real.pi / seq m) atTop (nhds (Real.pi / rW)) :=
-        (continuousAt_const.div continuousAt_id hrW_pos.ne').tendsto.comp hseq_tend
+      have hfn_tend : Tendsto (fun m : ℕ ↦ ((Real.pi / seq m : ℝ) : EReal))
+          atTop (nhds ((Real.pi / rW : ℝ) : EReal)) :=
+        EReal.tendsto_coe.mpr ((continuousAt_const.div continuousAt_id hrW_pos.ne').tendsto.comp hseq_tend)
       refine ge_of_tendsto hfn_tend ?_
       filter_upwards with m
       have hm2 : (2 : ℝ) ≤ (m : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) m]
@@ -241,7 +245,7 @@ theorem theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta (μ : Measure ℝ
       exact div_le_div_of_nonneg_left Real.pi_pos.le hβκ_pos hrW_ge
     refine ⟨?_, ?_, hstrict_imp⟩
     · simp only [piDivEReal, EReal.coe_ne_top, EReal.coe_ne_bot, EReal.toReal_coe, ↓reduceIte]
-      exact EReal.coe_le_coe_iff.mpr hL_le_rW
+      exact hL_le_rW
     · simp only [piDivEReal, EReal.coe_ne_top, EReal.coe_ne_bot, EReal.toReal_coe, ↓reduceIte]
       exact EReal.coe_le_coe_iff.mpr hmid
 
@@ -267,8 +271,8 @@ theorem theorem_1_2b_concrete_qubit_family_rate_bound_nonneg_beta {r sW : ℕ} (
       (fun N ↦ lanczosCoeff (concreteGibbsData (hH N) β) (∑ X ∈ E N, h N X) (W N) k)
       atTop (nhds (b_inf k))) :
     let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
-    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b_inf k / (k : ℝ)) atTop
-    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    let L : EReal := 2 * Filter.liminf (fun k : ℕ ↦ ((b_inf k / (k : ℝ) : ℝ) : EReal)) Filter.atTop
+    (L ≤ piDivEReal (holoStripHalfWidth μ)) ∧
     (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
     (0 < β → ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
   intro κ
@@ -324,8 +328,8 @@ theorem theorem_1_2b_majorana_family_rate_bound_nonneg_beta {r sW : ℕ} (hr : 2
       (fun n ↦ lanczosCoeff (concreteGibbsData (hH n) β) (∑ X ∈ E n, h n X) (W n) k)
       atTop (nhds (b_inf k))) :
     let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
-    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b_inf k / (k : ℝ)) atTop
-    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    let L : EReal := 2 * Filter.liminf (fun k : ℕ ↦ ((b_inf k / (k : ℝ) : ℝ) : EReal)) Filter.atTop
+    (L ≤ piDivEReal (holoStripHalfWidth μ)) ∧
     (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
     (0 < β → ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
   intro κ

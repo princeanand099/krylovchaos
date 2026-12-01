@@ -25,8 +25,8 @@ Complete Mathlib-only proofs:
    - `gaussianSmearBochner`: Bochner integral `W_σ = ∫ s, (1 / (√(2π) σ)) e^{-s² / (2σ²)} W(s) ds`.
    - `prop_9_1_part1_liminf_zero_from_gaussian_measure`: proves unconditionally from ANY finite
      spectral measure `μ` damped by `exp(-σ² ω²)` (`σ > 0`) that `Integrable (cosh (r ω)) μ_σ`
-     for EVERY `r > 0`, wiring into `theorem_1_2b_from_strip_measure` to conclude
-     `Filter.liminf (fun n ↦ b n / n) atTop = 0`.
+     for EVERY `r > 0`, wiring into `theorem_1_2b_from_strip_measure_ereal` to conclude
+     `Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = 0`.
    - `prop_9_1_part1_otoc_preservation`: proves `concreteOTOC hH β (gaussianSmear hH σ W) V t →
      concreteOTOC hH β W V t` as `σ → 0` for all `H, W, V, β, t`.
 2. **Bimodal State Wiring & Hypothesis (H2) Violation for ALL `δ ∈ [0, 1)`**:
@@ -82,20 +82,21 @@ lemma cosh_mul_gaussian_le {σ : ℝ} (hσ : 0 < σ) (r ω : ℝ) :
 For ANY finite spectral measure `μ` on `ℝ`, ANY smearing width `σ > 0`, letting
 `μ_σ := μ.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))`, if the Lanczos
 coefficients `b` (`0 < b h` for `h ≥ 1`, `0 ≤ b 0`) match the even moments of `μ_σ`, then
-**`Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop = 0`**! -/
+**`Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = 0`**! -/
 theorem prop_9_1_part1_liminf_zero_from_gaussian_measure (μ : Measure ℝ) [IsFiniteMeasure μ]
     {σ : ℝ} (hσ : 0 < σ) (b : ℕ → ℝ) (hb0 : 0 ≤ b 0) (hb_pos : ∀ h ≥ 1, 0 < b h)
     (hmom_eq : ∀ n : ℕ,
       let μ_σ := μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ) :
-    Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop = 0 := by
+    Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = 0 := by
   set μ_σ : Measure ℝ := μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
   have hmeas_g : Measurable (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2))) :=
     ENNReal.measurable_ofReal.comp
       (Real.continuous_exp.measurable.comp (measurable_const.mul (measurable_id.pow_const 2)))
   have hbound_all : ∀ r > 0,
-      2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / r := by
+      2 * Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤
+        ((Real.pi / r : ℝ) : EReal) := by
     intro r hr
     set C : ℝ := Real.exp (r ^ 2 / (4 * σ ^ 2))
     have hC_pos : 0 < C := Real.exp_pos _
@@ -125,24 +126,30 @@ theorem prop_9_1_part1_liminf_zero_from_gaussian_measure (μ : Measure ℝ) [IsF
             rw [ENNReal.ofReal_mul hC_pos.le, ENNReal.ofReal_toReal (measure_ne_top μ Set.univ)]
         _ ≤ ENNReal.ofReal M := ENNReal.ofReal_le_ofReal (by dsimp only [M]; linarith)
     rcases integrable_cosh_of_lintegral_le μ_σ hM_pos.le hlint with ⟨hcosh, hcosh_le⟩
-    exact theorem_1_2b_from_strip_measure μ_σ b hr hM_pos hcosh hcosh_le hb_pos hmom_eq
-  have hb_nn : ∀ n : ℕ, 0 ≤ b n := fun n ↦ by
-    cases n with
-    | zero => exact hb0
-    | succ k => exact (hb_pos (k + 1) (by omega)).le
-  have hL_le : Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ 0 := by
-    by_contra hpos
-    push Not at hpos
-    set L := Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop
-    have h1 := hbound_all (Real.pi / L) (div_pos Real.pi_pos hpos)
-    have hpi : Real.pi / (Real.pi / L) = L := by field_simp [Real.pi_pos.ne', hpos.ne']
-    rw [hpi] at h1
-    linarith
-  have hL_ge : 0 ≤ Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop := by
-    by_cases hbdd : BddAbove {a : ℝ | ∀ᶠ n : ℕ in Filter.atTop, a ≤ b n / (n : ℝ)}
-    · rw [Filter.liminf_eq]
-      exact le_csSup hbdd (Eventually.of_forall fun n ↦ div_nonneg (hb_nn n) (Nat.cast_nonneg n))
-    · rw [Filter.liminf_eq, Real.sSup_of_not_bddAbove hbdd]
+    exact theorem_1_2b_from_strip_measure_ereal μ_σ b hr hM_pos hcosh hcosh_le hb_pos hmom_eq
+  have hL_ge : (0 : EReal) ≤ Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop :=
+    ereal_liminf_b_div_n_nonneg b hb_pos
+  have h2L_le : 2 * Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤ (0 : EReal) := by
+    have hfn : Tendsto (fun m : ℕ ↦ ((Real.pi / ((m : ℝ) + 1) : ℝ) : EReal))
+        atTop (nhds ((0 : ℝ) : EReal)) :=
+      EReal.tendsto_coe.mpr
+        (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
+    refine ge_of_tendsto hfn ?_
+    filter_upwards with m
+    exact hbound_all ((m : ℝ) + 1) (by positivity)
+  have hL_le : Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤ (0 : EReal) := by
+    generalize hL : Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = L at hL_ge h2L_le ⊢
+    cases L using EReal.rec with
+    | bot => exact bot_le
+    | top =>
+      have h2t : (2 : EReal) * ⊤ = ⊤ := EReal.mul_top_of_pos (by norm_num)
+      rw [h2t] at h2L_le
+      exact absurd (top_le_iff.mp h2L_le) (EReal.coe_ne_top 0)
+    | coe y =>
+      have h2y : (2 : EReal) * (y : EReal) = ((2 * y : ℝ) : EReal) := by
+        change ((2 : ℝ) : EReal) * (y : EReal) = _; rw [← EReal.coe_mul]
+      rw [h2y, show (0 : EReal) = ((0 : ℝ) : EReal) from rfl, EReal.coe_le_coe_iff] at h2L_le
+      exact EReal.coe_le_coe_iff.mpr (by linarith)
   exact le_antisymm hL_le hL_ge
 
 /-- **Real-Time OTOC Preservation Under Gaussian Smearing (`σ → 0`)**:
