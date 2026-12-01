@@ -147,7 +147,7 @@ theorem hasDerivAt_charTheta {α θ₀ t : ℝ} (hα : 0 < α) (hθ₀ : 0 < θ�
   have hnum : HasDerivAt (fun s ↦ 1 + charU α θ₀ s) (-2 * α * u) t := by
     simpa using hdu.const_add 1
   have hden : HasDerivAt (fun s ↦ 1 - charU α θ₀ s) (2 * α * u) t := by
-    simpa using (hasDerivAt_const t (1 : ℝ)).sub hdu
+    simpa using (hasDerivAt_const t (1 : ℝ)).fun_sub hdu
   have hquot : HasDerivAt (fun s ↦ (1 + charU α θ₀ s) / (1 - charU α θ₀ s))
       (((-2 * α * u) * (1 - u) - (1 + u) * (2 * α * u)) / (1 - u) ^ 2) t :=
     hnum.div hden h1mu.ne'
