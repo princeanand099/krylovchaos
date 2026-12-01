@@ -173,14 +173,7 @@ private lemma adPowOp_step_lanczos {N D : ℕ} {H O : QubitOp N}
     have h := (lanczos_stays_zero G H O (k₀ + 1) hOk1 hbk₀ (m - (k₀ + 1))).1
     rwa [show k₀ + 1 + (m - (k₀ + 1)) = m by omega] at h
   by_cases hkn : lanczosOp G H O k.1 = 0
-  · -- When `O_k = 0`, `[H, O_k] = 0`, and `b_{k+1} O_{k+1} = 0` and `b_k O_{k-1} = 0`!
-    -- Wait: if `k` is the FIRST index where `O_k = 0`, then `b_k = 0`!
-    -- Let's check: `b_{k+1} * O_{k+1} = 0` always when `O_k = 0` (since `O_k = 0 → b_k = 0`?
-    -- Check: `O_0 ≠ 0` if `‖O‖=1`, and for `k ≥ 1`, `O_k = 0 ↔ b_k = 0` by `lanczosOp`!).
-    -- Let's use `lanczos_three_term` directly: for EVERY `k`, `lanczos_three_term` gives
-    -- `matComm H (lanczosOp G H O k) = b (k+1) • lanczosOp (k+1) + b k • (lanczosState k).2.1`
-    -- whenever `b (k+1) ≠ 0`, and if `b (k+1) = 0` then `matComm H O_k - b_k O_{k-1} = 0`!
-    have hcomm0 : matComm H (lanczosOp G H O k.1) = 0 := by rw [hkn]; unfold matComm; simp
+  · have hcomm0 : matComm H (lanczosOp G H O k.1) = 0 := by rw [hkn]; unfold matComm; simp
     rw [hcomm0]
     have hbk0 : b k.1 = 0 := by
       cases hk : k.1 with
@@ -211,8 +204,7 @@ private lemma adPowOp_step_lanczos {N D : ℕ} {H O : QubitOp N}
         exact hOnz (hk ▸ hkn)
     have hnext0 : lanczosOp G H O (k.1 + 1) = 0 := (lanczos_stays_zero G H O k.1 hkn hbk0 1).1
     simp [hnext0, hbk0]
-  · -- `lanczosOp G H O k.1 ≠ 0`, so `k.1 < 4^N ≤ D`
-    have hk_lt : k.1 < 4 ^ N := by
+  · have hk_lt : k.1 < 4 ^ N := by
       by_contra hge; exact hkn (hzero_ge k.1 (by omega))
     have hprev_eq : (if k.1 = 0 then (0 : QubitOp N) else (b k.1 : ℂ) • lanczosOp G H O (k.1 - 1)) =
         (b k.1 : ℂ) • (lanczosState G H O k.1).2.1 := by
@@ -378,16 +370,12 @@ theorem concrete_lanczos_moment_eq_jacobi {N D : ℕ} {H O : QubitOp N}
     rw [hinnerk, lanczosOp_orthonormal_all hH hO β 0 k.1, if_neg (by intro h; exact h0k h.1), mul_zero, Complex.zero_re]
   · intro h; exact absurd (Finset.mem_univ _) h
 
-
-
-/-- **Item #13 — Cauchy–Hadamard Moment Bound from Strip Integrability & Theorem 1.2(b)**:
+/-- **Item #13 (`EReal`) — Cauchy–Hadamard Moment Bound from Strip Integrability & Theorem 1.2(b)**:
 If `μ : Measure ℝ` satisfies `Integrable (fun ω ↦ Real.cosh (r * ω)) μ` with `∫ cosh(r ω) ∂μ ≤ M`
 (`0 < r`, `0 < M`), and the Lanczos coefficients `b` (`0 < b h` for `h ≥ 1`) match the moments
 `((jacobiMat (2*n+1) b)^(2*n)) 0 0 = ∫ ω, ω^(2*n) ∂μ`, then:
-`2 * liminf_{n → ∞} (b n / n) ≤ π / r`.
-In particular, for `r ≥ β / 2 + κ` (`β > 0`, `κ > 0`):
-`2 * liminf_{n → ∞} (b n / n) ≤ 2 * π / (β + 2 * κ) < 2 * π / β`. -/
-theorem theorem_1_2b_from_strip_measure (μ : Measure ℝ) {r M : ℝ} (b : ℕ → ℝ)
+`2 * Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤ ((π / r : ℝ) : EReal)`. -/
+theorem theorem_1_2b_from_strip_measure_ereal (μ : Measure ℝ) {r M : ℝ} (b : ℕ → ℝ)
     (hr : 0 < r) (hM : 0 < M)
     (hcosh : Integrable (fun ω : ℝ ↦ Real.cosh (r * ω)) μ)
     (hcosh_le : ∫ ω : ℝ, Real.cosh (r * ω) ∂μ ≤ M)
@@ -395,7 +383,8 @@ theorem theorem_1_2b_from_strip_measure (μ : Measure ℝ) {r M : ℝ} (b : ℕ 
     (hmom_eq : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ∫ ω : ℝ, ω ^ (2 * n) ∂μ) :
-    2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / r := by
+    2 * Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤
+      ((Real.pi / r : ℝ) : EReal) := by
   have hmom_ub : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ ≤
         2 * ((2 * n).factorial : ℝ) * r⁻¹ ^ (2 * n) * M := by
@@ -429,6 +418,54 @@ theorem theorem_1_2b_from_strip_measure (μ : Measure ℝ) {r M : ℝ} (b : ℕ 
       _ ≤ (2 * ((2 * n).factorial : ℝ) * r⁻¹ ^ (2 * n)) * M :=
           mul_le_mul_of_nonneg_left hcosh_le (by positivity)
   have hlim := theorem_1_2b_liminf_unconditional b hr hM hb_pos hmom_ub
+  have h2 : 2 * (Real.pi / (2 * r)) = Real.pi / r := by field_simp [hr.ne']
+  rw [← h2]
+  exact ereal_two_mul_le_of_le (ereal_liminf_b_div_n_nonneg b hb_pos) hlim
+
+/-- Real-valued compatibility corollary of `theorem_1_2b_from_strip_measure_ereal`. -/
+theorem theorem_1_2b_from_strip_measure (μ : Measure ℝ) {r M : ℝ} (b : ℕ → ℝ)
+    (hr : 0 < r) (hM : 0 < M)
+    (hcosh : Integrable (fun ω : ℝ ↦ Real.cosh (r * ω)) μ)
+    (hcosh_le : ∫ ω : ℝ, Real.cosh (r * ω) ∂μ ≤ M)
+    (hb_pos : ∀ h ≥ 1, 0 < b h)
+    (hmom_eq : ∀ n : ℕ,
+      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * n) ∂μ) :
+    2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / r := by
+  have he := theorem_1_2b_from_strip_measure_ereal μ b hr hM hcosh hcosh_le hb_pos hmom_eq
+  have hle_half : Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / (2 * r) := by
+    rw [Filter.liminf_eq]
+    apply csSup_le
+    · exact ⟨0, Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ div_nonneg (hb_pos n hn).le (Nat.cast_nonneg n)⟩⟩
+    · intro a ha
+      have ha_e : (a : EReal) ≤ Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop := by
+        rw [Filter.liminf_eq]
+        refine le_sSup ?_
+        filter_upwards [ha] with n hn
+        exact EReal.coe_le_coe_iff.mpr hn
+      have h2a : ((2 * a : ℝ) : EReal) ≤ ((Real.pi / r : ℝ) : EReal) := by
+        have hmul : (2 : EReal) * (a : EReal) ≤ (2 : EReal) *
+            Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop := by
+          generalize hL : Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = L at ha_e he ⊢
+          cases L using EReal.rec with
+          | bot => exact absurd ha_e (not_le_of_gt (EReal.bot_lt_coe a))
+          | top =>
+            have h2t : (2 : EReal) * ⊤ = ⊤ := EReal.mul_top_of_pos (by norm_num)
+            rw [h2t]; exact le_top
+          | coe y =>
+            have h2a' : (2 : EReal) * (a : EReal) = ((2 * a : ℝ) : EReal) := by
+              change ((2 : ℝ) : EReal) * (a : EReal) = _; rw [← EReal.coe_mul]
+            have h2y' : (2 : EReal) * (y : EReal) = ((2 * y : ℝ) : EReal) := by
+              change ((2 : ℝ) : EReal) * (y : EReal) = _; rw [← EReal.coe_mul]
+            rw [h2a', h2y', EReal.coe_le_coe_iff]
+            linarith [EReal.coe_le_coe_iff.mp ha_e]
+        have h2a' : (2 : EReal) * (a : EReal) = ((2 * a : ℝ) : EReal) := by
+          change ((2 : ℝ) : EReal) * (a : EReal) = _; rw [← EReal.coe_mul]
+        rw [← h2a']
+        exact le_trans hmul he
+      have h2a_r : 2 * a ≤ Real.pi / r := EReal.coe_le_coe_iff.mp h2a
+      have h2 : Real.pi / (2 * r) = (Real.pi / r) / 2 := by field_simp [hr.ne']
+      linarith
   have h2 : 2 * (Real.pi / (2 * r)) = Real.pi / r := by field_simp [hr.ne']
   linarith
 
@@ -590,7 +627,7 @@ private lemma openStrip_isPreconnected (S : ℝ) : IsPreconnected {z : ℂ | |z.
 
 /-- Cauchy Lipschitz estimate on half-radius balls inside the strip: if `f` is holomorphic on
 `Ω = {|Im z| < S}` and `‖f w‖ ≤ M` on `closedBall z₀ (2 * δ) ⊆ Ω`, then for all
-`w₁, w₂ ∈ closedBall z₀ δ`, `‖f w₂ - f w₁‖ ≤ (M / δ) * ‖w₂ - w₁‖`. -/
+`w₁, w₂ ∈ closedBall z₀ δ`, `‖f w₂ - f w₁‖ ≤ (2 * M / δ) * ‖w₂ - w₁‖`. -/
 private lemma cauchy_lipschitz_on_half_ball {S δ M : ℝ} (hδ : 0 < δ) (hM : 0 ≤ M)
     {f : ℂ → ℂ} {z₀ : ℂ}
     (hholo : DifferentiableOn ℂ f {z : ℂ | |z.im| < S})
@@ -727,10 +764,8 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
     have hembedQ_dense : ∀ z ∈ Ω, ∀ ε > 0, ∃ p : ℚ × ℚ, dist z (embedQ p) < ε := by
       intro z hz ε hε
       simp only [Ω, Set.mem_setOf_eq] at hz
-      -- Find `q1 : ℚ` close to `z.re`, and `q2 : ℚ` such that `S * q2 / (1 + |q2|)` is close to `z.im`
       obtain ⟨q1, hq1⟩ := exists_rat_btwn (show z.re - ε / 2 < z.re + ε / 2 by linarith)
       have hq1_dist : |z.re - (q1 : ℝ)| < ε / 2 := abs_sub_lt_iff.mpr ⟨by linarith, by linarith⟩
-      -- Map `y = z.im ∈ (-S, S)` to `u = y / (S - |y|)`; then `S * u / (1 + |u|) = y`!
       set y : ℝ := z.im
       set u : ℝ := y / (S - |y|)
       have hSy : 0 < S - |y| := by linarith
@@ -762,12 +797,8 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
         exact Complex.norm_le_abs_re_add_abs_im _
       rw [abs_sub_comm] at hy_dist
       linarith
-    -- Enumerate `ℚ × ℚ` via `Encodable`
     obtain ⟨e, he_surj⟩ := exists_surjective_nat (ℚ × ℚ)
     let q : ℕ → ℂ := fun k ↦ embedQ (e k)
-    -- Step 1a: For each `k`, `{F_N (σ m) (q k)}` is bounded, so by recursive Bolzano–Weierstrass
-    -- we extract nested subsequences `sub : ℕ → ℕ → ℕ` with `StrictMono (sub k)` and
-    -- `sub (k + 1) = sub k ∘ step_k`, converging at `q k`.
     have hextract : ∀ (k : ℕ) (ρ : ℕ → ℕ), StrictMono ρ →
         ∃ (ρ' : ℕ → ℕ) (L : ℂ), StrictMono ρ' ∧
           Tendsto (fun m ↦ F_N (σ (ρ (ρ' m))) (q k)) atTop (nhds L) := by
@@ -778,13 +809,11 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
         exact le_trans (hM _ _ rfl) (le_max_left _ _)
       obtain ⟨L, _, ρ', hρ'_mono, hρ'_lim⟩ := (isCompact_closedBall (0 : ℂ) (max M 0)).tendsto_subseq hmem
       exact ⟨ρ', L, hρ'_mono, hρ'_lim⟩
-    -- Build nested subsequences `chain : ℕ → (ℕ → ℕ)` recursively
     let chain : ℕ → { ρ : ℕ → ℕ // StrictMono ρ } := Nat.rec
       ⟨id, strictMono_id⟩
       (fun k prev ↦
         let h := hextract k prev.1 prev.2
         ⟨prev.1 ∘ h.choose, prev.2.comp h.choose_spec.choose_spec.1⟩)
-    -- Diagonal subsequence `τ m = (chain (m + 1)).1 m`
     let τ : ℕ → ℕ := fun m ↦ (chain (m + 1)).1 m
     have hchain_step : ∀ k, ∃ step : ℕ → ℕ, StrictMono step ∧ (chain (k + 1)).1 = (chain k).1 ∘ step := by
       intro k
@@ -810,7 +839,6 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
       rw [heq, Function.comp_apply]
       have hsm : m < s (m + 1) := lt_of_lt_of_le (Nat.lt_succ_self m) (hs.id_le (m + 1))
       exact (chain (m + 1)).2 hsm
-    -- `F_N (σ (τ m)) (q k)` is Cauchy for every `k`!
     have hq_cauchy : ∀ k : ℕ, CauchySeq (fun m ↦ F_N (σ (τ m)) (q k)) := by
       intro k
       let h := hextract k (chain k).1 (chain k).2
@@ -827,8 +855,6 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
         dsimp only [τ]; rw [heq, Function.comp_apply]
         exact hN₀ (s m) hsm
       exact hdiag_lim.cauchySeq
-    -- Step 1b: For EVERY compact ball `closedBall z₀ δ` with `closedBall z₀ (2*δ) ⊆ Ω`,
-    -- `F_N (σ (τ m))` is uniformly Cauchy on `closedBall z₀ δ`!
     have hball_cauchy : ∀ z₀ ∈ Ω, ∃ δ > 0, Metric.closedBall z₀ (2 * δ) ⊆ Ω ∧
         ∀ ε > 0, ∃ N₀ : ℕ, ∀ m₁ ≥ N₀, ∀ m₂ ≥ N₀, ∀ z ∈ Metric.closedBall z₀ δ,
           ‖F_N (σ (τ m₁)) z - F_N (σ (τ m₂)) z‖ < ε := by
@@ -853,27 +879,10 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
         cauchy_lipschitz_on_half_ball hδ_pos hM_nn (hholo N) hsub2
           (fun w hw ↦ le_trans (hM₀ N w hw) (le_max_left _ _))
       refine ⟨δ, hδ_pos, hsub2, fun ε hε ↦ ?_⟩
-      -- Cover compact `closedBall z₀ δ` by finitely many balls of radius `η` centered at points `q k`
       set L : ℝ := 2 * M / δ + 1
       have hL_pos : 0 < L := by positivity
       set η : ℝ := min (δ / 2) (ε / (3 * L))
       have hη_pos : 0 < η := lt_min (by linarith) (by positivity)
-      have hcover : Metric.closedBall z₀ δ ⊆ ⋃ k : ℕ, Metric.ball (q k) η := by
-        intro w hw
-        have hwΩ : w ∈ Ω := hsub2 (Metric.closedBall_subset_closedBall (by linarith) hw)
-        obtain ⟨p, hp⟩ := hembedQ_dense w hwΩ η hη_pos
-        obtain ⟨k, hk⟩ := he_surj p
-        exact Set.mem_iUnion.mpr ⟨k, by simp [q, hk, Metric.mem_ball, hp]⟩
-      obtain ⟨F_idx, hF_cover⟩ := (isCompact_closedBall z₀ δ).elim_finite_subcover
-        (fun k ↦ Metric.ball (q k) η) (fun _ ↦ Metric.isOpen_ball) hcover
-      -- For each `k ∈ F_idx`, pick a representative `w_k ∈ closedBall z₀ δ ∩ ball (q k) η`?
-      -- Even simpler: shrink `η`? Wait: `q k` might be outside `closedBall z₀ δ`, so it lies in
-      -- `closedBall z₀ (δ + η) ⊆ closedBall z₀ (3 * δ / 2)`! Even better: use Lipschitz on `closedBall z₀ (3 * δ / 2)`
-      -- with `closedBall z₀ (3 * δ) ⊆ Ω`! Let's check: `δ = (S - |z₀.im|) / 4`, so `3 * δ / 2 < 2 * δ`!
-      -- Actually `2 * (3 * δ / 2) = 3 * δ < S - |z₀.im|`! Let's apply `cauchy_lipschitz_on_half_ball` on `3*δ/2`?
-      -- Easier: just take `q k` inside `ball z₀ δ`! Since `ball z₀ δ` is open, for any `w ∈ closedBall z₀ δ`,
-      -- `w' = z₀ + (1 - η / (2 * δ)) * (w - z₀)` lies in `ball z₀ δ` and has `dist w w' ≤ η / 2`!
-      -- Wait: even simpler! Every `w ∈ closedBall z₀ δ` has a point `q k ∈ closedBall z₀ δ` within `η`!
       have hcover_in : Metric.closedBall z₀ δ ⊆
           ⋃ k ∈ { k : ℕ | q k ∈ Metric.closedBall z₀ δ }, Metric.ball (q k) η := by
         intro w hw
@@ -958,7 +967,6 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
       have h2 := norm_add_le (F_N (σ (τ m₁)) z - F_N (σ (τ m₁)) (q k.1))
           (F_N (σ (τ m₁)) (q k.1) - F_N (σ (τ m₂)) (q k.1))
       linarith
-    -- Pointwise limit `G z` exists at every `z ∈ Ω` by completeness of `ℂ`
     have hpt_exists : ∀ z ∈ Ω, ∃ L : ℂ, Tendsto (fun m ↦ F_N (σ (τ m)) z) atTop (nhds L) := by
       intro z hz
       rcases hball_cauchy z hz with ⟨δ, hδ, _, hcauchy⟩
@@ -975,7 +983,6 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
       intro K hK_sub hK
       rw [Metric.tendstoUniformlyOn_iff]
       intro ε hε
-      -- Cover `K` by finitely many balls from `hball_cauchy`
       have hcov : K ⊆ ⋃ z : { z : ℂ // z ∈ K }, Metric.ball z.1 (hball_cauchy z.1 (hK_sub z.2)).choose :=
         fun z hz ↦ Set.mem_iUnion.mpr ⟨⟨z, hz⟩, Metric.mem_ball_self (hball_cauchy z (hK_sub hz)).choose_spec.1⟩
       obtain ⟨S_fin, hS_fin⟩ := hK.elim_finite_subcover
@@ -1010,7 +1017,6 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
         (hreal t).comp ((hσ.comp hτ_mono).tendsto_atTop)
       exact tendsto_nhds_unique (hG_lim (t : ℂ) htΩ) hsub_lim
     exact ⟨τ, G, hτ_mono, hG_holo, hG_loc, hG_real⟩
-  -- Step 2: Identity theorem — any two holomorphic extensions of `f` on `Ω` are equal on `Ω`!
   have huniq : ∀ G₁ G₂ : ℂ → ℂ,
       DifferentiableOn ℂ G₁ Ω → DifferentiableOn ℂ G₂ Ω →
       (∀ t : ℝ, G₁ (t : ℂ) = f t) → (∀ t : ℝ, G₂ (t : ℂ) = f t) →
@@ -1032,8 +1038,6 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
     · simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Complex.ofReal_eq_zero]
       linarith
     · rw [h1, h2]
-  -- Step 3: Extract one limit `F` from `σ = id`, and prove the FULL sequence `F_N` converges
-  -- locally uniformly to `F` on `Ω` by subsequence-of-subsequence!
   obtain ⟨_, F, _, hF_holo, _, hF_real⟩ := hmontel id strictMono_id
   refine ⟨F, hF_holo, ?_, hF_real⟩
   rw [tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ_open]
@@ -1042,7 +1046,6 @@ theorem vitali_montel_strip_extension {S : ℝ} (hS : 0 < S)
   intro ε hε
   by_contra hnot
   rw [Filter.not_eventually] at hnot
-  -- Extract a bad subsequence `σ` with `∃ z ∈ K, ε ≤ dist (F z) (F_N (σ k) z)`
   have hbad : ∀ N₀ : ℕ, ∃ N ≥ N₀, ∃ z ∈ K, ε ≤ dist (F z) (F_N N z) := by
     intro N₀
     have hf := (Filter.frequently_atTop.mp hnot) N₀
