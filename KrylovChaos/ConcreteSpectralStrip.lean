@@ -974,7 +974,7 @@ theorem holoStrip_even_moment_bound (μ : Measure ℝ) {R ρ : ℝ} (hρ_pos : 0
 For ANY `R > 0` with `(R : EReal) ≤ holoStripHalfWidth μ` (in particular `R = β/2 + κ`) where the
 holomorphic extension `F` on `{|Im z| < R}` has even derivatives `iteratedDeriv (2n) F 0 = (-1)^n μ_{2n}`
 and `b` matches the moments of `μ`:
-`2 * Filter.liminf (fun n ↦ b n / (n : ℝ)) atTop ≤ Real.pi / R`. -/
+`2 * Filter.liminf (fun n ↦ ((b n / (n : ℝ) : ℝ) : EReal)) atTop ≤ ((Real.pi / R : ℝ) : EReal)`. -/
 theorem theorem_1_2b_from_holoStripHalfWidth (μ : Measure ℝ) {R : ℝ} (b : ℕ → ℝ)
     (hR_pos : 0 < R)
     (F : ℂ → ℂ) (hF_holo : DifferentiableOn ℂ F {z : ℂ | |z.im| < R})
@@ -984,9 +984,11 @@ theorem theorem_1_2b_from_holoStripHalfWidth (μ : Measure ℝ) {R : ℝ} (b : �
     (hmom_eq : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ∫ ω : ℝ, ω ^ (2 * n) ∂μ) :
-    2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / R := by
+    2 * Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤
+      ((Real.pi / R : ℝ) : EReal) := by
   have hle_ρ : ∀ ρ : ℝ, 0 < ρ → ρ < R →
-      2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / ρ := by
+      2 * Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤
+        ((Real.pi / ρ : ℝ) : EReal) := by
     intro ρ hρ_pos hρ_lt
     rcases holoStrip_even_moment_bound μ hρ_pos hρ_lt F hF_holo hF_deriv with ⟨M_ρ, hM_pos, hM_ub⟩
     have hmom_ub : ∀ n : ℕ,
@@ -998,14 +1000,16 @@ theorem theorem_1_2b_from_holoStripHalfWidth (μ : Measure ℝ) {R : ℝ} (b : �
       linarith
     have hlim := theorem_1_2b_liminf_unconditional b hρ_pos hM_pos hb_pos hmom_ub
     have h2 : 2 * (Real.pi / (2 * ρ)) = Real.pi / ρ := by field_simp [hρ_pos.ne']
-    linarith
+    rw [← h2]
+    exact ereal_two_mul_le_of_le (ereal_liminf_b_div_n_nonneg b hb_pos) hlim
   let seq : ℕ → ℝ := fun m ↦ R - R / ((m : ℝ) + 2)
   have hseq_tend : Tendsto seq atTop (nhds R) := by
     have hdiv : Tendsto (fun m : ℕ ↦ R / ((m : ℝ) + 2)) atTop (nhds 0) :=
       tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
     simpa [seq] using tendsto_const_nhds.sub hdiv
-  have hfn_tend : Tendsto (fun m : ℕ ↦ Real.pi / seq m) atTop (nhds (Real.pi / R)) :=
-    (continuousAt_const.div continuousAt_id hR_pos.ne').tendsto.comp hseq_tend
+  have hfn_tend : Tendsto (fun m : ℕ ↦ ((Real.pi / seq m : ℝ) : EReal))
+      atTop (nhds ((Real.pi / R : ℝ) : EReal)) :=
+    EReal.tendsto_coe.mpr ((continuousAt_const.div continuousAt_id hR_pos.ne').tendsto.comp hseq_tend)
   refine ge_of_tendsto hfn_tend ?_
   filter_upwards with m
   have hm2 : (2 : ℝ) ≤ (m : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) m]
