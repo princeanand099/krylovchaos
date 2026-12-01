@@ -89,6 +89,6 @@
 | `KrylovChaos.MainTheoremPackaging` | `iteratedDeriv_holo_eq_spectral_moment`, Theorem 1.2(b)–(c), Theorem 1.3(a), Propositions 8.1 and 8.3 |
 | `KrylovChaos.TightenedTheoremPackaging` | `lambdaMSS_eq_sSup_hermitian`, `theorem_1_3b_static_high_temp`, `theorem_1_3b_high_temp_clean`, `theorem_1_3c_sSup_lyapunov_bound`, `prop_9_1_part2_eq91_violates_H2_eventually` |
 | `KrylovChaos.LatticeAndAsymptoticExtensions` | `theorem_1_2b_majorana_family_rate_bound`, `cor_6_5_all_time_Zd_lattice`, `doubleWellTridiag_eigenvalues_injective`, `prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0`, `theorem_1_1a_limsup_rate_bound_nonneg_ereal` |
-| `KrylovChaos.AuditRemediation` | `prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO`, `prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0`, `theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta`, `theorem_1_2c_concrete_eq_1_15_even_tau`, `theorem_1_3c_unified_complete`, `lemma_8_2_ising_hs_mixture_eq_8_3` |
+| `KrylovChaos.AuditRemediation` | `prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO`, `prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0`, `theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta`, `theorem_1_2c_concrete_eq_1_15_even_tau`, `theorem_1_2c_general_otoc_strip_tightened`, `theorem_1_3c_unified_complete`, `lemma_8_2_ising_hs_mixture_eq_8_3` |
 | `KrylovChaos.SanityChecks` | Instantiation checks on concrete small-volume systems ($N = 2, 4$, $D = 4$, $r = 2$) |
-| `KrylovChaos.AuditAxioms` | `#print axioms` audit across 355 declarations |
+| `KrylovChaos.AuditAxioms` | `#print axioms` audit across 356 declarations |

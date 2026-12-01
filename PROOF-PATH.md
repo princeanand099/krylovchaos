@@ -20,9 +20,9 @@
 
 6. **Structural Necessity, Double-Well Tunneling, and Packaging (Section 9 and Appendix B)**
    - `StructuralNecessity`, `Milestone4StructuralNecessity`, `Milestone4Section9AppB`, `SpectralSmearingAndDoubleWell`, `GaussianSmearingBridge`, `BimodalExact`, `BimodalFullRank`, `DoubleWellTunneling`, `DoubleWellKrylovLimit`, and `Section9EndToEnd` prove Proposition 9.1(1)–(3) and Lemma B.1.
-   - `MainTheoremPackaging`, `TightenedTheoremPackaging`, and `LatticeAndAsymptoticExtensions` assemble the headline statements, Majorana extensions, lattice Corollary 6.5 instantiation, eigenvalue simplicity, and extended-real asymptotic bounds.
+   - `MainTheoremPackaging`, `TightenedTheoremPackaging`, `LatticeAndAsymptoticExtensions`, and `AuditRemediation` assemble the headline statements, Majorana extensions, lattice Corollary 6.5 instantiation, eigenvalue simplicity, extended-real asymptotic bounds, and tightened OTOC/Lyapunov endpoints.
 
 7. **Verification**
    - `SanityChecks` instantiates the main theorems on small concrete systems ($N = 2, 4$, $D = 4$, $r = 2$).
-   - `AuditAxioms` prints axiom dependencies for 346 declarations.
-   - `comparator/` provides standalone statement definitions (`ChallengeDefs.lean`), 51 locked statements (`Challenge.lean`), and proofs (`Solution.lean`) checked by `lake comparator`.
+   - `AuditAxioms` prints axiom dependencies for 356 declarations.
+   - `comparator/` provides standalone statement definitions (`ChallengeDefs.lean`), 54 locked statements (`Challenge.lean`), and proofs (`Solution.lean`) checked by `lake comparator`.

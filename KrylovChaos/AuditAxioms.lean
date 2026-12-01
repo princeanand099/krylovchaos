@@ -6,7 +6,7 @@ Authors: Prince Anand
 import KrylovChaos
 
 /-!
-# Comprehensive Kernel Axiom Verification for `KrylovChaos` (All 87 Library Modules)
+# Comprehensive Kernel Axiom Verification for `KrylovChaos` (All 88 Library Modules)
 
 Run with `lake env lean KrylovChaos/AuditAxioms.lean`.
 Every listed headline theorem depends strictly on a subset of
@@ -399,5 +399,6 @@ Every listed headline theorem depends strictly on a subset of
 #print axioms KrylovChaos.theorem_1_2b_majorana_family_rate_bound_nonneg_beta
 #print axioms KrylovChaos.concreteWightmanNormAtShift_neg_tau
 #print axioms KrylovChaos.theorem_1_2c_concrete_eq_1_15_even_tau
+#print axioms KrylovChaos.theorem_1_2c_general_otoc_strip_tightened
 #print axioms KrylovChaos.theorem_1_3c_unified_complete
 #print axioms KrylovChaos.lemma_8_2_ising_hs_mixture_eq_8_3

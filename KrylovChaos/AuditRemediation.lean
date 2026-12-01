@@ -555,7 +555,9 @@ theorem theorem_1_2c_general_otoc_strip_tightened {r sW sV : ℕ} (hr : 2 ≤ r)
       have hR_pos : 0 < R := lt_of_le_of_lt (abs_nonneg _) (EReal.coe_lt_coe_iff.mp hR_gt)
       have hK_R : K ⊆ {z : ℂ | |z.im| < R} := fun z hz ↦
         lt_of_le_of_lt (hz₀_max hz) (EReal.coe_lt_coe_iff.mp hR_gt)
-      exact ((hsub R hR_pos hR_lt).2.tendstoUniformlyOn_of_isCompact hK_comp hK_R)
+      exact (tendstoLocallyUniformlyOn_iff_forall_isCompact
+        (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)).mp
+        (hsub R hR_pos hR_lt).2 K hK_R hK_comp
     · rw [Set.not_nonempty_iff_eq_empty.mp hKne]; exact tendstoUniformlyOn_empty
   have hholo : DifferentiableOn ℂ F (stripEReal S_OTOC) := by
     intro z hz
@@ -772,8 +774,9 @@ theorem theorem_1_3c_unified_complete {r s₀ : ℕ} (hr : 2 ≤ r)
                 Real.log (N : ℝ) * ((2 * α' / lam) * (1 - ε)) by ring,
             ← Real.rpow_def_of_pos hN_pos]
         rw [hexp_eq] at hK
-        have h1_le_pow : (1 : ℝ) ≤ (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) :=
-          Real.one_le_rpow (by linarith) (by have : 0 < 1 - ε := by linarith; positivity)
+        have h1_le_pow : (1 : ℝ) ≤ (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) := by
+          have h1ε : 0 < 1 - ε := by linarith
+          exact Real.one_le_rpow (by linarith) (by positivity)
         have hK_le : ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ) ≤
             K0 * (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) := by
           dsimp only [K0]
