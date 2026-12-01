@@ -23,7 +23,8 @@ Provides clean end-to-end packaging wrappers:
    `holoStrip_even_moment_bound_unconditional`, `theorem_1_2b_from_holoStripHalfWidth_unconditional`,
    `theorem_1_2b_from_holoStripHalfWidth_ereal`, `theorem_1_2b_from_holoStripHalfWidth_finite`):
    derives all even derivatives at `0` directly from `∃ r₀ > 0, Integrable (cosh (r₀ * ω)) μ` via
-   differentiation under the integral sign, removing all derivative-identity hypotheses.
+   differentiation under the integral sign, removing all derivative-identity hypotheses, and
+   expresses `Filter.liminf` directly in `EReal` to exclude `b n / n → +∞`.
 4. **Proposition 8.1** (`prop_8_1_araki_1d_independent_r_R`): independent locality `r` and diameter `R`.
 5. **Proposition 8.3, Eq. (8.4)** (`isingPhiMaxExact_le_linear_active`,
    `prop_8_3_ising_explicit_eq_8_4_cosh`, `prop_8_3_ising_explicit_eq_8_4_exp`): active-edge
@@ -591,7 +592,7 @@ theorem holoStrip_even_moment_bound_unconditional (μ : Measure ℝ)
   exact holoStrip_even_moment_bound μ hρ_pos hρ_lt F hF_holo
     (iteratedDeriv_even_holo_eq_spectral_moment μ hr₀_pos hcosh (lt_trans hρ_pos hρ_lt) F hF_holo hF_real)
 
-/-- Unconditional Theorem 1.2(b) from a fixed holomorphic strip half-width `R > 0`,
+/-- Unconditional Theorem 1.2(b) from a fixed holomorphic strip half-width `R > 0` in `EReal`,
 discharging `hF_deriv` automatically from `∃ r₀ > 0, Integrable (cosh (r₀ * ω)) μ`. -/
 theorem theorem_1_2b_from_holoStripHalfWidth_unconditional (μ : Measure ℝ) {R : ℝ} (b : ℕ → ℝ)
     (hR_pos : 0 < R)
@@ -602,7 +603,8 @@ theorem theorem_1_2b_from_holoStripHalfWidth_unconditional (μ : Measure ℝ) {R
     (hmom_eq : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ∫ ω : ℝ, ω ^ (2 * n) ∂μ) :
-    2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / R := by
+    2 * Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤
+      ((Real.pi / R : ℝ) : EReal) := by
   rcases hr₀ with ⟨r₀, hr₀_pos, hcosh⟩
   exact theorem_1_2b_from_holoStripHalfWidth μ b hR_pos F hF_holo
     (iteratedDeriv_even_holo_eq_spectral_moment μ hr₀_pos hcosh hR_pos F hF_holo hF_real)
@@ -613,9 +615,9 @@ noncomputable def piDivEReal (r : EReal) : EReal :=
   if r = ⊤ then (0 : EReal) else if r = ⊥ then ⊤ else ((Real.pi / r.toReal : ℝ) : EReal)
 
 /-- **Theorem 1.2(b) — Unconditional `EReal` Holomorphic Strip Half-Width Chain (Eq. 1.16)**:
-Directly in terms of `r_W := holoStripHalfWidth μ` with zero `hF_deriv_all` hypothesis (discharged
-automatically from `∃ r₀ > 0, Integrable (cosh (r₀ * ω)) μ`):
-`((2 * liminf (b n / n) : ℝ) : EReal) ≤ piDivEReal r_W ≤ ((2π / (β + 2κ) : ℝ) : EReal) < ((2π / β : ℝ) : EReal)`. -/
+Directly in terms of `r_W := holoStripHalfWidth μ` and `EReal`-valued `Filter.liminf`
+(excluding `b_n / n → +∞`) with zero `hF_deriv_all` hypothesis:
+`2 * liminf_{EReal} (b n / n) ≤ piDivEReal r_W ≤ ((2π / (β + 2κ) : ℝ) : EReal) < ((2π / β : ℝ) : EReal)`. -/
 theorem theorem_1_2b_from_holoStripHalfWidth_ereal (μ : Measure ℝ) (b : ℕ → ℝ)
     {β κ : ℝ} (hβ : 0 < β) (hκ : 0 < κ)
     (hrW_lb : ((β / 2 + κ : ℝ) : EReal) ≤ holoStripHalfWidth μ)
@@ -624,13 +626,14 @@ theorem theorem_1_2b_from_holoStripHalfWidth_ereal (μ : Measure ℝ) (b : ℕ �
     (hmom_eq : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ∫ ω : ℝ, ω ^ (2 * n) ∂μ) :
-    let L : ℝ := 2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop
-    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    let L : EReal := 2 * Filter.liminf (fun k : ℕ ↦ ((b k / (k : ℝ) : ℝ) : EReal)) Filter.atTop
+    (L ≤ piDivEReal (holoStripHalfWidth μ)) ∧
     (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
     (((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
   intro L
   have hβκ_pos : 0 < β / 2 + κ := by linarith
-  have hstep_R : ∀ R : ℝ, 0 < R → (R : EReal) < holoStripHalfWidth μ → L ≤ Real.pi / R := by
+  have hstep_R : ∀ R : ℝ, 0 < R → (R : EReal) < holoStripHalfWidth μ →
+      L ≤ ((Real.pi / R : ℝ) : EReal) := by
     intro R hR_pos hR_lt
     unfold holoStripHalfWidth at hR_lt
     rcases lt_sSup_iff.mp hR_lt with ⟨r', ⟨R', rfl, hR'_pos, F, hF_holo, hF_real⟩, hR_lt_R'⟩
@@ -639,7 +642,7 @@ theorem theorem_1_2b_from_holoStripHalfWidth_ereal (μ : Measure ℝ) (b : ℕ �
       hb_pos hmom_eq
     have hdiv_le : Real.pi / R' ≤ Real.pi / R :=
       div_le_div_of_nonneg_left Real.pi_pos.le hR_pos hR_lt_R'_real.le
-    exact le_trans hbd hdiv_le
+    exact le_trans hbd (EReal.coe_le_coe_iff.mpr hdiv_le)
   have hstrict : (2 * Real.pi / (β + 2 * κ) : ℝ) < 2 * Real.pi / β :=
     div_lt_div_of_pos_left (by positivity) hβ (by linarith)
   have hstrict_e : ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal) :=
@@ -649,30 +652,33 @@ theorem theorem_1_2b_from_holoStripHalfWidth_ereal (μ : Measure ℝ) (b : ℕ �
     rw [hval] at hrW_lb
     exact absurd (lt_of_lt_of_le (EReal.bot_lt_coe (β / 2 + κ)) hrW_lb) (lt_irrefl _)
   | top =>
-    have hL_le_0 : L ≤ 0 := by
-      have hfn : Tendsto (fun m : ℕ ↦ Real.pi / ((m : ℝ) + 1)) atTop (nhds 0) :=
-        tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+    have hL_le_0 : L ≤ (0 : EReal) := by
+      have hfn : Tendsto (fun m : ℕ ↦ ((Real.pi / ((m : ℝ) + 1) : ℝ) : EReal))
+          atTop (nhds ((0 : ℝ) : EReal)) :=
+        EReal.tendsto_coe.mpr
+          (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
       refine ge_of_tendsto hfn ?_
       filter_upwards with m
       have hm_pos : (0 : ℝ) < (m : ℝ) + 1 := by positivity
       exact hstep_R ((m : ℝ) + 1) hm_pos (by rw [hval]; exact EReal.coe_lt_top _)
     refine ⟨?_, ?_, hstrict_e⟩
     · simp only [piDivEReal, ↓reduceIte]
-      exact EReal.coe_le_coe_iff.mpr hL_le_0
+      exact hL_le_0
     · simp only [piDivEReal, ↓reduceIte]
       exact EReal.coe_le_coe_iff.mpr (by positivity)
   | coe rW =>
     rw [hval] at hrW_lb
     have hrW_ge : β / 2 + κ ≤ rW := EReal.coe_le_coe_iff.mp hrW_lb
     have hrW_pos : 0 < rW := by linarith
-    have hL_le_rW : L ≤ Real.pi / rW := by
+    have hL_le_rW : L ≤ ((Real.pi / rW : ℝ) : EReal) := by
       let seq : ℕ → ℝ := fun m ↦ rW - rW / ((m : ℝ) + 2)
       have hseq_tend : Tendsto seq atTop (nhds rW) := by
         have hdiv : Tendsto (fun m : ℕ ↦ rW / ((m : ℝ) + 2)) atTop (nhds 0) :=
           tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
         simpa [seq] using tendsto_const_nhds.sub hdiv
-      have hfn_tend : Tendsto (fun m : ℕ ↦ Real.pi / seq m) atTop (nhds (Real.pi / rW)) :=
-        (continuousAt_const.div continuousAt_id hrW_pos.ne').tendsto.comp hseq_tend
+      have hfn_tend : Tendsto (fun m : ℕ ↦ ((Real.pi / seq m : ℝ) : EReal))
+          atTop (nhds ((Real.pi / rW : ℝ) : EReal)) :=
+        EReal.tendsto_coe.mpr ((continuousAt_const.div continuousAt_id hrW_pos.ne').tendsto.comp hseq_tend)
       refine ge_of_tendsto hfn_tend ?_
       filter_upwards with m
       have hm2 : (2 : ℝ) ≤ (m : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) m]
@@ -690,13 +696,13 @@ theorem theorem_1_2b_from_holoStripHalfWidth_ereal (μ : Measure ℝ) (b : ℕ �
       exact div_le_div_of_nonneg_left Real.pi_pos.le hβκ_pos hrW_ge
     refine ⟨?_, ?_, hstrict_e⟩
     · simp only [piDivEReal, EReal.coe_ne_top, EReal.coe_ne_bot, EReal.toReal_coe, ↓reduceIte]
-      exact EReal.coe_le_coe_iff.mpr hL_le_rW
+      exact hL_le_rW
     · simp only [piDivEReal, EReal.coe_ne_top, EReal.coe_ne_bot, EReal.toReal_coe, ↓reduceIte]
       exact EReal.coe_le_coe_iff.mpr hmid
 
-/-- **Theorem 1.2(b) — Unconditional Finite `holoStripHalfWidth` Real-Valued Chain (Eq. 1.16)**:
-When `holoStripHalfWidth μ = (r_W : EReal)` is finite, extracts the exact real-valued chain
-`2 * liminf (b n / n) ≤ π / r_W ≤ 2π / (β + 2κ) < 2π / β` with zero `hF_deriv_all` hypothesis. -/
+/-- **Theorem 1.2(b) — Unconditional Finite `holoStripHalfWidth` Chain (Eq. 1.16)**:
+When `holoStripHalfWidth μ = (r_W : EReal)` is finite, extracts the exact chain with
+`EReal`-valued `Filter.liminf` (excluding `b_n / n → +∞`). -/
 theorem theorem_1_2b_from_holoStripHalfWidth_finite (μ : Measure ℝ) (b : ℕ → ℝ)
     {β κ r_W : ℝ} (hβ : 0 < β) (hκ : 0 < κ)
     (hrW_eq : holoStripHalfWidth μ = (r_W : EReal))
@@ -706,7 +712,8 @@ theorem theorem_1_2b_from_holoStripHalfWidth_finite (μ : Measure ℝ) (b : ℕ 
     (hmom_eq : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ∫ ω : ℝ, ω ^ (2 * n) ∂μ) :
-    2 * Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / r_W ∧
+    2 * Filter.liminf (fun k : ℕ ↦ ((b k / (k : ℝ) : ℝ) : EReal)) Filter.atTop ≤
+      ((Real.pi / r_W : ℝ) : EReal) ∧
     Real.pi / r_W ≤ 2 * Real.pi / (β + 2 * κ) ∧
     2 * Real.pi / (β + 2 * κ) < 2 * Real.pi / β := by
   have h := theorem_1_2b_from_holoStripHalfWidth_ereal μ b hβ hκ
