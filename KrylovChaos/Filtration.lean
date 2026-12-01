@@ -206,11 +206,20 @@ private lemma tanh_one_pos : 0 < Real.tanh 1 := by
     linarith
   exact div_pos hsinh (Real.cosh_pos 1)
 
-/-- **Theorem 1.1(b)** (Static Reduction of `λ_L ≤ 2 α`, Eq. 1.14):
+/-- **Theorem 1.1(b)** (Scalar Asymptotic Engine for Static Reduction of `λ_L ≤ 2 α`, Eq. 1.14):
 If for arbitrarily small `ε ∈ (0, 1)` there exists `c > 0` such that along
 `t_N = ((1 - ε)/lamL) ln N`, `c N^{1 - ε}` is bounded above by the static-reduction
 RHS `C₁ s_N + C₂ N^δ s_N^{1-δ} + 2 C₀ N⁻¹ + C₀² N⁻³` with `δ ∈ [0, 1)`, then
-`lamL ≤ 2 α`. -/
+`lamL ≤ 2 α`.
+
+*Note (intermediate wrapper)*: This lemma isolates the scalar asymptotic contradiction step
+and pre-assumes the combined truncation inequality `hH1`. For the final concrete
+operator-level Theorem 1.1(b) statements (which discharge `hH1` from the finite-volume
+Hamiltonian, Lanczos coefficients, filtration, and Lemma 4.2, and are locked in
+`comparator/Challenge.lean`), see
+`KrylovChaos.theorem_1_1b_family_concrete_qubit_bounded_s` and
+`KrylovChaos.theorem_1_1b_family_majorana_2n_normalized` in
+`KrylovChaos/HighTempSharpBounds.lean`. -/
 theorem theorem_1_1b_static_reduction
     {α lamL δ C₀ C₁ C₂ : ℝ} {r s₀ : ℕ}
     (hr : 1 ≤ r) (hα : 0 < α) (hlam : 0 < lamL) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)

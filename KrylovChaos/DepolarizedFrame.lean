@@ -194,9 +194,17 @@ theorem lemma_7_3_product_filtration_identity {N : ℕ} (c : (Fin N → Fin 4) �
     rw [hfilt, Finset.card_range]
   rw [hlhs, hrhs]
 
-/-- **Theorem 1.3(a)** (Global Quantum Reverse-Poincaré Inequality via Convex Averaging, Eq. 1.20):
+/-- **Theorem 1.3(a)** (Abstract Convex-Averaging Engine for Reverse-Poincaré, Eq. 1.20):
 Averaging Lemma 7.3(1)–(2) over any nonnegative product mixture weights `w : ι → ℝ` yields
-`Q̃_W ≤ ∑_x ‖S_x(A)‖_W² ≤ 9 Q_W`. -/
+`Q̃_W ≤ ∑_x ‖S_x(A)‖_W² ≤ 9 Q_W`.
+
+*Note (intermediate wrapper)*: This lemma isolates the abstract convex-averaging step over
+arbitrary weights `w`. For the final concrete operator-level high-temperature reverse-Poincaré
+theorems (which construct the positive product-state mixture via the depolarized 2-design
+cluster expansion and are locked in `comparator/Challenge.lean`), see
+`KrylovChaos.theorem_1_3a_high_temp_reverse_poincare_concrete` in
+`KrylovChaos/MultiSiteConditioningAndPolymers.lean` and
+`KrylovChaos.theorem_1_3a_concrete_high_temp` in `KrylovChaos/HighTempSharpBounds.lean`. -/
 theorem theorem_1_3a_reverse_poincare {N : ℕ} {ι : Type*} [Fintype ι]
     (w : ι → ℝ) (hw : ∀ s, 0 ≤ w s)
     (sxSq projProdSq filtBetaSq : ι → Fin N → ℝ)
@@ -275,10 +283,16 @@ theorem theorem_1_3b_constants {r : ℕ} {β Jsite : ℝ}
     linarith
   exact ⟨h1, h2, by norm_num⟩
 
-/-- **Theorem 1.3(c)** (High-Temperature MSS Lyapunov Exponent Bound, Eq. 1.24):
+/-- **Theorem 1.3(c)** (Scalar Asymptotic Engine for High-Temperature MSS Lyapunov Bound, Eq. 1.24):
 If for arbitrarily small `ε ∈ (0, 1/2)` there exist `c > 0` and `N₁` such that for all `N ≥ N₁`,
 `c N^{1 - ε} ≤ A N^{ρ (1 - ε)} + B √(N · N^{ρ (1 - ε)}) + C √N` (where `ρ = 2 α / λ_L`),
-then `λ_L ≤ 2 α`. -/
+then `λ_L ≤ 2 α`.
+
+*Note (intermediate wrapper)*: This lemma isolates the scalar exponent contradiction step.
+For the final concrete operator-level Theorem 1.3(c) (covering both the Wightman and MSS
+scrambling-time `sSup` Lyapunov exponents and the full chain
+`≤ 2 α ≤ 2π / (β + 2κ) < 2π / β`, locked in `comparator/Challenge.lean`), see
+`KrylovChaos.theorem_1_3c_unified_complete` in `KrylovChaos/AuditRemediation.lean`. -/
 theorem theorem_1_3c_mss_lyapunov_bound {α lamL A B C : ℝ}
     (hα : 0 < α) (hlam : 0 < lamL) (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C)
     (hH : ∀ ε₀ > 0, ∃ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∃ c > 0, ∃ N₁ : ℕ,

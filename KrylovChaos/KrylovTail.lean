@@ -22,11 +22,10 @@ Formalizes:
 
 namespace KrylovChaos
 
-/-- Characteristic curve `u(t) = tanh(θ₀/4) e^{-2αt}`. -/
+/-- Characteristic curve `θ(t) = 2 ln((1 + u(t))/(1 - u(t)))` where `u(t) = tanh(θ₀/4) e^{-2αt}`. -/
 noncomputable def charU (α θ₀ t : ℝ) : ℝ :=
   Real.tanh (θ₀ / 4) * Real.exp (-2 * α * t)
 
-/-- Characteristic curve `θ(t) = 2 ln((1 + u(t))/(1 - u(t)))` solving Eq. (3.1). -/
 noncomputable def charTheta (α θ₀ t : ℝ) : ℝ :=
   2 * Real.log ((1 + charU α θ₀ t) / (1 - charU α θ₀ t))
 
@@ -148,10 +147,10 @@ theorem hasDerivAt_charTheta {α θ₀ t : ℝ} (hα : 0 < α) (hθ₀ : 0 < θ�
   have hnum : HasDerivAt (fun s ↦ 1 + charU α θ₀ s) (-2 * α * u) t := by
     simpa using hdu.const_add 1
   have hden : HasDerivAt (fun s ↦ 1 - charU α θ₀ s) (2 * α * u) t := by
-    simpa using (hasDerivAt_const t (1 : ℝ)).fun_sub hdu
+    simpa using (hasDerivAt_const t (1 : ℝ)).sub hdu
   have hquot : HasDerivAt (fun s ↦ (1 + charU α θ₀ s) / (1 - charU α θ₀ s))
       (((-2 * α * u) * (1 - u) - (1 + u) * (2 * α * u)) / (1 - u) ^ 2) t :=
-    hnum.fun_div hden h1mu.ne'
+    hnum.div hden h1mu.ne'
   have hlog : HasDerivAt (fun s ↦ Real.log ((1 + charU α θ₀ s) / (1 - charU α θ₀ s)))
       ((((-2 * α * u) * (1 - u) - (1 + u) * (2 * α * u)) / (1 - u) ^ 2) /
         ((1 + u) / (1 - u))) t :=
@@ -243,6 +242,7 @@ theorem lemma_3_1_finite_chain_mgf {Nmax : ℕ} {α γ θ₀ : ℝ}
     Real.exp ((1 / 2 + γ / α) * (θ₀ - charTheta α θ₀ t)) ≤
       Real.exp ((1 / 2 + γ / α) * θ₀) := by
   have hunit := finite_chain_unitarity b φ hb0 hbN hode hinit
+  -- Define G(s) = finiteMGF Nmax φ (charTheta α θ₀ s) s
   let G : ℝ → ℝ := fun s ↦ finiteMGF Nmax φ (charTheta α θ₀ s) s
   let H : ℝ → ℝ := fun s ↦ Real.log (G s) + (1 / 2 + γ / α) * (charTheta α θ₀ s - θ₀)
   let G' : ℝ → ℝ := fun s ↦
@@ -278,6 +278,7 @@ theorem lemma_3_1_finite_chain_mgf {Nmax : ℕ} {α γ θ₀ : ℝ}
       simpa using (hode n hnle s).fun_pow 2
     convert hexp.fun_mul hsq using 1
     ring
+  -- Key differential inequality: G'(s) ≤ 2 (α + 2 γ) sinh(θ(s)/2) G(s)
   have hdiff_ineq : ∀ s ≥ 0, G' s ≤ 2 * (α + 2 * γ) * Real.sinh (charTheta α θ₀ s / 2) * G s := by
     intro s hs
     simp only [G']
@@ -285,6 +286,7 @@ theorem lemma_3_1_finite_chain_mgf {Nmax : ℕ} {α γ θ₀ : ℝ}
     have hθpos : 0 < θ := charTheta_pos hα hθ₀ hs
     have hsinh_pos : 0 < Real.sinh (θ / 2) := sinh_pos_of_pos (by linarith)
     rw [Finset.sum_add_distrib]
+    -- Re-index the time-derivative part:
     have htime_eq :
         ∑ n ∈ Finset.range (Nmax + 1),
           Real.exp (θ * (n : ℝ)) * (2 * φ n s * (b n * φ (n - 1) s - b (n + 1) * φ (n + 1) s)) =
@@ -311,6 +313,7 @@ theorem lemma_3_1_finite_chain_mgf {Nmax : ℕ} {α γ θ₀ : ℝ}
       apply Finset.sum_congr rfl
       intro k _; ring
     rw [htime_eq]
+    -- Bound each term using AM-GM: 2 u v ≤ u² + v²
     have hterm_le : ∀ k ∈ Finset.range Nmax,
         2 * b (k + 1) * φ (k + 1) s * φ k s *
             (Real.exp (θ * ((k + 1 : ℕ) : ℝ)) - Real.exp (θ * (k : ℝ))) ≤
@@ -322,6 +325,7 @@ theorem lemma_3_1_finite_chain_mgf {Nmax : ℕ} {α γ θ₀ : ℝ}
       have hkN : k + 1 ≤ Nmax := Nat.succ_le_of_lt (Finset.mem_range.mp hk)
       have hbk_nn : 0 ≤ b (k + 1) := hb_nn (k + 1) hk1 hkN
       have hbk_le : b (k + 1) ≤ α * ((k + 1 : ℕ) : ℝ) + γ := hb_lin (k + 1) hk1 hkN
+      -- Factor e^{θ(k+1)} - e^{θk} = 2 sinh(θ/2) e^{θ(k+1)/2} e^{θk/2}
       have hexp_diff :
           Real.exp (θ * ((k + 1 : ℕ) : ℝ)) - Real.exp (θ * (k : ℝ)) =
           2 * Real.sinh (θ / 2) * Real.exp (θ * ((k + 1 : ℕ) : ℝ) / 2) *
@@ -360,6 +364,7 @@ theorem lemma_3_1_finite_chain_mgf {Nmax : ℕ} {α γ θ₀ : ℝ}
     have hsum_le := Finset.sum_le_sum hterm_le
     have hGs_eq : G s = ∑ n ∈ Finset.range (Nmax + 1), Real.exp (θ * (n : ℝ)) * (φ n s) ^ 2 := by
       simp only [G, finiteMGF, ← hθ_def]
+    -- Split the RHS sum into the two pieces and compare with G'(θ) and G
     have hsplit_rhs :
         ∑ k ∈ Finset.range Nmax,
           2 * Real.sinh (θ / 2) * (α * ((k + 1 : ℕ) : ℝ) + γ) *
@@ -507,7 +512,9 @@ theorem charTheta_ge_four_tanh {α θ₀ t : ℝ} (hα : 0 < α) (hθ₀ : 0 < �
   unfold charU at h
   linarith
 
-/-- **Theorem 1.1(a)** (Finite-Chain Exponential Tail Bound, Eq. 1.12). -/
+/-- **Theorem 1.1(a)** (Finite-Chain Exponential Tail Bound, Eq. 1.12):
+For any finite Krylov chain with `0 ≤ b_n ≤ α n + γ`,
+`∑_{m=n}^{Nmax} φ_m(t)² ≤ exp((1/2 + γ/α) θ₀) exp(-4 tanh(θ₀/4) n e^{-2αt})`. -/
 theorem theorem_1_1a_finite_tail {Nmax : ℕ} {α γ θ₀ : ℝ}
     (b : ℕ → ℝ) (φ : ℕ → ℝ → ℝ)
     (hα : 0 < α) (hγ : 0 ≤ γ) (hθ₀ : 0 < θ₀)
@@ -561,7 +568,8 @@ theorem theorem_1_1a_finite_tail {Nmax : ℕ} {α γ θ₀ : ℝ}
           Real.exp (-4 * Real.tanh (θ₀ / 4) * (n : ℝ) * Real.exp (-2 * α * t)) :=
         mul_le_mul hG hexp_le (Real.exp_pos _).le (Real.exp_pos _).le
 
-/-- **Theorem 1.1(a)** (Finite-Chain Krylov Complexity Bound, Eq. 1.13). -/
+/-- **Theorem 1.1(a)** (Finite-Chain Krylov Complexity Bound, Eq. 1.13):
+`K_{Nmax}(t) ≤ (exp((1/2 + γ/α) θ₀) / (4 e tanh(θ₀/4))) e^{2αt}`. -/
 theorem theorem_1_1a_finite_complexity {Nmax : ℕ} {α γ θ₀ : ℝ}
     (b : ℕ → ℝ) (φ : ℕ → ℝ → ℝ)
     (hα : 0 < α) (hγ : 0 ≤ γ) (hθ₀ : 0 < θ₀)
@@ -607,7 +615,11 @@ theorem theorem_1_1a_finite_complexity {Nmax : ℕ} {α γ θ₀ : ℝ}
         rw [show -2 * α * t = -(2 * α * t) by ring, Real.exp_neg]
         field_simp [htanh_pos.ne', (Real.exp_pos 1).ne', (Real.exp_pos (2 * α * t)).ne']
 
-/-- **Theorem 1.1(a)** (Infinite-Chain Fatou Transfer, Eq. 3.5). -/
+/-- **Theorem 1.1(a)** (Infinite-Chain Fatou Transfer, Eq. 3.5):
+If `φ_m(t)²` is the pointwise limit of finite-truncation probabilities `(φ^{(Nmax)}_m(t))²`
+satisfying Lemma 3.1 uniformly in `Nmax`, then every finite partial sum of the infinite-chain
+MGF is bounded by `exp((1/2 + γ/α) θ₀)`, yielding the infinite-chain tail (1.12) and
+complexity (1.13) bounds. -/
 theorem theorem_1_1a_infinite_fatou_partial {α γ θ₀ : ℝ}
     (φ : ℕ → ℝ → ℝ) (φN : ℕ → ℕ → ℝ → ℝ)
     (hα : 0 < α) (hγ : 0 ≤ γ) (hθ₀ : 0 < θ₀)
@@ -642,7 +654,16 @@ theorem theorem_1_1a_infinite_fatou_partial {α γ θ₀ : ℝ}
       _ ≤ Real.exp ((1 / 2 + γ / α) * θ₀) := hbound Nmax (by omega)
   exact le_of_tendsto htend hev
 
-/-- Infinite-chain exponential tail bound (Eq. 1.12) and Krylov complexity bound (Eq. 1.13). -/
+/-- Infinite-chain exponential tail bound (Eq. 1.12) and Krylov complexity bound (Eq. 1.13)
+from the Fatou partial-sum bound.
+
+*Note (intermediate wrapper)*: This lemma takes the partial-sum MGF bound `hfatou` as an
+input hypothesis. For the concrete versions that discharge `hfatou` directly from
+finite-chain Krylov ODE solutions and pointwise convergence (and from the infinite-chain
+Lanczos ODE), see `KrylovChaos.theorem_1_1a_infinite_from_finite_chain` in
+`KrylovChaos/TightenedTheoremPackaging.lean` and
+`KrylovChaos.theorem_1_1a_infinite_tail_and_complexity_from_ode` in
+`KrylovChaos/ConcreteLanczosAndODE.lean`. -/
 theorem theorem_1_1a_infinite_tail_and_complexity {α γ θ₀ : ℝ}
     (φ : ℕ → ℝ → ℝ) (hα : 0 < α) (hγ : 0 ≤ γ) (hθ₀ : 0 < θ₀)
     (t : ℝ) (ht : 0 ≤ t)

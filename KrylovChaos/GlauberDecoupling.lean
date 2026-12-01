@@ -207,9 +207,15 @@ theorem prop_6_4_variational_opt {S₀ C₀ Λ N : ℝ}
     nlinarith [hsqS]
   exact ⟨hlam_pos, hlam_le, hval⟩
 
-/-- **Proposition 6.4(2)** (Cross-Term Cauchy–Schwarz Decoupling, Eq. 6.8):
+/-- **Proposition 6.4(2)** (Algebraic Cross-Term Cauchy–Schwarz Engine, Eq. 6.8):
 If `S_β = I + II + III`, `|III| ≤ C₂ √N`, `|II| ≤ 2 √I √(B_avg + III)`, and
-`B_avg + |III| ≤ c_B N`, then `S_β ≤ I + (2 √c_B) √(N I) + C₂ √N`. -/
+`B_avg + |III| ≤ c_B N`, then `S_β ≤ I + (2 √c_B) √(N I) + C₂ √N`.
+
+*Note (intermediate wrapper)*: This lemma isolates the scalar Cauchy–Schwarz algebraic
+combination step. For the final concrete matrix-level Proposition 6.4(2) (which constructs
+the three-term decomposition, Donsker–Varadhan variational bound, and entropic decoupling
+directly from the Gibbs state and operator `A`, and is locked in `comparator/Challenge.lean`),
+see `KrylovChaos.prop_6_4_part2_extended` in `KrylovChaos/HighTempSharpBounds.lean`. -/
 theorem prop_6_4_decoupling_combine {Sβ I II III Bavg C₂ cB N : ℝ}
     (hI : 0 ≤ I) (hN : 0 ≤ N) (hcB : 0 ≤ cB)
     (hdecomp : Sβ = I + II + III)
