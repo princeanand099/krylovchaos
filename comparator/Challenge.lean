@@ -227,8 +227,10 @@ theorem theorem_1_2c_thermo_limit_otoc_strip_three_way {r sW sV : ℕ} (hr : 2 �
         {z : ℂ | |z.im| < S} ∧
       (∀ (t τ : ℝ), |τ| < S →
         ‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ ≤
-          min (C_V ^ 2 * Filter.liminf (fun N ↦ concreteWightmanNormAtShift (hH N) β (W N) τ 0) Filter.atTop)
-            (min (C_W ^ 2 * Filter.liminf (fun N ↦ concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0) Filter.atTop)
+          min (Filter.liminf (fun N ↦ (opNorm (V N)) ^ 2 *
+                concreteWightmanNormAtShift (hH N) β (W N) τ 0) Filter.atTop)
+            (min (Filter.liminf (fun N ↦ (opNorm (W N)) ^ 2 *
+                  concreteWightmanNormAtShift (hH N) β (V N) τ 0) Filter.atTop)
               (Filter.liminf (fun N ↦ concreteTimeOrderedT (hH N) β (W N) (V N) t τ) Filter.atTop))) := by
   sorry
 

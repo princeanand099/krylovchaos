@@ -315,8 +315,10 @@ theorem theorem_1_2c_thermo_limit_otoc_strip_three_way {r sW sV : ℕ} (hr : 2 �
         {z : ℂ | |z.im| < S} ∧
       (∀ (t τ : ℝ), |τ| < S →
         ‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ ≤
-          min (C_V ^ 2 * Filter.liminf (fun N ↦ concreteWightmanNormAtShift (hH N) β (W N) τ 0) atTop)
-            (min (C_W ^ 2 * Filter.liminf (fun N ↦ concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0) atTop)
+          min (Filter.liminf (fun N ↦ (opNorm (V N)) ^ 2 *
+                concreteWightmanNormAtShift (hH N) β (W N) τ 0) atTop)
+            (min (Filter.liminf (fun N ↦ (opNorm (W N)) ^ 2 *
+                  concreteWightmanNormAtShift (hH N) β (V N) τ 0) atTop)
               (Filter.liminf (fun N ↦ concreteTimeOrderedT (hH N) β (W N) (V N) t τ) atTop))) := by
   intro κ S
   have hκ_pos : 0 < κ := by
@@ -406,13 +408,79 @@ theorem theorem_1_2c_thermo_limit_otoc_strip_three_way {r sW sV : ℕ} (hr : 2 �
         (gibbsWightmanNormSq_nonneg _ _) (sq_nonneg C_V))
     · rw [Set.not_nonempty_iff_eq_empty] at hKne
       exact ⟨0, fun _ z hz ↦ absurd (hKne ▸ hz) (Set.notMem_empty z)⟩
-  exact theorem_1_2c_general_otoc_strip_three_way hS_pos hCW hCV
-    (fun N ↦ ∑ X ∈ E N, h N X) W V hH hWherm hVherm hW_norm hV_norm hcomp_bdd
-    (fun τ hτ ↦ by rcases hshiftW_unif |τ| (abs_nonneg τ) hτ with ⟨B, _, hB⟩; exact ⟨B, fun N ↦ hB N τ le_rfl⟩)
-    (fun τ hτ ↦ by
-      rcases hshiftV_unif |τ| (abs_nonneg τ) hτ with ⟨B, _, hB⟩
-      exact ⟨B, fun N ↦ hB N (-τ) (by simpa [abs_neg] using le_rfl)⟩)
-    F_real hreal_lim
+  rcases vitali_montel_strip_extension hS_pos
+      (fun N z ↦ concreteOTOC (hH N) β (W N) (V N) z) F_real
+      (fun N ↦ (differentiable_concreteOTOC (hH N) β (W N) (V N)).differentiableOn)
+      hcomp_bdd hreal_lim with ⟨F, hF_holo, hF_unif, hF_real⟩
+  have hneg_tau : ∀ (N : ℕ) (τ : ℝ),
+      concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0 =
+        concreteWightmanNormAtShift (hH N) β (V N) τ 0 := by
+    intro N τ
+    rw [concreteWightmanNormAtShift_eq_spectralMeasure (hH N) (hVherm N) β (-τ),
+      concreteWightmanNormAtShift_eq_spectralMeasure (hH N) (hVherm N) β τ,
+      integral_concreteWightmanSpectralMeasure, integral_concreteWightmanSpectralMeasure]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+    have hsymm : wightmanSpectralWeight (hH N) β (V N) b a =
+        wightmanSpectralWeight (hH N) β (V N) a b := by
+      unfold wightmanSpectralWeight
+      dsimp only
+      set U : QubitOp N := ((hH N).eigenvectorUnitary : QubitOp N)
+      have hBh : (Uᴴ * V N * U)ᴴ = Uᴴ * V N * U := by
+        rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+          (hVherm N).eq, Matrix.mul_assoc]
+      have hentry : (Uᴴ * V N * U) b a = star ((Uᴴ * V N * U) a b) := by
+        have := congr_fun (congr_fun hBh b) a
+        simpa [Matrix.conjTranspose_apply] using this.symm
+      rw [hentry, norm_star, add_comm ((hH N).eigenvalues b) ((hH N).eigenvalues a)]
+    have hexp : -2 * -τ * ((hH N).eigenvalues b - (hH N).eigenvalues a) =
+        -2 * τ * ((hH N).eigenvalues a - (hH N).eigenvalues b) := by ring
+    rw [hsymm, hexp]
+  refine ⟨F, hF_holo, hF_real, hF_unif, fun t τ hτ ↦ ?_⟩
+  set z : ℂ := (t : ℂ) + Complex.I * (τ : ℂ)
+  have hz_mem : z ∈ {w : ℂ | |w.im| < S} := by
+    simp only [Set.mem_setOf_eq, z, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+      Complex.I_re, Complex.I_im, Complex.ofReal_re, zero_mul, one_mul, add_zero, zero_add]
+    exact hτ
+  have htend_z : Tendsto (fun N ↦ ‖concreteOTOC (hH N) β (W N) (V N) z‖) atTop (nhds ‖F z‖) :=
+    (hF_unif.tendsto_at hz_mem).norm
+  rcases hshiftW_unif |τ| (abs_nonneg τ) hτ with ⟨BW, _, hBW⟩
+  rcases hshiftV_unif |τ| (abs_nonneg τ) hτ with ⟨BV, _, hBV⟩
+  have h1 : ‖F z‖ ≤ Filter.liminf (fun N ↦ (opNorm (V N)) ^ 2 *
+      concreteWightmanNormAtShift (hH N) β (W N) τ 0) atTop := by
+    rw [← htend_z.liminf_eq]
+    have hbdd : Filter.IsBoundedUnder (· ≤ ·) atTop
+        (fun N ↦ (opNorm (V N)) ^ 2 * concreteWightmanNormAtShift (hH N) β (W N) τ 0) :=
+      ⟨C_V ^ 2 * BW, Filter.eventually_map.mpr (Eventually.of_forall fun N ↦ by
+        have hVsq : (opNorm (V N)) ^ 2 ≤ C_V ^ 2 := by nlinarith [opNorm_nonneg (V N), hV_norm N]
+        exact mul_le_mul hVsq (hBW N τ le_rfl) (gibbsWightmanNormSq_nonneg _ _) (sq_nonneg C_V))⟩
+    refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ ?_)
+      htend_z.isBoundedUnder_ge hbdd.isCoboundedUnder_ge
+    exact (concreteOTOC_three_way_eq_1_17 (hH N) (hWherm N) (hVherm N) β t τ).1
+  have h2 : ‖F z‖ ≤ Filter.liminf (fun N ↦ (opNorm (W N)) ^ 2 *
+      concreteWightmanNormAtShift (hH N) β (V N) τ 0) atTop := by
+    rw [← htend_z.liminf_eq]
+    have hbdd : Filter.IsBoundedUnder (· ≤ ·) atTop
+        (fun N ↦ (opNorm (W N)) ^ 2 * concreteWightmanNormAtShift (hH N) β (V N) τ 0) :=
+      ⟨C_W ^ 2 * BV, Filter.eventually_map.mpr (Eventually.of_forall fun N ↦ by
+        have hWsq : (opNorm (W N)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W N), hW_norm N]
+        exact mul_le_mul hWsq (hBV N τ le_rfl) (gibbsWightmanNormSq_nonneg _ _) (sq_nonneg C_W))⟩
+    refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ ?_)
+      htend_z.isBoundedUnder_ge hbdd.isCoboundedUnder_ge
+    have h3 := (concreteOTOC_three_way_eq_1_17 (hH N) (hWherm N) (hVherm N) β t τ).2.1
+    rwa [hneg_tau N τ] at h3
+  have h3 : ‖F z‖ ≤ Filter.liminf (fun N ↦ concreteTimeOrderedT (hH N) β (W N) (V N) t τ) atTop := by
+    rw [← htend_z.liminf_eq]
+    have hbdd : Filter.IsBoundedUnder (· ≤ ·) atTop
+        (fun N ↦ concreteTimeOrderedT (hH N) β (W N) (V N) t τ) :=
+      ⟨C_V ^ 2 * BW, Filter.eventually_map.mpr (Eventually.of_forall fun N ↦ by
+        have hTle := concreteTimeOrderedT_le_opNorm_sq_mul_shift (hH N) (hWherm N) (hVherm N) β t τ
+        have hVsq : (opNorm (V N)) ^ 2 ≤ C_V ^ 2 := by nlinarith [opNorm_nonneg (V N), hV_norm N]
+        exact le_trans hTle (mul_le_mul hVsq (hBW N τ le_rfl) (gibbsWightmanNormSq_nonneg _ _) (sq_nonneg C_V)))⟩
+    refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ ?_)
+      htend_z.isBoundedUnder_ge hbdd.isCoboundedUnder_ge
+    exact concreteOTOC_norm_le_timeOrderedT (hH N) (hWherm N) (hVherm N) β t τ
+  exact le_min h1 (le_min h2 h3)
 
 end ThreeWayOTOCStrip
 
