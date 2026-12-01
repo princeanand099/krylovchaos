@@ -14,11 +14,10 @@ import KrylovChaos.Section9EndToEnd
 This module provides:
 1. **Theorem 1.2(a)** literal exponential spectral-measure integrability and exact Eq. (1.15)
    bound `∫ ω, exp((β/2 + κ') |ω|) ∂μ ≤ 2 C_W² (1 - κ'/κ)^{-s_W/(r-1)}`.
-2. **Theorem 1.2(b)** convergent-rate specialization (`Tendsto (b n / n) atTop (nhds α)`),
-   including `EReal` (`r_W = ⊤`) and concrete qubit family packaging.
+2. **Theorem 1.2(b)** convergent-rate specialization (`Tendsto (b n / n) atTop (nhds α)`).
 3. **Theorem 1.2(c)** one-sided and combined `EReal` holomorphic OTOC strip extensions on
-   `S_OTOC = (1/2) max(r_W, r_V) ≥ β/4 + κ/2`, including the uniform 3-way `EReal`
-   `Filter.liminf` Eq. (1.17) bound throughout `S_OTOC` and `holoStripHalfWidth` wiring.
+   `S_OTOC = (1/2) max(r_W, r_V) ≥ β/4 + κ/2`, including the thermodynamic-limit Eq. (1.17)
+   dominance inequalities throughout `S_OTOC` and `holoStripHalfWidth` wiring.
 4. **Proposition 9.1(1)** infinite-volume entireness (`Differentiable ℂ` and
    `holoStripHalfWidth μ_σ = ⊤` for any finite measure `μ` and `σ > 0`), normalized
    geometric-mean bound with `C' = μ(ℝ) / μ_σ(ℝ)`, and real-valuedness of
@@ -206,7 +205,12 @@ theorem theorem_1_2b_convergent_rate_chain (μ : Measure ℝ) (b : ℕ → ℝ)
     Real.pi / r_W ≤ 2 * Real.pi / (β + 2 * κ) ∧
     2 * Real.pi / (β + 2 * κ) < 2 * Real.pi / β := by
   have h := theorem_1_2b_from_holoStripHalfWidth_finite μ b hβ hκ hrW_eq hrW_lb hr₀ hb_pos hmom_eq
-  rw [hlim.liminf_eq] at h
+  have hlim_e : Filter.liminf (fun k : ℕ ↦ ((b k / (k : ℝ) : ℝ) : EReal)) Filter.atTop = (α : EReal) :=
+    (EReal.tendsto_coe.mpr hlim).liminf_eq
+  rw [hlim_e] at h
+  have h2e : (2 : EReal) * (α : EReal) = ((2 * α : ℝ) : EReal) := by
+    change ((2 : ℝ) : EReal) * (α : EReal) = _; rw [← EReal.coe_mul]
+  rw [h2e, EReal.coe_le_coe_iff] at h
   exact h
 
 /-- **Theorem 1.2(b) — Convergent Rate Specialization (`EReal`, including `r_W = ⊤`)**:
@@ -225,7 +229,13 @@ theorem theorem_1_2b_convergent_rate_chain_ereal (μ : Measure ℝ) (b : ℕ →
     piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) ∧
     ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal) := by
   have h := theorem_1_2b_from_holoStripHalfWidth_ereal μ b hβ hκ hrW_lb hr₀ hb_pos hmom_eq
-  rw [hlim.liminf_eq] at h
+  have hlim_e : Filter.liminf (fun k : ℕ ↦ ((b k / (k : ℝ) : ℝ) : EReal)) Filter.atTop = (α : EReal) :=
+    (EReal.tendsto_coe.mpr hlim).liminf_eq
+  dsimp only at h
+  rw [hlim_e] at h
+  have h2e : (2 : EReal) * (α : EReal) = ((2 * α : ℝ) : EReal) := by
+    change ((2 : ℝ) : EReal) * (α : EReal) = _; rw [← EReal.coe_mul]
+  rw [h2e] at h
   exact h
 
 /-- **Theorem 1.2(b) — Concrete Qubit Family End-to-End Rate Bound (`EReal`)**:
@@ -252,8 +262,8 @@ theorem theorem_1_2b_concrete_qubit_family_rate_bound {r sW : ℕ} (hr : 2 ≤ r
       (fun N ↦ lanczosCoeff (concreteGibbsData (hH N) β) (∑ X ∈ E N, h N X) (W N) k)
       atTop (nhds (b_inf k))) :
     let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
-    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b_inf k / (k : ℝ)) atTop
-    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    let L : EReal := 2 * Filter.liminf (fun k : ℕ ↦ ((b_inf k / (k : ℝ) : ℝ) : EReal)) Filter.atTop
+    (L ≤ piDivEReal (holoStripHalfWidth μ)) ∧
     (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
     (((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
   intro κ
@@ -561,13 +571,33 @@ theorem theorem_1_2c_one_sided_V_strip {β C_W : ℝ} {S_V : EReal}
     have hR_pos : 0 < R := lt_of_le_of_lt (abs_nonneg _) hR_gt
     exact (hsub R hR_pos hR_lt).2.2 t τ hR_gt
 
+private lemma concreteWightmanNormAtShift_neg_tau_aux {N : ℕ} {H W : QubitOp N}
+    (hH : H.IsHermitian) (hW : W.IsHermitian) (β τ : ℝ) :
+    concreteWightmanNormAtShift hH β W (-τ) 0 = concreteWightmanNormAtShift hH β W τ 0 := by
+  rw [concreteWightmanNormAtShift_eq_spectralMeasure hH hW β (-τ),
+    concreteWightmanNormAtShift_eq_spectralMeasure hH hW β τ,
+    integral_concreteWightmanSpectralMeasure, integral_concreteWightmanSpectralMeasure]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+  have hsymm : wightmanSpectralWeight hH β W b a = wightmanSpectralWeight hH β W a b := by
+    unfold wightmanSpectralWeight
+    dsimp only
+    set U : QubitOp N := (hH.eigenvectorUnitary : QubitOp N)
+    have hBh : (Uᴴ * W * U)ᴴ = Uᴴ * W * U := by
+      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+        hW.eq, Matrix.mul_assoc]
+    have hentry : (Uᴴ * W * U) b a = star ((Uᴴ * W * U) a b) := by
+      have := congr_fun (congr_fun hBh b) a
+      simpa [Matrix.conjTranspose_apply] using this.symm
+    rw [hentry, norm_star, add_comm (hH.eigenvalues b) (hH.eigenvalues a)]
+  have hexp : -2 * -τ * (hH.eigenvalues b - hH.eigenvalues a) =
+      -2 * τ * (hH.eigenvalues a - hH.eigenvalues b) := by ring
+  rw [hsymm, hexp]
+
 /-- **Theorem 1.2(c) — Complete `S_OTOC = (1/2) max(r_W, r_V)` Strip Analyticity & Eq. (1.17)**:
-Wired to `r_W = holoStripHalfWidth μ_W` and `r_V = holoStripHalfWidth μ_V` (`EReal`), proving:
-1. `((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC := halfEReal (max r_W r_V)`.
-2. `F` extends holomorphically to `stripEReal S_OTOC` with `TendstoLocallyUniformlyOn` and
-   `F t = F_real t`.
-3. Uniformly throughout `stripEReal S_OTOC`, `F(t + i τ)` obeys the full 3-way `EReal` `Filter.liminf`
-   Eq. (1.17) bound against `C_V² C_W(τ)`, `C_W² C_V(-τ)`, and `T_{τ,N}(t)`. -/
+Wired to `r_W = holoStripHalfWidth μ_W` and `r_V = holoStripHalfWidth μ_V` (`EReal`) along an
+arbitrary subsequence `φ : ℕ → ℕ` with disjunctive ("respectively") uniform strip control and
+operator norms kept inside the `EReal` `liminf` (Eq. 1.17). -/
 theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     {Jsite β C_W C_V : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W) (hCV : 0 ≤ C_V)
     (E : (N : ℕ) → Finset (Finset (Fin N)))
@@ -589,28 +619,33 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     (hweakV : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
       Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (V N)))
         atTop (nhds (∫ ω, f ω ∂μ_V)))
-    (hshiftW_unif : ∀ R : ℝ, 0 < R → (R : EReal) < halfEReal (holoStripHalfWidth μ_W) →
-      ∃ B : ℝ, ∀ N, ∀ τ : ℝ, |τ| ≤ R → concreteWightmanNormAtShift (hH N) β (W N) τ 0 ≤ B)
-    (hshiftV_unif : ∀ R : ℝ, 0 < R → (R : EReal) < halfEReal (holoStripHalfWidth μ_V) →
-      ∃ B : ℝ, ∀ N, ∀ τ : ℝ, |τ| ≤ R → concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0 ≤ B)
+    (φ : ℕ → ℕ)
+    (hshift_unif : ∀ R : ℝ, 0 < R →
+      (R : EReal) < halfEReal (max (holoStripHalfWidth μ_W) (holoStripHalfWidth μ_V)) →
+      (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
+        concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 ≤ B) ∨
+      (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
+        concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 ≤ B))
     (F_real : ℝ → ℂ)
-    (hreal_lim : ∀ t : ℝ, Tendsto (fun N ↦ concreteOTOC (hH N) β (W N) (V N) (t : ℂ))
+    (hreal_lim : ∀ t : ℝ, Tendsto (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) (t : ℂ))
       atTop (nhds (F_real t))) :
     let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
     let rW : EReal := holoStripHalfWidth μ_W
     let rV : EReal := holoStripHalfWidth μ_V
     let S_OTOC : EReal := halfEReal (max rW rV)
-    let F : ℂ → ℂ := fun z ↦ limUnder atTop (fun N ↦ concreteOTOC (hH N) β (W N) (V N) z)
+    let F : ℂ → ℂ := fun z ↦ limUnder atTop (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z)
     ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC ∧
     DifferentiableOn ℂ F (stripEReal S_OTOC) ∧
     (∀ t : ℝ, F (t : ℂ) = F_real t) ∧
-    TendstoLocallyUniformlyOn (fun N z ↦ concreteOTOC (hH N) β (W N) (V N) z) F atTop
+    TendstoLocallyUniformlyOn (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F atTop
       (stripEReal S_OTOC) ∧
     (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < S_OTOC →
       ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) ≤
-        min (Filter.liminf (fun N ↦ ((C_V ^ 2 * concreteWightmanNormAtShift (hH N) β (W N) τ 0 : ℝ) : EReal)) atTop)
-          (min (Filter.liminf (fun N ↦ ((C_W ^ 2 * concreteWightmanNormAtShift (hH N) β (V N) (-τ) 0 : ℝ) : EReal)) atTop)
-            (Filter.liminf (fun N ↦ ((concreteTimeOrderedT (hH N) β (W N) (V N) t τ : ℝ) : EReal)) atTop))) := by
+        min (Filter.liminf (fun k ↦ (((opNorm (V (φ k))) ^ 2 *
+              concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 : ℝ) : EReal)) atTop)
+          (min (Filter.liminf (fun k ↦ (((opNorm (W (φ k))) ^ 2 *
+                concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 : ℝ) : EReal)) atTop)
+            (Filter.liminf (fun k ↦ ((concreteTimeOrderedT (hH (φ k)) β (W (φ k)) (V (φ k)) t τ : ℝ) : EReal)) atTop))) := by
   intro κ rW rV S_OTOC F
   have hκ_pos : 0 < κ := by
     dsimp only [κ]
@@ -619,66 +654,103 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
   have hrW_ge : ((β / 2 + κ : ℝ) : EReal) ≤ rW :=
     (theorem_1_2a_concrete_family_holoStrip hr hJ hβ hCW E hcard h hsupp hH hsite
       U_W hUW W hWherm hW hW_norm μ_W hweakW).2
-  have hrV_ge : ((β / 2 + κ : ℝ) : EReal) ≤ rV :=
-    (theorem_1_2a_concrete_family_holoStrip hr hJ hβ hCV E hcard h hsupp hH hsite
-      U_V hUV V hVherm hV hV_norm μ_V hweakV).2
   have hSW_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ halfEReal rW := by
     have h1 := halfEReal_mono hrW_ge
     rw [halfEReal_coe] at h1
     convert h1 using 2; ring
-  have hSV_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ halfEReal rV := by
-    have h1 := halfEReal_mono hrV_ge
-    rw [halfEReal_coe] at h1
-    convert h1 using 2; ring
-  have hSW_pos : (0 : EReal) < halfEReal rW :=
-    lt_of_lt_of_le (EReal.coe_pos.mpr (by linarith)) hSW_ge
-  have hSV_pos : (0 : EReal) < halfEReal rV :=
-    lt_of_lt_of_le (EReal.coe_pos.mpr (by linarith)) hSV_ge
   have hS_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC := by
     dsimp only [S_OTOC]; rw [halfEReal_max]; exact le_trans hSW_ge (le_max_left _ _)
-  have hW_ext := theorem_1_2c_one_sided_W_strip hSW_pos hCV
-    (fun N ↦ ∑ X ∈ E N, h N X) W V hH hWherm hVherm hV_norm hshiftW_unif F_real hreal_lim
-  have hV_ext := theorem_1_2c_one_sided_V_strip hSV_pos hCW
-    (fun N ↦ ∑ X ∈ E N, h N X) W V hH hWherm hVherm hW_norm hshiftV_unif F_real hreal_lim
-  have hlu : TendstoLocallyUniformlyOn (fun N z ↦ concreteOTOC (hH N) β (W N) (V N) z) F atTop
-      (stripEReal S_OTOC) := by
-    rcases le_total (halfEReal rW) (halfEReal rV) with hle | hle
-    · have heq : S_OTOC = halfEReal rV := by dsimp only [S_OTOC]; rw [halfEReal_max, max_eq_right hle]
-      rw [heq]; exact hV_ext.2.2.1
-    · have heq : S_OTOC = halfEReal rW := by dsimp only [S_OTOC]; rw [halfEReal_max, max_eq_left hle]
-      rw [heq]; exact hW_ext.2.2.1
-  refine ⟨hS_ge, ?_, hW_ext.2.1, hlu, ?_⟩
-  · have hU : stripEReal S_OTOC = stripEReal (halfEReal rW) ∪ stripEReal (halfEReal rV) := by
-      dsimp only [S_OTOC]; rw [halfEReal_max, stripEReal_max]
-    rw [hU]
+  have hS_pos : (0 : EReal) < S_OTOC :=
+    lt_of_lt_of_le (EReal.coe_pos.mpr (by linarith)) hS_ge
+  have hsub : ∀ R : ℝ, 0 < R → (R : EReal) < S_OTOC →
+      DifferentiableOn ℂ F {z : ℂ | |z.im| < R} ∧
+      TendstoLocallyUniformlyOn (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F atTop
+        {z : ℂ | |z.im| < R} := by
+    intro R hR_pos hR_lt
+    have hcomp : ∀ K : Set ℂ, IsCompact K → K ⊆ {z : ℂ | |z.im| < R} →
+        ∃ M : ℝ, ∀ k, ∀ z ∈ K, ‖concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z‖ ≤ M := by
+      intro K _ hKsub
+      rcases hshift_unif R hR_pos hR_lt with ⟨B, hB⟩ | ⟨B, hB⟩
+      · refine ⟨C_V ^ 2 * B, fun k z hz ↦ ?_⟩
+        have hzim : |z.im| < R := hKsub hz
+        have hdecomp : z = (z.re : ℂ) + Complex.I * (z.im : ℂ) := by apply Complex.ext <;> simp
+        rw [hdecomp]
+        have h3 := (concreteOTOC_three_way_eq_1_17
+          (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β z.re z.im).1
+        have hVsq : (opNorm (V (φ k))) ^ 2 ≤ C_V ^ 2 := by
+          nlinarith [opNorm_nonneg (V (φ k)), hV_norm (φ k)]
+        exact le_trans h3 (le_trans (mul_le_mul_of_nonneg_right hVsq (gibbsWightmanNormSq_nonneg _ _))
+          (mul_le_mul_of_nonneg_left (hB k z.im hzim.le) (sq_nonneg C_V)))
+      · refine ⟨C_W ^ 2 * B, fun k z hz ↦ ?_⟩
+        have hzim : |z.im| < R := hKsub hz
+        have hdecomp : z = (z.re : ℂ) + Complex.I * (z.im : ℂ) := by apply Complex.ext <;> simp
+        rw [hdecomp]
+        have h3 := (concreteOTOC_three_way_eq_1_17
+          (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β z.re z.im).2.1
+        rw [concreteWightmanNormAtShift_neg_tau_aux (hH (φ k)) (hVherm (φ k)) β z.im] at h3
+        have hWsq : (opNorm (W (φ k))) ^ 2 ≤ C_W ^ 2 := by
+          nlinarith [opNorm_nonneg (W (φ k)), hW_norm (φ k)]
+        exact le_trans h3 (le_trans (mul_le_mul_of_nonneg_right hWsq (gibbsWightmanNormSq_nonneg _ _))
+          (mul_le_mul_of_nonneg_left (hB k z.im hzim.le) (sq_nonneg C_W)))
+    rcases vitali_montel_strip_extension hR_pos
+        (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F_real
+        (fun k ↦ (differentiable_concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k))).differentiableOn)
+        hcomp hreal_lim with ⟨G, hG_holo, hG_unif, _⟩
+    have hFG : Set.EqOn F G {z : ℂ | |z.im| < R} := fun z hz ↦
+      (hG_unif.tendsto_at hz).limUnder_eq
+    refine ⟨hG_holo.congr hFG, ?_⟩
+    exact hG_unif.congr_right fun z hz ↦ (hFG hz).symm
+  have hdiff : DifferentiableOn ℂ F (stripEReal S_OTOC) := by
     intro z hz
-    rcases hz with hzW | hzV
-    · exact ((hW_ext.1 z hzW).differentiableAt ((isOpen_stripEReal _).mem_nhds hzW)).differentiableWithinAt
-    · exact ((hV_ext.1 z hzV).differentiableAt ((isOpen_stripEReal _).mem_nhds hzV)).differentiableWithinAt
-  · intro t τ hτ
-    have hz_mem : ((t : ℂ) + Complex.I * (τ : ℂ)) ∈ stripEReal S_OTOC := by
-      simpa [stripEReal] using hτ
-    have hpt : Tendsto (fun N ↦ concreteOTOC (hH N) β (W N) (V N) ((t : ℂ) + Complex.I * (τ : ℂ)))
-        atTop (nhds (F ((t : ℂ) + Complex.I * (τ : ℂ)))) :=
-      hlu.tendsto_at hz_mem
-    have hnorm_ereal : Tendsto (fun N ↦ ((‖concreteOTOC (hH N) β (W N) (V N) ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal))
-        atTop (nhds ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) :=
-      EReal.tendsto_coe.mpr hpt.norm
-    have hlim_eq : ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) =
-        Filter.liminf (fun N ↦ ((‖concreteOTOC (hH N) β (W N) (V N) ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) atTop :=
-      hnorm_ereal.liminf_eq.symm
-    rw [hlim_eq]
-    refine le_min ?_ (le_min ?_ ?_)
-    · refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ EReal.coe_le_coe_iff.mpr ?_)
-      have h3 := (concreteOTOC_three_way_eq_1_17 (hH N) (hWherm N) (hVherm N) β t τ).1
-      have hVsq : (opNorm (V N)) ^ 2 ≤ C_V ^ 2 := by nlinarith [opNorm_nonneg (V N), hV_norm N]
-      exact le_trans h3 (mul_le_mul_of_nonneg_right hVsq (gibbsWightmanNormSq_nonneg _ _))
-    · refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ EReal.coe_le_coe_iff.mpr ?_)
-      have h3 := (concreteOTOC_three_way_eq_1_17 (hH N) (hWherm N) (hVherm N) β t τ).2.1
-      have hWsq : (opNorm (W N)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W N), hW_norm N]
-      exact le_trans h3 (mul_le_mul_of_nonneg_right hWsq (gibbsWightmanNormSq_nonneg _ _))
-    · refine Filter.liminf_le_liminf (Eventually.of_forall fun N ↦ EReal.coe_le_coe_iff.mpr ?_)
-      exact concreteOTOC_norm_le_timeOrderedT (hH N) (hWherm N) (hVherm N) β t τ
+    obtain ⟨R, hzim_lt, hR_lt⟩ := exists_real_between_of_lt_ereal hz
+    have hR_pos : 0 < R := lt_of_le_of_lt (abs_nonneg _) hzim_lt
+    have hR_open : IsOpen {w : ℂ | |w.im| < R} :=
+      isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const
+    have hzR : z ∈ {w : ℂ | |w.im| < R} := hzim_lt
+    exact (((hsub R hR_pos hR_lt).1 z hzR).differentiableAt (hR_open.mem_nhds hzR)).differentiableWithinAt
+  have hlu : TendstoLocallyUniformlyOn (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F atTop
+      (stripEReal S_OTOC) := by
+    rw [tendstoLocallyUniformlyOn_iff_forall_isCompact (isOpen_stripEReal S_OTOC)]
+    intro K hK_sub hK_comp
+    by_cases hKne : K.Nonempty
+    · obtain ⟨z₀, hz₀K, hz₀_max⟩ :=
+        hK_comp.exists_isMaxOn hKne (continuous_abs.comp Complex.continuous_im).continuousOn
+      obtain ⟨R, hzim_lt, hR_lt⟩ := exists_real_between_of_lt_ereal (hK_sub hz₀K)
+      have hR_pos : 0 < R := lt_of_le_of_lt (abs_nonneg _) hzim_lt
+      have hK_subR : K ⊆ {w : ℂ | |w.im| < R} := fun z hz ↦ lt_of_le_of_lt (hz₀_max hz) hzim_lt
+      have hR_open : IsOpen {w : ℂ | |w.im| < R} :=
+        isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const
+      exact (tendstoLocallyUniformlyOn_iff_forall_isCompact hR_open).mp (hsub R hR_pos hR_lt).2
+        K hK_subR hK_comp
+    · rw [Set.not_nonempty_iff_eq_empty] at hKne
+      subst hKne
+      exact tendstoUniformlyOn_empty
+  have hreal_eq : ∀ t : ℝ, F (t : ℂ) = F_real t := fun t ↦ (hreal_lim t).limUnder_eq
+  refine ⟨hS_ge, hdiff, hreal_eq, hlu, ?_⟩
+  intro t τ hτ
+  have hz_mem : ((t : ℂ) + Complex.I * (τ : ℂ)) ∈ stripEReal S_OTOC := by
+    simpa [stripEReal] using hτ
+  have hpt : Tendsto (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) ((t : ℂ) + Complex.I * (τ : ℂ)))
+      atTop (nhds (F ((t : ℂ) + Complex.I * (τ : ℂ)))) :=
+    hlu.tendsto_at hz_mem
+  have hnorm_ereal : Tendsto (fun k ↦ ((‖concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k))
+        ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal))
+      atTop (nhds ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) :=
+    EReal.tendsto_coe.mpr hpt.norm
+  have hlim_eq : ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) =
+      Filter.liminf (fun k ↦ ((‖concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k))
+        ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) atTop :=
+    hnorm_ereal.liminf_eq.symm
+  rw [hlim_eq]
+  refine le_min ?_ (le_min ?_ ?_)
+  · refine Filter.liminf_le_liminf (Eventually.of_forall fun k ↦ EReal.coe_le_coe_iff.mpr ?_)
+    exact (concreteOTOC_three_way_eq_1_17 (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β t τ).1
+  · refine Filter.liminf_le_liminf (Eventually.of_forall fun k ↦ EReal.coe_le_coe_iff.mpr ?_)
+    have h2 := (concreteOTOC_three_way_eq_1_17 (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β t τ).2.1
+    rw [concreteWightmanNormAtShift_neg_tau_aux (hH (φ k)) (hVherm (φ k)) β τ] at h2
+    exact h2
+  · refine Filter.liminf_le_liminf (Eventually.of_forall fun k ↦ EReal.coe_le_coe_iff.mpr ?_)
+    exact concreteOTOC_norm_le_timeOrderedT (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β t τ
 
 /-! ### 4. Proposition 9.1(1): Infinite-Volume Entireness, Normalized Rate, & Real OTOC -/
 
@@ -854,7 +926,7 @@ coefficients `b` matching the normalized even moments `(μ_σ Set.univ).toReal�
 theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteMeasure μ]
     {σ : ℝ} (hσ : 0 < σ)
     (hnorm_pos : 0 < ((gaussianSmearedMeasure μ σ) Set.univ).toReal)
-    (b : ℕ → ℝ) (hb0 : 0 ≤ b 0) (hb_pos : ∀ h ≥ 1, 0 < b h)
+    (b : ℕ → ℝ) (hb_pos : ∀ h ≥ 1, 0 < b h)
     (hmom_eq : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ((gaussianSmearedMeasure μ σ) Set.univ).toReal⁻¹ *
@@ -866,10 +938,15 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteM
   intro C'
   set μ_σ := gaussianSmearedMeasure μ σ
   haveI : IsFiniteMeasure μ_σ := gaussianSmearedMeasure_isFiniteMeasure μ σ
-  have hb_nn : ∀ k, 0 ≤ b k := fun k ↦ by
+  let b' : ℕ → ℝ := fun k ↦ if k = 0 then 0 else b k
+  have hb'_nn : ∀ k, 0 ≤ b' k := fun k ↦ by
     cases k with
-    | zero => exact hb0
-    | succ m => exact (hb_pos (m + 1) (by omega)).le
+    | zero => simp [b']
+    | succ m => simpa [b'] using (hb_pos (m + 1) (by omega)).le
+  have hjac_eq : jacobiMat (2 * n + 1) b' = jacobiMat (2 * n + 1) b := by
+    ext i j; simp [jacobiMat, b']
+  have hprod_eq : (∏ k ∈ Finset.range n, b' (k + 1)) = ∏ k ∈ Finset.range n, b (k + 1) :=
+    Finset.prod_congr rfl fun k _ ↦ by simp [b']
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   -- `μ_σ Set.univ ≤ μ Set.univ`, so `1 ≤ C'`.
   have hμ_le : μ_σ Set.univ ≤ μ Set.univ := by
@@ -953,8 +1030,8 @@ theorem prop_9_1_part1_geom_mean_sqrt_n_normalized (μ : Measure ℝ) [IsFiniteM
         ≤ (ENNReal.ofReal ((μ Set.univ).toReal * B)).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hbd'
       _ = (μ Set.univ).toReal * B := ENNReal.toReal_ofReal (mul_nonneg ENNReal.toReal_nonneg hB_pos.le)
   have hprod_sq : (∏ k ∈ Finset.range n, b (k + 1)) ^ 2 ≤ C' * B := by
-    have hdyck := jacobiMat_pow_two_n_ge_prod_sq b hb_nn n
-    rw [hmom_eq n] at hdyck
+    have hdyck := jacobiMat_pow_two_n_ge_prod_sq b' hb'_nn n
+    rw [hprod_eq, hjac_eq, hmom_eq n] at hdyck
     calc (∏ k ∈ Finset.range n, b (k + 1)) ^ 2
         ≤ (μ_σ Set.univ).toReal⁻¹ * ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ := hdyck
       _ ≤ (μ_σ Set.univ).toReal⁻¹ * ((μ Set.univ).toReal * B) :=
@@ -1044,5 +1121,37 @@ theorem concreteOTOC_gaussianSmearBochner_im_eq_zero {N : ℕ} {H W₀ V : Qubit
   change (U * D * Uᴴ).IsHermitian
   rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose, hD.eq, Matrix.mul_assoc]
+
+/-- **Proposition 9.1(1) — Combined Complex-Norm Gaussian-Smeared OTOC Bound**:
+For Hermitian `W₀, V : QubitOp N`, combines `prop_9_1_part1_concrete_2d_otoc_smearing` with
+`concreteOTOC_gaussianSmearBochner_im_eq_zero` to bound the full complex norm `‖F_σ(t) - (F_d - ε e^{σ² λ_L²/4} e^{λ_L t})‖`. -/
+theorem prop_9_1_part1_concrete_2d_otoc_smearing_complex {N : ℕ} {H : QubitOp N}
+    (hH : H.IsHermitian) (β : ℝ) (W₀ V : QubitOp N)
+    (hW₀ : W₀.IsHermitian) (hV : V.IsHermitian)
+    {σ lamL Δt M_bound C_R F_d ε t : ℝ}
+    (hσ : 0 < σ) (hlam : 0 < lamL) (hΔ : σ ^ 2 * (lamL / 2) ≤ Δt)
+    (hM : 0 ≤ M_bound) (hCR : 0 ≤ C_R)
+    (hF_bdd : ∀ t₁ t₂ : ℝ, |(concreteTwoTimeOTOC hH β W₀ V t₁ t₂).re| ≤ M_bound)
+    (hF_win : ∀ s₁ s₂ : ℝ, |s₁| ≤ Δt → |s₂| ≤ Δt →
+      |(concreteTwoTimeOTOC hH β W₀ V (t + s₁) (t + s₂)).re -
+        (F_d - ε * Real.exp (lamL * (t + (s₁ + s₂) / 2)))| ≤ C_R) :
+    ‖concreteOTOC hH β (gaussianSmearBochner hH σ W₀) V (t : ℂ) -
+      ((F_d - ε * Real.exp (σ ^ 2 * lamL ^ 2 / 4) * Real.exp (lamL * t) : ℝ) : ℂ)‖ ≤
+      C_R + 2 * (M_bound + |F_d|) * Real.exp (-(Δt ^ 2) / (2 * σ ^ 2)) +
+        2 * |ε| * Real.exp (lamL * t) * Real.exp (σ ^ 2 * lamL ^ 2 / 4) *
+          Real.exp (-((Δt - σ ^ 2 * (lamL / 2)) ^ 2) / (2 * σ ^ 2)) := by
+  have him : (concreteOTOC hH β (gaussianSmearBochner hH σ W₀) V (t : ℂ)).im = 0 :=
+    concreteOTOC_gaussianSmearBochner_im_eq_zero hH hW₀ hV hσ β t
+  have hre := prop_9_1_part1_concrete_2d_otoc_smearing hH β W₀ V hσ hlam hΔ hM hCR hF_bdd hF_win
+  set z : ℂ := concreteOTOC hH β (gaussianSmearBochner hH σ W₀) V (t : ℂ)
+  set r : ℝ := F_d - ε * Real.exp (σ ^ 2 * lamL ^ 2 / 4) * Real.exp (lamL * t)
+  have hnorm_eq : ‖z - (r : ℂ)‖ = |z.re - r| := by
+    have hz_eq : z - (r : ℂ) = ((z.re - r : ℝ) : ℂ) := by
+      apply Complex.ext
+      · simp
+      · simp [him]
+    rw [hz_eq, Complex.norm_real, Real.norm_eq_abs]
+  rw [hnorm_eq]
+  exact hre
 
 end KrylovChaos
