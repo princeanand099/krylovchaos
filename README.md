@@ -45,7 +45,7 @@ lake env lean KrylovChaos/AuditAxioms.lean
 lake comparator
 ```
 
-`KrylovChaos/AuditAxioms.lean` checks axiom dependencies across 356 declarations (`propext`, `Classical.choice`, `Quot.sound`); `lake comparator` checks the 54 standalone challenge statements in `comparator/Challenge.lean` against `comparator/Solution.lean`.
+`KrylovChaos/AuditAxioms.lean` checks axiom dependencies across 356 declarations (`propext`, `Classical.choice`, `Quot.sound`); `lake comparator` checks the 21 standalone concrete headline challenge statements in `comparator/Challenge.lean` against `comparator/Solution.lean` (covering Theorems 1.1(a)–(b), 1.2(a)–(c), 1.3(a)–(c), Propositions 8.1 and 8.3, and Proposition 9.1(1)–(3), including `EReal`-valued `Filter.liminf` bounds for Theorem 1.2(b) and Proposition 9.1(1), arbitrary-subsequence disjunctive Theorem 1.2(c), and explicit 2D Lanczos-basis and $O(E_B^{-2})$ rates for Proposition 9.1(3)).
 
 ## Repository Documentation
 

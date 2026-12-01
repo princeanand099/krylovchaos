@@ -25,4 +25,4 @@
 7. **Verification**
    - `SanityChecks` instantiates the main theorems on small concrete systems ($N = 2, 4$, $D = 4$, $r = 2$).
    - `AuditAxioms` prints axiom dependencies for 356 declarations.
-   - `comparator/` provides standalone statement definitions (`ChallengeDefs.lean`), 54 locked statements (`Challenge.lean`), and proofs (`Solution.lean`) checked by `lake comparator`.
+   - `comparator/` provides standalone statement definitions (`ChallengeDefs.lean`), 21 locked concrete headline statements (`Challenge.lean`), and proofs (`Solution.lean`) checked by `lake comparator`.

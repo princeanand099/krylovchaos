@@ -623,4 +623,44 @@ noncomputable def mssLyapunovSup {E : (N : ℕ) → Finset (Finset (Fin N))}
       c * (N : ℝ) ^ (1 - ε) ≤
         concreteMssThermalSize (hH N) β (heisenbergEvol (hH N) (tN : ℂ) (O N)) }
 
+
+/-- Normalized 1D Gaussian kernel `g_σ(s) = exp(-s² / (2 σ²)) / (√(2π) σ)`. -/
+noncomputable def gaussianKernel (σ s : ℝ) : ℝ :=
+  Real.exp (-(s ^ 2) / (2 * σ ^ 2)) / (Real.sqrt (2 * Real.pi) * σ)
+
+/-- Bochner-integral Gaussian time-smeared operator `W_σ = ∫ g_σ(s) W(s) ds`. -/
+noncomputable def gaussianSmearBochner {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (σ : ℝ) (O : QubitOp N) : QubitOp N :=
+  fun i j ↦ ∫ s : ℝ, ((gaussianKernel σ s : ℝ) : ℂ) * (heisenbergEvol hH (s : ℂ) O) i j
+
+/-- Concrete two-time thermal OTOC
+`F_{W,V}(t₁, t₂) = Tr(J_β(W(t₁)) V J_β(W(t₂)) V)` on `QubitOp N`. -/
+noncomputable def concreteTwoTimeOTOC {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (W V : QubitOp N) (t₁ t₂ : ℝ) : ℂ :=
+  Matrix.trace ((jBeta (gibbsRhoQuarter hH β) (heisenbergEvol hH (t₁ : ℂ) W) * V) *
+    (jBeta (gibbsRhoQuarter hH β) (heisenbergEvol hH (t₂ : ℂ) W) * V))
+
+/-- All-zero computational basis string `0⋯0 : QubitIdx N`. -/
+def allZeroIdx (N : ℕ) : QubitIdx N := fun _ ↦ 0
+
+/-- The unique peak basis state `|1⟩_{x₀} ⊗ |0⋯0⟩_{y ≠ x₀}` in Eq. (9.1). -/
+def eq91PeakIdx (N : ℕ) (x₀ : Fin N) : QubitIdx N :=
+  Function.update (allZeroIdx N) x₀ 1
+
+/-- Diagonal probabilities of the exact Eq. (9.1) qubit-`x₀`-conditioned bimodal state `ρ_ε`. -/
+noncomputable def eq91BimodalProb (N : ℕ) (x₀ : Fin N) (ε : ℝ) (s : QubitIdx N) : ℝ :=
+  if s x₀ = 0 then 1 / (2 : ℝ) ^ N
+  else if s = eq91PeakIdx N x₀ then (1 - ε) / 2 + ε / (2 : ℝ) ^ N
+  else ε / (2 : ℝ) ^ N
+
+/-- Static thermal-size supremum `Λ_{ρ_ε}^{MSS}(s)` for the Eq. (9.1) bimodal state `ρ_ε`. -/
+noncomputable def eq91BimodalLambdaMSS (N : ℕ) (x₀ : Fin N) (ε : ℝ) (s : ℕ) : ℝ :=
+  let ρHalf : QubitOp N := Matrix.diagonal (fun idx ↦ (Real.sqrt (eq91BimodalProb N x₀ ε idx) : ℂ))
+  let ρQuarter : QubitOp N :=
+    Matrix.diagonal (fun idx ↦ (Real.sqrt (Real.sqrt (eq91BimodalProb N x₀ ε idx)) : ℂ))
+  sSup { r : ℝ | ∃ A ∈ filtrationSubmodule N s,
+    (wightmanInner ρHalf A A).re = 1 ∧
+    r = (hsInner (jBeta ρQuarter A) (totalSizeOp (jBeta ρQuarter A))).re -
+        (hsInner ρHalf (totalSizeOp ρHalf)).re }
+
 end ChallengeDefs

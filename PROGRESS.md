@@ -35,7 +35,7 @@
 | `KrylovChaos.SpectralDyck` | `theorem_1_2a_laplace_identity`, `theorem_1_2a_even_exp_moment`, Lemma 5.1, `theorem_1_2b_lanczos_rate_bound` |
 | `KrylovChaos.LanczosMoments` | `jacobiMat`, Dyck-path expansion of tridiagonal matrix moments |
 | `KrylovChaos.MeixnerMomentIdentity` | Exact $\eta = 1$ Meixner $\mathrm{sech}$ spectral measure and Euler secant moment identity |
-| `KrylovChaos.SpectralMeasure` | `theorem_1_2b_zero_laundering`, `theorem_1_2b_liminf_unconditional`, finite-volume Fourier–Stieltjes representation |
+| `KrylovChaos.SpectralMeasure` | `theorem_1_2b_zero_laundering`, `EReal`-valued `theorem_1_2b_liminf_unconditional`, finite-volume Fourier–Stieltjes representation |
 | `KrylovChaos.VitaliAnalytic` | `vitali_power_series_convergence`, local uniform convergence of holomorphic families |
 | `KrylovChaos.ThermodynamicKMS` | Weak-limit spectral measure bounds and strip analyticity helpers |
 | `KrylovChaos.Milestone2AnalyticFoundations` | Parametric integral holomorphy and dominated convergence for spectral strips |
@@ -84,7 +84,7 @@
 | `KrylovChaos.BimodalExact` | Exact Pauli-basis computation of Eq. (9.1) bimodal operator size |
 | `KrylovChaos.BimodalFullRank` | Full-rank perturbation $\rho_\varepsilon = (1-\varepsilon)\rho + \varepsilon I/2^N$ |
 | `KrylovChaos.DoubleWellTunneling` | Schur-complement ground-state pair $(\phi_+, \phi_-)$, parity, Eq. (B.1)–(B.2) |
-| `KrylovChaos.DoubleWellKrylovLimit` | 2D Lanczos evolution and `prop_9_1_part3_doubleWell_end_to_end_eq_9_3` |
+| `KrylovChaos.DoubleWellKrylovLimit` | Explicit 2D Lanczos basis (`doubleWell_lanczos_2d_basis`), $O(E_B^{-2})$ rates, and `prop_9_1_part3_doubleWell_end_to_end_eq_9_3` |
 | `KrylovChaos.Section9EndToEnd` | Consolidated Section 9 & Appendix B theorems |
 | `KrylovChaos.MainTheoremPackaging` | `iteratedDeriv_holo_eq_spectral_moment`, Theorem 1.2(b)–(c), Theorem 1.3(a), Propositions 8.1 and 8.3 |
 | `KrylovChaos.TightenedTheoremPackaging` | `lambdaMSS_eq_sSup_hermitian`, `theorem_1_3b_static_high_temp`, `theorem_1_3b_high_temp_clean`, `theorem_1_3c_sSup_lyapunov_bound`, `prop_9_1_part2_eq91_violates_H2_eventually` |
