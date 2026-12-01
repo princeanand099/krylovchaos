@@ -18,10 +18,13 @@ Closes the remaining minor statement and packaging gaps identified in the top-to
    `theorem_1_2b_concrete_qubit_family_rate_bound_nonneg_beta`, and
    `theorem_1_2b_majorana_family_rate_bound_nonneg_beta`: Theorem 1.2(b) for all `β ≥ 0`
    with the strict bound `< 2π / β` conditioned on `0 < β`.
-4. `concreteWightmanNormAtShift_neg_tau` and `theorem_1_2c_concrete_eq_1_15_even_tau`: evenness
-   of `C_{β,V,N}^W(2 i τ)` in `τ`, matching manuscript Eq. (1.15) with `+τ` on both `W` and `V`.
+4. `concreteWightmanNormAtShift_neg_tau`, `theorem_1_2c_concrete_eq_1_15_even_tau`, and
+   `theorem_1_2c_general_otoc_strip_tightened`: evenness of `C_{β,V,N}^W(2 i τ)` in `τ`,
+   matching manuscript Eq. (1.17) with `+τ` on both `W` and `V`, one-sided/unified
+   "(respectively, ...)" boundedness along an arbitrary subsequence `φ`, and `(opNorm V)²`,
+   `(opNorm W)²` kept inside `liminf`.
 5. `theorem_1_3c_unified_complete`: unifies Eq. (1.24), `sSup` Lyapunov bounds, and the KMS
-   rate chain of Theorem 1.3(c) in a single declaration.
+   rate chain of Theorem 1.3(c) in a single declaration for all `0 ≤ α`.
 6. `lemma_8_2_ising_hs_mixture_eq_8_3`: composes the multi-edge Hubbard–Stratonovich mixture
    with `isingPhiMaxExact_le_linear_active` and `siteBernoulli_mean` for Eq. (8.3).
 -/
@@ -431,11 +434,171 @@ theorem theorem_1_2c_concrete_eq_1_15_even_tau {N : ℕ} {H W V : QubitOp N}
   rw [concreteWightmanNormAtShift_neg_tau hH hV β τ] at h
   exact h
 
-/-- **Theorem 1.3(c) — Unified Complete High-Temperature Chaos Bound (Eqs. 1.24–1.25 + `sSup`)**. -/
+/-- **Theorem 1.2(c) — Tightened General Strip `S_OTOC = (1/2) max(r_W, r_V)`**:
+Tightens `theorem_1_2c_general_otoc_strip_complete` in three respects matching manuscript Theorem 1.2(c):
+1. Accepts the "(respectively, ...)" disjunction `hshift_unif` (requiring uniform boundedness of
+   either `C_W(2iτ)` or `C_V(2iτ)` on each compact sub-strip `|τ| ≤ R < S_OTOC`, rather than both).
+2. Works along any strictly increasing subsequence `φ : ℕ → ℕ` (matching "along the same subsequence").
+3. Keeps `(opNorm (V (φ k)))²` and `(opNorm (W (φ k)))²` inside `liminf`, and normalizes `(-τ)` on
+   `V` to `+τ` via `concreteWightmanNormAtShift_neg_tau`. -/
+theorem theorem_1_2c_general_otoc_strip_tightened {r sW sV : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W C_V : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W) (hCV : 0 ≤ C_V)
+    (E : (N : ℕ) → Finset (Finset (Fin N)))
+    (hcard : ∀ N, ∀ X ∈ E N, X.card ≤ r)
+    (h : (N : ℕ) → Finset (Fin N) → QubitOp N)
+    (hsupp : ∀ N X, h N X ∈ supportedOn X)
+    (hH : ∀ N, (∑ X ∈ E N, h N X).IsHermitian)
+    (hsite : ∀ N, ∀ x : Fin N, ∑ X ∈ (E N).filter (fun X ↦ x ∈ X), opNorm (h N X) ≤ Jsite)
+    (U_W U_V : (N : ℕ) → Finset (Fin N))
+    (hUW : ∀ N, (U_W N).card ≤ sW) (hUV : ∀ N, (U_V N).card ≤ sV)
+    (W V : (N : ℕ) → QubitOp N)
+    (hWherm : ∀ N, (W N).IsHermitian) (hVherm : ∀ N, (V N).IsHermitian)
+    (hW : ∀ N, W N ∈ supportedOn (U_W N)) (hV : ∀ N, V N ∈ supportedOn (U_V N))
+    (hW_norm : ∀ N, opNorm (W N) ≤ C_W) (hV_norm : ∀ N, opNorm (V N) ≤ C_V)
+    (μ_W μ_V : Measure ℝ) [IsFiniteMeasure μ_W] [IsFiniteMeasure μ_V]
+    (hweakW : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (W N)))
+        atTop (nhds (∫ ω, f ω ∂μ_W)))
+    (hweakV : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (V N)))
+        atTop (nhds (∫ ω, f ω ∂μ_V)))
+    (φ : ℕ → ℕ)
+    (hshift_unif : ∀ R : ℝ, 0 < R →
+      (R : EReal) < halfEReal (max (holoStripHalfWidth μ_W) (holoStripHalfWidth μ_V)) →
+      (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
+        concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 ≤ B) ∨
+      (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
+        concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 ≤ B))
+    (F_real : ℝ → ℂ)
+    (hreal_lim : ∀ t : ℝ, Tendsto (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) (t : ℂ))
+      atTop (nhds (F_real t))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let rW : EReal := holoStripHalfWidth μ_W
+    let rV : EReal := holoStripHalfWidth μ_V
+    let S_OTOC : EReal := halfEReal (max rW rV)
+    let F : ℂ → ℂ := fun z ↦ limUnder atTop (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z)
+    ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC ∧
+    DifferentiableOn ℂ F (stripEReal S_OTOC) ∧
+    (∀ t : ℝ, F (t : ℂ) = F_real t) ∧
+    TendstoLocallyUniformlyOn (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F atTop
+      (stripEReal S_OTOC) ∧
+    (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < S_OTOC →
+      ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) ≤
+        min (Filter.liminf (fun k ↦ (((opNorm (V (φ k))) ^ 2 *
+              concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 : ℝ) : EReal)) atTop)
+          (min (Filter.liminf (fun k ↦ (((opNorm (W (φ k))) ^ 2 *
+                concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 : ℝ) : EReal)) atTop)
+            (Filter.liminf (fun k ↦ ((concreteTimeOrderedT (hH (φ k)) β (W (φ k)) (V (φ k)) t τ : ℝ) : EReal)) atTop))) := by
+  intro κ rW rV S_OTOC F
+  have hκ_pos : 0 < κ := by
+    dsimp only [κ]
+    have hr1 : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
+    positivity
+  have hrW_ge : ((β / 2 + κ : ℝ) : EReal) ≤ rW :=
+    (theorem_1_2a_concrete_family_holoStrip hr hJ hβ hCW E hcard h hsupp hH hsite
+      U_W hUW W hWherm hW hW_norm μ_W hweakW).2
+  have hSW_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ halfEReal rW := by
+    have h1 := halfEReal_mono hrW_ge
+    rw [halfEReal_coe] at h1
+    convert h1 using 2; ring
+  have hS_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC := by
+    dsimp only [S_OTOC]; rw [halfEReal_max]; exact le_trans hSW_ge (le_max_left _ _)
+  have hS_pos : (0 : EReal) < S_OTOC :=
+    lt_of_lt_of_le (EReal.coe_pos.mpr (by linarith)) hS_ge
+  have hsub : ∀ R : ℝ, 0 < R → (R : EReal) < S_OTOC →
+      DifferentiableOn ℂ F {z : ℂ | |z.im| < R} ∧
+      TendstoLocallyUniformlyOn (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F atTop
+        {z : ℂ | |z.im| < R} := by
+    intro R hR_pos hR_lt
+    have hcomp : ∀ K : Set ℂ, IsCompact K → K ⊆ {z : ℂ | |z.im| < R} →
+        ∃ M : ℝ, ∀ k, ∀ z ∈ K, ‖concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z‖ ≤ M := by
+      intro K _ hKsub
+      rcases hshift_unif R hR_pos hR_lt with ⟨B, hB⟩ | ⟨B, hB⟩
+      · refine ⟨C_V ^ 2 * B, fun k z hz ↦ ?_⟩
+        have hzim : |z.im| < R := hKsub hz
+        have hdecomp : z = (z.re : ℂ) + Complex.I * (z.im : ℂ) := by apply Complex.ext <;> simp
+        rw [hdecomp]
+        have h3 := le_trans (theorem_1_2c_concrete_eq_1_15_even_tau
+          (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β z.re z.im) (min_le_left _ _)
+        have hVsq : (opNorm (V (φ k))) ^ 2 ≤ C_V ^ 2 := by
+          nlinarith [opNorm_nonneg (V (φ k)), hV_norm (φ k)]
+        exact le_trans h3 (le_trans (mul_le_mul_of_nonneg_right hVsq (gibbsWightmanNormSq_nonneg _ _))
+          (mul_le_mul_of_nonneg_left (hB k z.im hzim.le) (sq_nonneg C_V)))
+      · refine ⟨C_W ^ 2 * B, fun k z hz ↦ ?_⟩
+        have hzim : |z.im| < R := hKsub hz
+        have hdecomp : z = (z.re : ℂ) + Complex.I * (z.im : ℂ) := by apply Complex.ext <;> simp
+        rw [hdecomp]
+        have h3 := le_trans (theorem_1_2c_concrete_eq_1_15_even_tau
+          (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β z.re z.im)
+          (le_trans (min_le_right _ _) (min_le_left _ _))
+        have hWsq : (opNorm (W (φ k))) ^ 2 ≤ C_W ^ 2 := by
+          nlinarith [opNorm_nonneg (W (φ k)), hW_norm (φ k)]
+        exact le_trans h3 (le_trans (mul_le_mul_of_nonneg_right hWsq (gibbsWightmanNormSq_nonneg _ _))
+          (mul_le_mul_of_nonneg_left (hB k z.im hzim.le) (sq_nonneg C_W)))
+    rcases vitali_montel_strip_extension hR_pos
+        (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F_real
+        (fun k ↦ (differentiable_concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k))).differentiableOn)
+        hcomp hreal_lim with ⟨F_R, hFR_holo, hFR_unif, _⟩
+    have hFeq : Set.EqOn F F_R {z : ℂ | |z.im| < R} :=
+      fun z hz ↦ (hFR_unif.tendsto_at hz).limUnder_eq
+    exact ⟨hFR_holo.congr hFeq, hFR_unif.congr_right hFeq.symm⟩
+  have hlu : TendstoLocallyUniformlyOn
+      (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F atTop (stripEReal S_OTOC) := by
+    rw [tendstoLocallyUniformlyOn_iff_forall_isCompact (isOpen_stripEReal S_OTOC)]
+    intro K hK_sub hK_comp
+    by_cases hKne : K.Nonempty
+    · have hcont_im : ContinuousOn (fun z : ℂ ↦ |z.im|) K :=
+        (continuous_abs.comp Complex.continuous_im).continuousOn
+      rcases hK_comp.exists_isMaxOn hKne hcont_im with ⟨z₀, hz₀_K, hz₀_max⟩
+      have hz₀_lt : ((|z₀.im| : ℝ) : EReal) < S_OTOC := hK_sub hz₀_K
+      rcases EReal.exists_between_coe_real hz₀_lt with ⟨R, hR_gt, hR_lt⟩
+      have hR_pos : 0 < R := lt_of_le_of_lt (abs_nonneg _) (EReal.coe_lt_coe_iff.mp hR_gt)
+      have hK_R : K ⊆ {z : ℂ | |z.im| < R} := fun z hz ↦
+        lt_of_le_of_lt (hz₀_max hz) (EReal.coe_lt_coe_iff.mp hR_gt)
+      exact ((hsub R hR_pos hR_lt).2.tendstoUniformlyOn_of_isCompact hK_comp hK_R)
+    · rw [Set.not_nonempty_iff_eq_empty.mp hKne]; exact tendstoUniformlyOn_empty
+  have hholo : DifferentiableOn ℂ F (stripEReal S_OTOC) := by
+    intro z hz
+    rcases EReal.exists_between_coe_real hz with ⟨R, hR_gt, hR_lt⟩
+    have hR_pos : 0 < R := lt_of_le_of_lt (abs_nonneg _) (EReal.coe_lt_coe_iff.mp hR_gt)
+    have hzR : z ∈ {w : ℂ | |w.im| < R} := EReal.coe_lt_coe_iff.mp hR_gt
+    have hopenR : IsOpen {w : ℂ | |w.im| < R} :=
+      isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const
+    exact (((hsub R hR_pos hR_lt).1 z hzR).differentiableAt (hopenR.mem_nhds hzR)).differentiableWithinAt
+  have hreal : ∀ t : ℝ, F (t : ℂ) = F_real t := fun t ↦ (hreal_lim t).limUnder_eq
+  refine ⟨hS_ge, hholo, hreal, hlu, fun t τ hτ ↦ ?_⟩
+  have hz_mem : ((t : ℂ) + Complex.I * (τ : ℂ)) ∈ stripEReal S_OTOC := by
+    simpa [stripEReal] using hτ
+  have hpt : Tendsto (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) ((t : ℂ) + Complex.I * (τ : ℂ)))
+      atTop (nhds (F ((t : ℂ) + Complex.I * (τ : ℂ)))) :=
+    hlu.tendsto_at hz_mem
+  have hnorm_ereal : Tendsto
+      (fun k ↦ ((‖concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal))
+      atTop (nhds ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) :=
+    EReal.tendsto_coe.mpr hpt.norm
+  have hlim_eq : ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) =
+      Filter.liminf (fun k ↦ ((‖concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal)) atTop :=
+    hnorm_ereal.liminf_eq.symm
+  rw [hlim_eq]
+  refine le_min ?_ (le_min ?_ ?_)
+  · refine Filter.liminf_le_liminf (Eventually.of_forall fun k ↦ EReal.coe_le_coe_iff.mpr ?_)
+    exact le_trans (theorem_1_2c_concrete_eq_1_15_even_tau (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β t τ)
+      (min_le_left _ _)
+  · refine Filter.liminf_le_liminf (Eventually.of_forall fun k ↦ EReal.coe_le_coe_iff.mpr ?_)
+    exact le_trans (theorem_1_2c_concrete_eq_1_15_even_tau (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β t τ)
+      (le_trans (min_le_right _ _) (min_le_left _ _))
+  · refine Filter.liminf_le_liminf (Eventually.of_forall fun k ↦ EReal.coe_le_coe_iff.mpr ?_)
+    exact le_trans (theorem_1_2c_concrete_eq_1_15_even_tau (hH (φ k)) (hWherm (φ k)) (hVherm (φ k)) β t τ)
+      (le_trans (min_le_right _ _) (min_le_right _ _))
+
+/-- **Theorem 1.3(c) — Unified Complete High-Temperature Chaos Bound (Eqs. 1.24–1.25 + `sSup`)**:
+Holds for all `0 ≤ α` (including the `α = 0` sublinear/bounded-Lanczos edge case).
+The hypotheses `hweak` and `hb_tend` formalize the manuscript's thermodynamic-limit Wightman
+spectral measure `μ` and thermodynamic-limit Lanczos sequence `b_inf`. -/
 theorem theorem_1_3c_unified_complete {r s₀ : ℕ} (hr : 2 ≤ r)
     {Jsite β α γ C_O : ℝ}
     (hJ : 0 < Jsite) (hβ0 : 0 ≤ β) (hβ : β ≤ highTempBetaWC r Jsite)
-    (hα : 0 < α) (hγ : 0 ≤ γ)
+    (hα : 0 ≤ α) (hγ : 0 ≤ γ)
     (E : (N : ℕ) → Finset (Finset (Fin N)))
     (hE_ne : ∀ N, ∀ Z ∈ E N, Z.Nonempty)
     (hE_card : ∀ N, ∀ Z ∈ E N, Z.card ≤ r)
@@ -473,11 +636,168 @@ theorem theorem_1_3c_unified_complete {r s₀ : ℕ} (hr : 2 ≤ r)
   intro κ
   have hCO_ge1 : 1 ≤ C_O :=
     one_le_C_O_of_wightmanNormSq_eq_one (hH 1) β (hO_norm 1) (hO_op 1)
-  have hsSup := theorem_1_3c_sSup_lyapunov_bound hr hJ hβ0 hβ hα hγ E hE_ne hE_card h hh_supp
-    hH hH_site U₀ hU₀ O hO hO_supp hO_norm hO_op hb_lin μ hweak b_inf hb_pos hb_tend hb_lim
-  refine ⟨fun N hN t ↦ ?_, hsSup.1, hsSup.2.1, hsSup.2.2.1, hsSup.2.2.2⟩
-  exact (theorem_1_3c_eq_1_24_concrete hN hr (E N) (hE_ne N) (hE_card N) (h N) (hh_supp N)
-    (hH N) hJ (hH_site N) hβ0 hβ (hU₀ N) (hO N) (hO_supp N) (hO_norm N) hCO_ge1 (hO_op N) t).1
+  have h124 : ∀ N ≥ 1, ∀ t : ℝ,
+      let K := ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) t + (s₀ : ℝ)
+      let C₂ := bgDecouplingC2 r s₀ C_O
+      mssThermalSize (concreteGibbsData (hH N) β) (heisenbergEvol (hH N) (t : ℂ) (O N)) ≤
+        216 * K + 24 * Real.sqrt (3 * (1 + C₂)) * Real.sqrt ((N : ℝ) * K) + C₂ * Real.sqrt (N : ℝ) :=
+    fun N hN t ↦
+      (theorem_1_3c_eq_1_24_concrete hN hr (E N) (hE_ne N) (hE_card N) (h N) (hh_supp N)
+        (hH N) hJ (hH_site N) hβ0 hβ (hU₀ N) (hO N) (hO_supp N) (hO_norm N) hCO_ge1 (hO_op N) t).1
+  rcases hα.lt_or_eq with hα_pos | rfl
+  · have hsSup := theorem_1_3c_sSup_lyapunov_bound hr hJ hβ0 hβ hα_pos hγ E hE_ne hE_card h hh_supp
+      hH hH_site U₀ hU₀ O hO hO_supp hO_norm hO_op hb_lin μ hweak b_inf hb_pos hb_tend hb_lim
+    exact ⟨h124, hsSup.1, hsSup.2.1, hsSup.2.2.1, hsSup.2.2.2⟩
+  · have hκ_pos : 0 < κ := by
+      dsimp only [κ]
+      have : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
+      positivity
+    have hC2_nn : 0 ≤ bgDecouplingC2 r s₀ C_O := by
+      unfold bgDecouplingC2
+      have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (s₀ + 1) := one_le_pow₀ (by norm_num)
+      have hlog : 0 ≤ Real.log (C_O * (2 : ℝ) ^ (s₀ + 1)) := Real.log_nonneg (by nlinarith)
+      positivity
+    have hW_zero : wightmanLyapunovSup hH β O ≤ 2 * 0 := by
+      rw [mul_zero]
+      apply Real.sSup_le _ le_rfl
+      rintro lam ⟨hlam, hH1_W⟩
+      set α' : ℝ := lam / 4
+      have hα' : 0 < α' := by dsimp only [α']; linarith
+      set C_K : ℝ := Real.exp ((1 / 2 + γ / α') * 1) / (4 * Real.exp 1 * Real.tanh (1 / 4))
+      have hCK_pos : 0 < C_K := by
+        dsimp only [C_K]
+        have htanh : 0 < Real.tanh (1 / 4) := by
+          rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq]
+          apply div_pos _ (Real.cosh_pos _)
+          linarith [Real.exp_lt_exp.mpr (by norm_num : -(1 / 4 : ℝ) < 1 / 4)]
+        positivity
+      have hle : lam ≤ 2 * α' := by
+        refine theorem_1_3c_mss_lyapunov_bound hα' hlam
+          (show 0 ≤ 54 * ((r - 1 : ℕ) : ℝ) * C_K by positivity) le_rfl
+          (show 0 ≤ 54 * (s₀ : ℝ) by positivity) ?_
+        intro ε₀ hε₀
+        rcases hH1_W (min ε₀ (1 / 2)) (lt_min hε₀ (by norm_num)) with
+          ⟨ε, ⟨hε_pos, hε_lt⟩, c, hc_pos, N₁, hN₁⟩
+        refine ⟨ε, ⟨hε_pos, lt_of_lt_of_le hε_lt (min_le_left _ _)⟩, c, hc_pos, max N₁ 2, ?_⟩
+        intro N hN
+        have hN1 : N₁ ≤ N := le_trans (le_max_left _ _) hN
+        have hN2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (le_trans (le_max_right _ _) hN)
+        have hN_pos : (0 : ℝ) < (N : ℝ) := by linarith
+        have hε_half : ε < 1 / 2 := lt_of_lt_of_le hε_lt (min_le_right _ _)
+        set tN : ℝ := ((1 - ε) / lam) * Real.log (N : ℝ)
+        have htN_nn : 0 ≤ tN := by
+          dsimp only [tN]
+          have : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by linarith)
+          have : 0 < 1 - ε := by linarith
+          positivity
+        have hlow := hN₁ N hN1
+        dsimp only at hlow
+        have h13b := (theorem_1_3b_high_temp_clean hr (E N) (hE_ne N) (hE_card N) (h N)
+          (hh_supp N) (hH N) hJ (hH_site N) hβ0 hβ (hO N)
+          (supportedOn_le_filtrationSubmodule (hU₀ N) (hO_supp N)) (hO_norm N) tN).1
+        have hb_lin' : ∀ n, 1 ≤ n → n ≤ 4 ^ N - 1 →
+            lanczosCoeff (concreteGibbsData (hH N) β) (∑ Z ∈ E N, h N Z) (O N) n ≤ α' * (n : ℝ) + γ :=
+          fun n hn1 hn2 ↦ le_trans (hb_lin N n hn1 hn2) (by
+            have : (0 : ℝ) ≤ α' * (n : ℝ) := by positivity
+            linarith)
+        have hK := theorem_1_1a_concrete_qubit_complexity (hH N) (hO N) β (hO_norm N) hα' hγ one_pos
+          hb_lin' tN htN_nn
+        have hexp_eq : Real.exp (2 * α' * tN) = (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) := by
+          dsimp only [tN]
+          rw [show 2 * α' * ((1 - ε) / lam * Real.log (N : ℝ)) =
+                Real.log (N : ℝ) * ((2 * α' / lam) * (1 - ε)) by ring,
+            ← Real.rpow_def_of_pos hN_pos]
+        rw [hexp_eq] at hK
+        have h1_le_sqrtN : (1 : ℝ) ≤ Real.sqrt (N : ℝ) := by
+          rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by linarith)
+        have hs0_le : 54 * (s₀ : ℝ) ≤ 54 * (s₀ : ℝ) * Real.sqrt (N : ℝ) := by
+          nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
+        have hK_mul : ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN ≤
+            ((r - 1 : ℕ) : ℝ) * C_K * (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) := by
+          have := mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg (α := ℝ) (r - 1))
+          linarith
+        linarith
+      dsimp only [α'] at hle; linarith
+    have hMSS_zero : mssLyapunovSup hH β O ≤ 2 * 0 := by
+      rw [mul_zero]
+      apply Real.sSup_le _ le_rfl
+      rintro lam ⟨hlam, hH1_MSS⟩
+      set α' : ℝ := lam / 4
+      have hα' : 0 < α' := by dsimp only [α']; linarith
+      set C_K : ℝ := Real.exp ((1 / 2 + γ / α') * 1) / (4 * Real.exp 1 * Real.tanh (1 / 4))
+      have hCK_pos : 0 < C_K := by
+        dsimp only [C_K]
+        have htanh : 0 < Real.tanh (1 / 4) := by
+          rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq]
+          apply div_pos _ (Real.cosh_pos _)
+          linarith [Real.exp_lt_exp.mpr (by norm_num : -(1 / 4 : ℝ) < 1 / 4)]
+        positivity
+      set K0 : ℝ := ((r - 1 : ℕ) : ℝ) * C_K + (s₀ : ℝ)
+      have hK0_nn : 0 ≤ K0 := by dsimp only [K0]; positivity
+      have hle : lam ≤ 2 * α' := by
+        refine theorem_1_3c_mss_lyapunov_bound hα' hlam
+          (show 0 ≤ 216 * K0 by positivity)
+          (show 0 ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt K0 by positivity)
+          hC2_nn ?_
+        intro ε₀ hε₀
+        rcases hH1_MSS (min ε₀ (1 / 2)) (lt_min hε₀ (by norm_num)) with
+          ⟨ε, ⟨hε_pos, hε_lt⟩, c, hc_pos, N₁, hN₁⟩
+        refine ⟨ε, ⟨hε_pos, lt_of_lt_of_le hε_lt (min_le_left _ _)⟩, c, hc_pos, max N₁ 2, ?_⟩
+        intro N hN
+        have hN1 : N₁ ≤ N := le_trans (le_max_left _ _) hN
+        have hN2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (le_trans (le_max_right _ _) hN)
+        have hN_pos : (0 : ℝ) < (N : ℝ) := by linarith
+        have hNge1 : 1 ≤ N := by omega
+        have hε_half : ε < 1 / 2 := lt_of_lt_of_le hε_lt (min_le_right _ _)
+        set tN : ℝ := ((1 - ε) / lam) * Real.log (N : ℝ)
+        have htN_nn : 0 ≤ tN := by
+          dsimp only [tN]
+          have : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by linarith)
+          have : 0 < 1 - ε := by linarith
+          positivity
+        have hlow := hN₁ N hN1
+        dsimp only at hlow
+        have h124_N := h124 N hNge1 tN
+        dsimp only at h124_N
+        have hb_lin' : ∀ n, 1 ≤ n → n ≤ 4 ^ N - 1 →
+            lanczosCoeff (concreteGibbsData (hH N) β) (∑ Z ∈ E N, h N Z) (O N) n ≤ α' * (n : ℝ) + γ :=
+          fun n hn1 hn2 ↦ le_trans (hb_lin N n hn1 hn2) (by
+            have : (0 : ℝ) ≤ α' * (n : ℝ) := by positivity
+            linarith)
+        have hK := theorem_1_1a_concrete_qubit_complexity (hH N) (hO N) β (hO_norm N) hα' hγ one_pos
+          hb_lin' tN htN_nn
+        have hexp_eq : Real.exp (2 * α' * tN) = (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) := by
+          dsimp only [tN]
+          rw [show 2 * α' * ((1 - ε) / lam * Real.log (N : ℝ)) =
+                Real.log (N : ℝ) * ((2 * α' / lam) * (1 - ε)) by ring,
+            ← Real.rpow_def_of_pos hN_pos]
+        rw [hexp_eq] at hK
+        have h1_le_pow : (1 : ℝ) ≤ (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) :=
+          Real.one_le_rpow (by linarith) (by have : 0 < 1 - ε := by linarith; positivity)
+        have hK_le : ((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ) ≤
+            K0 * (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) := by
+          dsimp only [K0]
+          have hK_mul := mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg (α := ℝ) (r - 1))
+          have hs0_mul : (s₀ : ℝ) ≤ (s₀ : ℝ) * (N : ℝ) ^ ((2 * α' / lam) * (1 - ε)) := by
+            nlinarith [Nat.cast_nonneg (α := ℝ) s₀]
+          linarith
+        have hsqrt_le : Real.sqrt ((N : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ))) ≤
+            Real.sqrt K0 * Real.sqrt ((N : ℝ) * (N : ℝ) ^ ((2 * α' / lam) * (1 - ε))) := by
+          rw [← Real.sqrt_mul hK0_nn]
+          refine Real.sqrt_le_sqrt ?_
+          have := mul_le_mul_of_nonneg_left hK_le hN_pos.le
+          linarith
+        have hmid_le : 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) *
+            Real.sqrt ((N : ℝ) * (((r - 1 : ℕ) : ℝ) * concreteKrylovComplexity (hH N) β (O N) tN + (s₀ : ℝ))) ≤
+            24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)) * Real.sqrt K0 *
+              Real.sqrt ((N : ℝ) * (N : ℝ) ^ ((2 * α' / lam) * (1 - ε))) := by
+          have := mul_le_mul_of_nonneg_left hsqrt_le (by positivity : (0 : ℝ) ≤ 24 * Real.sqrt (3 * (1 + bgDecouplingC2 r s₀ C_O)))
+          linarith
+        linarith
+      dsimp only [α'] at hle; linarith
+    refine ⟨h124, hW_zero, hMSS_zero, ?_, fun hβ_pos ↦ ?_⟩
+    · rw [mul_zero]; positivity
+    · rw [mul_zero]; positivity
 
 private lemma abs_tanh_le_tanh_of_abs_le {x M : ℝ} (h : |x| ≤ M) :
     |Real.tanh x| ≤ Real.tanh M := by
