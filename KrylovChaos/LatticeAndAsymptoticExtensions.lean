@@ -23,15 +23,6 @@ This module provides:
 3. **Proposition 9.1(1) — `ε → 0⁺` `IsLittleO` OTOC Smearing Corollary**
    (`prop_9_1_part1_concrete_2d_otoc_isLittleO`): derives the literal `o(ε)` asymptotic
    preservation of the OTOC Lyapunov exponent from `prop_9_1_part1_concrete_2d_otoc_smearing`.
-4. **Majorana Lemma 2.1(2)–(3) Complex & Both-Sign Imaginary-Time Bounds**
-   (`lemma_2_1_majorana_exp_bound_complex`, `lemma_2_1_majorana_imag_time_bound`).
-5. **Majorana Theorem 1.2(b) End-to-End Family Rate Bound** (`theorem_1_2b_majorana_family_rate_bound`).
-6. **Lemma B.1(1) Eigenvalue Simplicity** (`doubleWellTridiag_eigenvalues_injective`,
-   `lemma_B_1_part1_complete_with_simple`).
-7. **Proposition 9.1(1) Combined Complex-Norm OTOC Bound & `b 0`-Free Geometric Mean**
-   (`prop_9_1_part1_concrete_2d_otoc_smearing_complex`, `prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0`).
-8. **Theorem 1.1(a) Junk-Value-Free `EReal` `Filter.limsup` Rate Bound**
-   (`theorem_1_1a_limsup_rate_bound_nonneg_ereal`).
 -/
 
 namespace KrylovChaos
@@ -176,7 +167,7 @@ theorem prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized (μ : Measur
       let μ_σ := μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         (μ_σ Set.univ).toReal⁻¹ * ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ) :
-    Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop = 0 := by
+    Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = 0 := by
   set μ_σ : Measure ℝ := μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
   set c : ℝ := (μ_σ Set.univ).toReal⁻¹
   have hc_pos : 0 < c := inv_pos.mpr hZ
@@ -712,8 +703,8 @@ theorem theorem_1_2b_majorana_family_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
       (fun n ↦ lanczosCoeff (concreteGibbsData (hH n) β) (∑ X ∈ E n, h n X) (W n) k)
       atTop (nhds (b_inf k))) :
     let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
-    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b_inf k / (k : ℝ)) atTop
-    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    let L : EReal := 2 * Filter.liminf (fun k : ℕ ↦ ((b_inf k / (k : ℝ) : ℝ) : EReal)) Filter.atTop
+    (L ≤ piDivEReal (holoStripHalfWidth μ)) ∧
     (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
     (((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
   intro κ
