@@ -646,18 +646,14 @@ theorem lemma_7_3_part1_eq_7_10 {N : ℕ} (s s' : Fin N → Fin 6) (U : Finset (
       refine Submodule.sum_mem _ fun a _ ↦ ?_
       split_ifs with ha
       · refine Submodule.smul_mem _ _ ?_
-        -- `prodDepolBasis s s' a ∈ subsetTrivialSubmodule N U` when `∀ x ∈ U, a x = 0`.
         have hmem_all : ∀ x ∈ U, prodDepolBasis s s' a ∈ singleSiteTrivialSubmodule N x :=
           fun x hx ↦ prodDepolBasis_mem_singleSiteTrivial s s' x (ha x hx)
-        -- Express `prodDepolBasis s s' a` as a `kronOp` and expand in `pauliString`:
-        -- `singleDepolBasis (s x) (s' x) 0 = c₀ • pauliMat 0`, so every `x ∈ U` only has `0`.
         rw [pauli_expansion_concrete (prodDepolBasis s s' a)]
         refine Submodule.sum_mem _ fun b _ ↦ ?_
         by_cases hb : ∀ x ∈ U, b x = 0
         · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨b, hb, rfl⟩)
         · push Not at hb
           rcases hb with ⟨x, hxU, hbx⟩
-          -- Since `prodDepolBasis s s' a ∈ singleSiteTrivialSubmodule N x`, its `b`-th Pauli coeff is 0.
           have hzero : (2 ^ N : ℂ)⁻¹ * (pauliString b * prodDepolBasis s s' a).trace = 0 := by
             have htr0 : ∀ Z ∈ singleSiteTrivialSubmodule N x, (pauliString b * Z).trace = 0 := by
               intro Z hZ
@@ -669,7 +665,6 @@ theorem lemma_7_3_part1_eq_7_10 {N : ℕ} (s s' : Fin N → Fin 6) (U : Finset (
               · intro X Y _ _ hX hY; rw [Matrix.mul_add, Matrix.trace_add, hX, hY, add_zero]
               · intro k X _ hX; rw [Matrix.mul_smul, Matrix.trace_smul, hX, smul_zero]
             rw [htr0 _ (hmem_all x hxU), mul_zero]
-          -- Notice `pauliString_expansion` uses `((2^N : ℂ)⁻¹ * (pauliString b * _).trace)`.
           have hterm0 : ((1 / (2 : ℂ) ^ N) * (pauliString b * prodDepolBasis s s' a).trace) • pauliString b = 0 := by
             rw [one_div, hzero, zero_smul]
           rw [hterm0]; exact Submodule.zero_mem (subsetTrivialSubmodule N U)
@@ -738,7 +733,6 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
           ∏ e ∈ γ, μ e ≤
         multiTypeTreeSum F supp μ h e₀ := by
   classical
-  -- Decompose any `S ⊆ F` into maximal support-disjoint connected components.
   have hcomp_decomp : ∀ S : Finset ι, S ⊆ F →
       ∃ I : Finset (Finset ι),
         (∀ C ∈ I, C ∈ multiTypeConnectedPolymers F supp) ∧
@@ -820,7 +814,6 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
       (multiTypeConnectedPolymers F supp).filter (fun C ↦ e' ∈ C ∧ C.card ≤ h + 1)
     let dom := (multiTypeConnectedPolymers F supp).filter (fun γ ↦ e₀ ∈ γ ∧ γ.card ≤ h + 2)
     let target := N₀.powerset.sigma (fun T ↦ T.pi Fam)
-    -- Map each `γ ∈ dom` to `(T, g) ∈ target` using its connected components of `γ.erase e₀`.
     let rep : Finset ι → ι := fun C ↦
       if hneCN : (C ∩ N₀).Nonempty then hneCN.choose else e₀
     have hmap : ∀ γ ∈ dom,
@@ -937,7 +930,6 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
             (fun _ _ ↦ rfl)
         rw [← Finset.mul_prod_erase γ μ he₀γ, hprod_er]
       · rw [hbiUnion_eq, Finset.insert_erase he₀γ]
-    -- Choose the map `φ : dom → target` and sum over `target`.
     let φ : Finset ι → Sigma (fun T : Finset ι ↦ ∀ e' ∈ T, Finset ι) := fun γ ↦
       if hγ : γ ∈ dom then (hmap γ hγ).choose else ⟨∅, fun _ h ↦ absurd h (Finset.notMem_empty _)⟩
     have hφ_mem : ∀ γ ∈ dom, φ γ ∈ target := fun γ hγ ↦ by
@@ -971,7 +963,6 @@ theorem sum_multiTypeConnectedPolymers_le_treeSum {N : ℕ} {ι : Type*} [Decida
             have hCF : p.2 e'.1 e'.2 ⊆ F :=
               Finset.mem_powerset.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hp2).1).1
             exact hμ_nn e (hCF he)
-    -- Factor the sum over `target = N₀.powerset.sigma (fun T ↦ T.pi Fam)`.
     have hfactor : ∑ p ∈ target, ∏ e' ∈ p.1.attach, ∏ e ∈ p.2 e'.1 e'.2, μ e =
         ∏ e' ∈ N₀, (1 + ∑ C ∈ Fam e', ∏ e ∈ C, μ e) := by
       dsimp only [target]
@@ -1014,7 +1005,6 @@ theorem lemma_A_3_multiType_connected_polymer_sum_eq_A4 {N : ℕ} {ι : Type*} [
       ≤ ∑ e₀ ∈ F.filter (fun e ↦ y ∈ supp e),
           ∑ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ e₀ ∈ γ ∧ γ.card ≤ F.card + 1),
             ∏ e ∈ γ, μ e := by
-        -- Each `γ` with `y ∈ γ.biUnion supp` contains at least one `e₀ ∈ F` with `y ∈ supp e₀`.
         have hstep : ∀ γ ∈ (multiTypeConnectedPolymers F supp).filter (fun γ ↦ y ∈ multiTypePolySupp supp γ),
             ∏ e ∈ γ, μ e ≤
               ∑ e₀ ∈ F.filter (fun e ↦ y ∈ supp e),
@@ -1336,11 +1326,11 @@ lemma adPowMat_eq_sum_causal_majorana {n : ℕ} (E : Finset (Finset (Fin (2 * n)
         · congr 1; funext i; simp)
 
 set_option maxHeartbeats 800000 in
-/-- **Lemma 2.1(2)–(3) (Concrete Majorana `heisenbergEvol` Bound)**:
-For any even-parity `r`-local Majorana Hamiltonian `H = ∑ X ∈ E, h X` (`r ≥ 2`, site norm `≤ Jsite`)
-and any `W ∈ majoranaSupportedSubmodule n U₀` (`|U₀| ≤ sW`), for all `0 ≤ κ' < κ`:
-`opNorm (heisenbergEvol hH (-i κ') W) ≤ opNorm W * (1 - κ' / κ)^{-sW / (r - 1)}`. -/
-theorem lemma_2_1_majorana_exp_bound {n r sW : ℕ} (hr : 2 ≤ r)
+/-- **Lemma 2.1(2)–(3) (Concrete Majorana Complex `heisenbergEvol` Bound, Eqs. 2.4–2.5)**:
+For any even-parity `r`-local Majorana Hamiltonian `H = ∑ X ∈ E, h X` (`r ≥ 2`, site norm `≤ Jsite`),
+any `W ∈ majoranaSupportedSubmodule n U₀` (`|U₀| ≤ sW`), and any complex time `z : ℂ` with `‖z‖ < κ`:
+`opNorm (heisenbergEvol hH z W) ≤ opNorm W * (1 - ‖z‖ / κ)^{-sW / (r - 1)}`. -/
+theorem lemma_2_1_majorana_exp_bound_complex {n r sW : ℕ} (hr : 2 ≤ r)
     (E : Finset (Finset (Fin (2 * n)))) (hcard : ∀ X ∈ E, X.card ≤ r)
     (h : Finset (Fin (2 * n)) → QubitOp n)
     (hsupp : ∀ X, h X ∈ majoranaEvenSupportedSubmodule n X)
@@ -1349,23 +1339,24 @@ theorem lemma_2_1_majorana_exp_bound {n r sW : ℕ} (hr : 2 ≤ r)
     (hsite : ∀ x : Fin (2 * n), ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
     {U₀ : Finset (Fin (2 * n))} (hU₀ : U₀.card ≤ sW)
     {W : QubitOp n} (hW : W ∈ majoranaSupportedSubmodule n U₀)
-    {κ' : ℝ} (hκ'0 : 0 ≤ κ')
-    (hκ'_lt : κ' < 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)) :
+    {z : ℂ} (hz_lt : ‖z‖ < 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)) :
     let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
-    opNorm (heisenbergEvol hH (-(Complex.I * (κ' : ℂ))) W) ≤
-      opNorm W * (1 - κ' / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by
+    opNorm (heisenbergEvol hH z W) ≤
+      opNorm W * (1 - ‖z‖ / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by
   classical
   intro κ
   have hr1_pos : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
   have hκ_pos : 0 < κ := by dsimp only [κ]; positivity
   set α : ℝ := (sW : ℝ) / ((r - 1 : ℕ) : ℝ)
+  set κ' : ℝ := ‖z‖
+  have hκ'0 : 0 ≤ κ' := norm_nonneg z
   set q : ℝ := κ' / κ
   have hα_nn : 0 ≤ α := by positivity
   have hq0 : 0 ≤ q := div_nonneg hκ'0 hκ_pos.le
-  have hq1 : q < 1 := (div_lt_one hκ_pos).mpr hκ'_lt
+  have hq1 : q < 1 := (div_lt_one hκ_pos).mpr hz_lt
   have hq_eq : q = 2 * κ' * ((r - 1 : ℕ) : ℝ) * Jsite := by
     dsimp only [q, κ]; field_simp [hr1_pos.ne', hJ.ne']
-  have hhas := hasSum_heisenbergEvol_adPow hH (-(Complex.I * (κ' : ℂ))) W
+  have hhas := hasSum_heisenbergEvol_adPow hH z W
   let φ : QubitOp n →L[ℂ] (EuclideanSpace ℂ (QubitIdx n) →L[ℂ] EuclideanSpace ℂ (QubitIdx n)) :=
     LinearMap.toContinuousLinearMap
       { toFun := opToCLM
@@ -1373,22 +1364,16 @@ theorem lemma_2_1_majorana_exp_bound {n r sW : ℕ} (hr : 2 ≤ r)
         map_smul' := fun c A ↦ by simp [opToCLM_smul] }
   have hhas_clm := hhas.map φ φ.continuous
   have hterm : ∀ k : ℕ,
-      ‖φ (((Complex.I * -(Complex.I * (κ' : ℂ))) ^ k / (k.factorial : ℂ)) •
+      ‖φ (((Complex.I * z) ^ k / (k.factorial : ℂ)) •
         adPowMat (∑ X ∈ E, h X) k W)‖ ≤
       opNorm W * (risingBinomCoeff α k * q ^ k) := by
     intro k
-    change opNorm (((Complex.I * -(Complex.I * (κ' : ℂ))) ^ k / (k.factorial : ℂ)) •
+    change opNorm (((Complex.I * z) ^ k / (k.factorial : ℂ)) •
       adPowMat (∑ X ∈ E, h X) k W) ≤ _
     rw [opNorm_smul]
-    have hcoeff : ‖(Complex.I * -(Complex.I * (κ' : ℂ))) ^ k / (k.factorial : ℂ)‖ =
+    have hcoeff : ‖(Complex.I * z) ^ k / (k.factorial : ℂ)‖ =
         κ' ^ k / (k.factorial : ℝ) := by
-      have h1 : Complex.I * -(Complex.I * (κ' : ℂ)) = (κ' : ℂ) := by
-        calc Complex.I * -(Complex.I * (κ' : ℂ))
-            = -(Complex.I * Complex.I) * (κ' : ℂ) := by ring
-          _ = -(-1 : ℂ) * (κ' : ℂ) := by rw [Complex.I_mul_I]
-          _ = (κ' : ℂ) := by ring
-      rw [h1, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hκ'0,
-        Complex.norm_natCast]
+      rw [norm_div, norm_pow, norm_mul, Complex.norm_I, one_mul, Complex.norm_natCast]
     rw [hcoeff]
     have had_le : opNorm (adPowMat (∑ X ∈ E, h X) k W) ≤
         (2 : ℝ) ^ k * (∑ f ∈ (Fintype.piFinset fun _ : Fin k ↦ E).filter (isMajCausal U₀),
@@ -1438,16 +1423,76 @@ theorem lemma_2_1_majorana_exp_bound {n r sW : ℕ} (hr : 2 ≤ r)
           field_simp [hfact_pos.ne']
   rcases risingBinom_tsum_le_rpow hα_nn hq0 hq1 with ⟨hsumm, htsum_le⟩
   have hsumm_norm : Summable (fun k : ℕ ↦
-      ‖φ (((Complex.I * -(Complex.I * (κ' : ℂ))) ^ k / (k.factorial : ℂ)) •
+      ‖φ (((Complex.I * z) ^ k / (k.factorial : ℂ)) •
         adPowMat (∑ X ∈ E, h X) k W)‖) :=
     Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm (hsumm.mul_left (opNorm W))
-  have hle_tsum : ‖φ (heisenbergEvol hH (-(Complex.I * (κ' : ℂ))) W)‖ ≤
+  have hle_tsum : ‖φ (heisenbergEvol hH z W)‖ ≤
       ∑' k : ℕ, opNorm W * (risingBinomCoeff α k * q ^ k) := by
     rw [← hhas_clm.tsum_eq]
     exact le_trans (norm_tsum_le_tsum_norm hsumm_norm)
       (Summable.tsum_le_tsum hterm hsumm_norm (hsumm.mul_left (opNorm W)))
   rw [tsum_mul_left] at hle_tsum
   exact le_trans hle_tsum (mul_le_mul_of_nonneg_left htsum_le (opNorm_nonneg W))
+
+/-- **Lemma 2.1(2)–(3) (Concrete Majorana `heisenbergEvol` Bound at `-i κ'`)**:
+Specialization of `lemma_2_1_majorana_exp_bound_complex` to `z = -i κ'` (`0 ≤ κ' < κ`). -/
+theorem lemma_2_1_majorana_exp_bound {n r sW : ℕ} (hr : 2 ≤ r)
+    (E : Finset (Finset (Fin (2 * n)))) (hcard : ∀ X ∈ E, X.card ≤ r)
+    (h : Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ X, h X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : (∑ X ∈ E, h X).IsHermitian)
+    {Jsite : ℝ} (hJ : 0 < Jsite)
+    (hsite : ∀ x : Fin (2 * n), ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
+    {U₀ : Finset (Fin (2 * n))} (hU₀ : U₀.card ≤ sW)
+    {W : QubitOp n} (hW : W ∈ majoranaSupportedSubmodule n U₀)
+    {κ' : ℝ} (hκ'0 : 0 ≤ κ')
+    (hκ'_lt : κ' < 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    opNorm (heisenbergEvol hH (-(Complex.I * (κ' : ℂ))) W) ≤
+      opNorm W * (1 - κ' / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by
+  have hnorm : ‖-(Complex.I * (κ' : ℂ))‖ = κ' := by
+    rw [norm_neg, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg hκ'0]
+  have hz_lt : ‖-(Complex.I * (κ' : ℂ))‖ < 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite) := by
+    rwa [hnorm]
+  simpa [hnorm] using
+    lemma_2_1_majorana_exp_bound_complex hr E hcard h hsupp hH hJ hsite hU₀ hW hz_lt
+
+/-- **Lemma 2.1(2)–(3) (Concrete Majorana Both-Sign Imaginary-Time Bound at `±i τ / 4`, Eqs. 2.4–2.5)**:
+For any `|τ| < 4 κ`, both `heisenbergEvol hH (i τ / 4) W` and `heisenbergEvol hH (-i τ / 4) W`
+satisfy `opNorm ≤ opNorm W * (1 - |τ| / (4 κ))^{-sW / (r - 1)}`. -/
+theorem lemma_2_1_majorana_imag_time_bound {n r sW : ℕ} (hr : 2 ≤ r)
+    (E : Finset (Finset (Fin (2 * n)))) (hcard : ∀ X ∈ E, X.card ≤ r)
+    (h : Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ X, h X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : (∑ X ∈ E, h X).IsHermitian)
+    {Jsite : ℝ} (hJ : 0 < Jsite)
+    (hsite : ∀ x : Fin (2 * n), ∑ X ∈ E.filter (fun X ↦ x ∈ X), opNorm (h X) ≤ Jsite)
+    {U₀ : Finset (Fin (2 * n))} (hU₀ : U₀.card ≤ sW)
+    {W : QubitOp n} (hW : W ∈ majoranaSupportedSubmodule n U₀)
+    {τ : ℝ} (hτ : |τ| < 4 * (1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    opNorm (heisenbergEvol hH (Complex.I * ((τ / 4 : ℝ) : ℂ)) W) ≤
+      opNorm W * (1 - |τ| / (4 * κ)) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) ∧
+    opNorm (heisenbergEvol hH (-(Complex.I * ((τ / 4 : ℝ) : ℂ))) W) ≤
+      opNorm W * (1 - |τ| / (4 * κ)) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by
+  intro κ
+  have hnorm_p : ‖Complex.I * ((τ / 4 : ℝ) : ℂ)‖ = |τ| / 4 := by
+    rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_div,
+      abs_of_pos (by norm_num : (0 : ℝ) < 4)]
+  have hnorm_m : ‖-(Complex.I * ((τ / 4 : ℝ) : ℂ))‖ = |τ| / 4 := by
+    rw [norm_neg, hnorm_p]
+  have hlt : |τ| / 4 < κ := by dsimp only [κ]; linarith
+  have hdiv : |τ| / 4 / κ = |τ| / (4 * κ) := by rw [div_div]
+  constructor
+  · have h1 := lemma_2_1_majorana_exp_bound_complex hr E hcard h hsupp hH hJ hsite hU₀ hW
+      (by rwa [hnorm_p])
+    dsimp only at h1
+    rwa [hnorm_p, hdiv] at h1
+  · have h2 := lemma_2_1_majorana_exp_bound_complex hr E hcard h hsupp hH hJ hsite hU₀ hW
+      (by rwa [hnorm_m])
+    dsimp only at h2
+    rwa [hnorm_m, hdiv] at h2
 
 /-- **Theorem 1.2(a) — Concrete Majorana Thermodynamic-Limit Spectral Strip & Eq. (1.15)**:
 For any uniform even-parity `r`-local Majorana family `(H_N, W_N)` with weak spectral limit `μ`:
@@ -1554,7 +1599,6 @@ theorem theorem_1_2b_majorana_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
     (U₀ : (n : ℕ) → Finset (Fin (2 * n))) (hU₀ : ∀ n, (U₀ n).card ≤ sW)
     (W : (n : ℕ) → QubitOp n) (hWherm : ∀ n, (W n).IsHermitian)
     (hW : ∀ n, W n ∈ majoranaSupportedSubmodule n (U₀ n)) (hW_norm : ∀ n, opNorm (W n) ≤ C_W)
-    (_hW_norm_W : ∀ n, gibbsWightmanNormSq (concreteGibbsData (hH n) β) (W n) = 1)
     (μ : Measure ℝ) [IsFiniteMeasure μ]
     (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
       Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (W n)))
@@ -1564,8 +1608,8 @@ theorem theorem_1_2b_majorana_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
       ((jacobiMat (2 * k + 1) b) ^ (2 * k)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         ∫ ω : ℝ, ω ^ (2 * k) ∂μ) :
     let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
-    let L : ℝ := 2 * Filter.liminf (fun k : ℕ ↦ b k / (k : ℝ)) atTop
-    ((L : EReal) ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    let L : EReal := 2 * Filter.liminf (fun k : ℕ ↦ ((b k / (k : ℝ) : ℝ) : EReal)) Filter.atTop
+    (L ≤ piDivEReal (holoStripHalfWidth μ)) ∧
     (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
     (((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
   intro κ
@@ -1586,6 +1630,105 @@ theorem theorem_1_2b_majorana_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
       rw [← mul_neg]; exact mul_le_mul_of_nonneg_left (neg_le_abs ω) (by linarith)
     linarith [Real.exp_le_exp.mpr h1, Real.exp_le_exp.mpr h2]
   exact theorem_1_2b_from_holoStripHalfWidth_ereal μ b hβ hκ_pos h12a.2 hr₀ hb_pos hmom_eq
+
+/-- **Theorem 1.2(b) — Concrete Majorana Family End-to-End Rate Bound (`EReal`)**:
+Discharges the moment identity `hmom_eq` directly from Wightman normalization `hW_norm_W` and
+Lanczos convergence `hb_tend` via `thermo_limit_lanczos_moment_eq_spectralMeasure`, mirroring
+`theorem_1_2b_concrete_qubit_family_rate_bound`. -/
+theorem theorem_1_2b_majorana_family_rate_bound {r sW : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W : ℝ} (hJ : 0 < Jsite) (hβ : 0 < β) (hCW : 0 ≤ C_W)
+    (E : (n : ℕ) → Finset (Finset (Fin (2 * n))))
+    (hcard : ∀ n, ∀ X ∈ E n, X.card ≤ r)
+    (h : (n : ℕ) → Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ n X, h n X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : ∀ n, (∑ X ∈ E n, h n X).IsHermitian)
+    (hsite : ∀ n, ∀ x : Fin (2 * n), ∑ X ∈ (E n).filter (fun X ↦ x ∈ X), opNorm (h n X) ≤ Jsite)
+    (U₀ : (n : ℕ) → Finset (Fin (2 * n))) (hU₀ : ∀ n, (U₀ n).card ≤ sW)
+    (W : (n : ℕ) → QubitOp n) (hWherm : ∀ n, (W n).IsHermitian)
+    (hW : ∀ n, W n ∈ majoranaSupportedSubmodule n (U₀ n)) (hW_norm : ∀ n, opNorm (W n) ≤ C_W)
+    (hW_norm_W : ∀ n, gibbsWightmanNormSq (concreteGibbsData (hH n) β) (W n) = 1)
+    (μ : Measure ℝ) [IsFiniteMeasure μ]
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (W n)))
+        atTop (nhds (∫ ω, f ω ∂μ)))
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Tendsto
+      (fun n ↦ lanczosCoeff (concreteGibbsData (hH n) β) (∑ X ∈ E n, h n X) (W n) k)
+      atTop (nhds (b_inf k))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let L : EReal := 2 * Filter.liminf (fun k : ℕ ↦ ((b_inf k / (k : ℝ) : ℝ) : EReal)) Filter.atTop
+    (L ≤ piDivEReal (holoStripHalfWidth μ)) ∧
+    (piDivEReal (holoStripHalfWidth μ) ≤ ((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal)) ∧
+    (((2 * Real.pi / (β + 2 * κ) : ℝ) : EReal) < ((2 * Real.pi / β : ℝ) : EReal)) := by
+  intro κ
+  have hκ_pos : 0 < κ := by
+    dsimp only [κ]
+    have hr1 : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
+    positivity
+  have h12a := theorem_1_2a_majorana_family_holoStrip hr hJ hβ.le hCW E hcard h hsupp hH hsite
+    U₀ hU₀ W hWherm hW hW_norm μ hweak
+  have hκ_half_pos : 0 < κ / 2 := by linarith
+  have hκ_half_lt : κ / 2 < κ := by linarith
+  have h1sub_half : 0 < 1 - (κ / 2) / κ := by rw [sub_pos, div_lt_one hκ_pos]; exact hκ_half_lt
+  set M_half : ℝ := 2 * C_W ^ 2 * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ)))
+  have hM_half_nn : 0 ≤ M_half := mul_nonneg (by positivity) (Real.rpow_nonneg h1sub_half.le _)
+  have hunif_half : ∀ n, Integrable (fun ω : ℝ ↦ Real.cosh ((β / 2 + κ / 2) * ω))
+      (concreteWightmanSpectralMeasure (hH n) β (W n)) ∧
+    ∫ ω : ℝ, Real.cosh ((β / 2 + κ / 2) * ω) ∂(concreteWightmanSpectralMeasure (hH n) β (W n)) ≤ M_half := by
+    intro n
+    refine ⟨integrable_concreteWightmanSpectralMeasure (hH n) β (W n) _, ?_⟩
+    rw [integral_concreteWightmanSpectralMeasure (hH n) β (W n)]
+    have hcosh_le : ∀ ω : ℝ, Real.cosh ((β / 2 + κ / 2) * ω) ≤ Real.exp ((β / 2 + κ / 2) * |ω|) := by
+      intro ω
+      rw [Real.cosh_eq]
+      have h1 : (β / 2 + κ / 2) * ω ≤ (β / 2 + κ / 2) * |ω| :=
+        mul_le_mul_of_nonneg_left (le_abs_self ω) (by linarith)
+      have h2 : -((β / 2 + κ / 2) * ω) ≤ (β / 2 + κ / 2) * |ω| := by
+        rw [← mul_neg]; exact mul_le_mul_of_nonneg_left (neg_le_abs ω) (by linarith)
+      linarith [Real.exp_le_exp.mpr h1, Real.exp_le_exp.mpr h2]
+    have hsum_le : ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+        wightmanSpectralWeight (hH n) β (W n) a b *
+          Real.cosh ((β / 2 + κ / 2) * ((hH n).eigenvalues a - (hH n).eigenvalues b)) ≤
+        ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+        wightmanSpectralWeight (hH n) β (W n) a b *
+          Real.exp ((β / 2 + κ / 2) * |(hH n).eigenvalues a - (hH n).eigenvalues b|) :=
+      Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦
+        mul_le_mul_of_nonneg_left (hcosh_le _) (wightmanSpectralWeight_nonneg (hH n) β (W n) a b)
+    have h52 := theorem_1_2a_concrete_eq52_trace_bound (hH n) (hWherm n) β (κ / 2)
+    have h53 := theorem_1_2a_concrete_eq53_opNorm_bound (hH n) β (κ / 2) (W n)
+    have h54 := lemma_2_1_majorana_exp_bound hr (E n) (hcard n) (h n) (hsupp n) (hH n)
+      hJ (hsite n) (hU₀ n) (hW n) hκ_half_pos.le hκ_half_lt
+    dsimp only at h54
+    have hsq : (opNorm (W n)) ^ 2 ≤ C_W ^ 2 := by nlinarith [opNorm_nonneg (W n), hW_norm n]
+    calc ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+            wightmanSpectralWeight (hH n) β (W n) a b *
+              Real.cosh ((β / 2 + κ / 2) * ((hH n).eigenvalues a - (hH n).eigenvalues b))
+        ≤ ∑ a : QubitIdx n, ∑ b : QubitIdx n,
+            wightmanSpectralWeight (hH n) β (W n) a b *
+              Real.exp ((β / 2 + κ / 2) * |(hH n).eigenvalues a - (hH n).eigenvalues b|) := hsum_le
+      _ ≤ 2 * (opNorm (W n) * opNorm (heisenbergEvol (hH n) (-(Complex.I * ((κ / 2 : ℝ) : ℂ))) (W n))) := by
+          linarith
+      _ ≤ 2 * (opNorm (W n) * (opNorm (W n) * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h54 (opNorm_nonneg _)) (by norm_num)
+      _ = 2 * (opNorm (W n)) ^ 2 * (1 - (κ / 2) / κ) ^ (-((sW : ℝ) / ((r - 1 : ℕ) : ℝ))) := by ring
+      _ ≤ M_half := mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg h1sub_half.le _)
+  have hmom_eq : ∀ k : ℕ,
+      ((jacobiMat (2 * k + 1) b_inf) ^ (2 * k)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
+        ∫ ω : ℝ, ω ^ (2 * k) ∂μ := fun k ↦
+    thermo_limit_lanczos_moment_eq_spectralMeasure (fun n ↦ ∑ X ∈ E n, h n X) W hH hWherm β hW_norm_W μ
+      hweak (by linarith : 0 < β / 2 + κ / 2) hM_half_nn hunif_half b_inf hb_tend k
+  have hr₀ : ∃ r₀ : ℝ, 0 < r₀ ∧ Integrable (fun ω : ℝ ↦ Real.cosh (r₀ * ω)) μ := by
+    refine ⟨β / 2 + κ / 2, by linarith, ?_⟩
+    have hexp := (h12a.1 (κ / 2) hκ_half_pos.le hκ_half_lt).1
+    refine hexp.mono' (by fun_prop : Continuous (fun ω : ℝ ↦ Real.cosh ((β / 2 + κ / 2) * ω))).aestronglyMeasurable
+      (Eventually.of_forall fun ω ↦ ?_)
+    rw [Real.norm_of_nonneg (Real.cosh_pos _).le, Real.cosh_eq]
+    have h1 : (β / 2 + κ / 2) * ω ≤ (β / 2 + κ / 2) * |ω| :=
+      mul_le_mul_of_nonneg_left (le_abs_self ω) (by linarith)
+    have h2 : -((β / 2 + κ / 2) * ω) ≤ (β / 2 + κ / 2) * |ω| := by
+      rw [← mul_neg]; exact mul_le_mul_of_nonneg_left (neg_le_abs ω) (by linarith)
+    linarith [Real.exp_le_exp.mpr h1, Real.exp_le_exp.mpr h2]
+  exact theorem_1_2b_from_holoStripHalfWidth_ereal μ b_inf hβ hκ_pos h12a.2 hr₀ hb_pos hmom_eq
 
 /-- **Theorem 1.2(c) — Majorana Thermodynamic-Limit OTOC Strip Analyticity & Three-Way Eq. (1.17)**:
 For any uniform even-parity `r`-local Majorana family `(H_n, W_n, V_n)`, `F_real` extends
@@ -1627,7 +1770,6 @@ theorem theorem_1_2c_majorana_otoc_strip {r sW sV : ℕ} (hr : 2 ≤ r)
     have hr1 : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < r - 1)
     positivity
   have hS_pos : 0 < S := by dsimp only [S]; linarith
-  -- Uniform shift bound for any `s`-local Majorana operator `O_n`.
   have hshift_maj : ∀ (sO : ℕ) (C_O : ℝ) (hCO : 0 ≤ C_O)
       (U_O : (n : ℕ) → Finset (Fin (2 * n))) (hUO : ∀ n, (U_O n).card ≤ sO)
       (O : (n : ℕ) → QubitOp n) (hOherm : ∀ n, (O n).IsHermitian)
