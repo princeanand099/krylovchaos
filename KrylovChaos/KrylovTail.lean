@@ -617,7 +617,7 @@ theorem theorem_1_1a_finite_complexity {Nmax : ℕ} {α γ θ₀ : ℝ}
 
 /-- **Theorem 1.1(a)** (Infinite-Chain Fatou Transfer, Eq. 3.5):
 If `φ_m(t)²` is the pointwise limit of finite-truncation probabilities `(φ^{(Nmax)}_m(t))²`
-satisfying Lemma 3.1 uniformly in `Nmax`, then every finite partial sum of the infinite-chain
+satisfying Lemma 3.1 uniformly in `Nmax`, then every finite truncation sum of the infinite-chain
 MGF is bounded by `exp((1/2 + γ/α) θ₀)`, yielding the infinite-chain tail (1.12) and
 complexity (1.13) bounds. -/
 theorem theorem_1_1a_infinite_fatou_partial {α γ θ₀ : ℝ}
@@ -655,9 +655,9 @@ theorem theorem_1_1a_infinite_fatou_partial {α γ θ₀ : ℝ}
   exact le_of_tendsto htend hev
 
 /-- Infinite-chain exponential tail bound (Eq. 1.12) and Krylov complexity bound (Eq. 1.13)
-from the Fatou partial-sum bound.
+from the Fatou finite-truncation bound.
 
-*Note (intermediate wrapper)*: This lemma takes the partial-sum MGF bound `hfatou` as an
+*Note (intermediate wrapper)*: This lemma takes the finite-truncation MGF bound `hfatou` as an
 input hypothesis. For the concrete versions that discharge `hfatou` directly from
 finite-chain Krylov ODE solutions and pointwise convergence (and from the infinite-chain
 Lanczos ODE), see `KrylovChaos.theorem_1_1a_infinite_from_finite_chain` in
@@ -768,14 +768,14 @@ theorem theorem_1_1a_infinite_tail_and_complexity {α γ θ₀ : ℝ}
           rw [show -2 * α * t = -(2 * α * t) by ring, Real.exp_neg]
           field_simp [htanh_pos.ne', (Real.exp_pos 1).ne', (Real.exp_pos (2 * α * t)).ne']
 
-/-- Asymptotic growth rate bound from Eq. (1.13). -/
+/-- Asymptotic growth rate bound from Eq. (1.13): if `0 < K(t) ≤ C e^{2αt}` for all `t > 0`,
+then for every `t > 0`, `(1/t) ln K(t) ≤ 2α + (ln C) / t`, hence `lim sup ≤ 2α`. -/
 theorem theorem_1_1a_log_rate_bound {C α : ℝ} {K : ℝ → ℝ}
-    (hC : 0 < C) (hKpos : ∀ t > 0, 0 < K t)
-    (hK : ∀ t > 0, K t ≤ C * Real.exp (2 * α * t))
+    (hC : 0 < C) (hKp : ∀ t > 0, 0 < K t) (hK : ∀ t > 0, K t ≤ C * Real.exp (2 * α * t))
     (t : ℝ) (ht : 0 < t) :
     Real.log (K t) / t ≤ 2 * α + Real.log C / t := by
   have h1 : Real.log (K t) ≤ Real.log (C * Real.exp (2 * α * t)) :=
-    Real.log_le_log (hKpos t ht) (hK t ht)
+    Real.log_le_log (hKp t ht) (hK t ht)
   rw [Real.log_mul hC.ne' (Real.exp_pos _).ne', Real.log_exp] at h1
   have hdiv := div_le_div_of_nonneg_right h1 ht.le
   have hrew : (Real.log C + 2 * α * t) / t = 2 * α + Real.log C / t := by
