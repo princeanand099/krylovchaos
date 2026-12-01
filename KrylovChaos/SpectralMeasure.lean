@@ -33,7 +33,7 @@ Formalizes from ground up without scalar assumptions or `hlower`/`hupper`/`hmeix
      the `η = 1` Meixner moments `((jacobiMat (2n + 1) id) ^ (2n)) 0 0` cannot be bounded by
      `C · (2n)! · R^{2n}` for any `R < 2 / π` — eliminating `hmeixner` completely!
    - Proves **Theorem 1.2(b) (`theorem_1_2b_liminf_unconditional`)** with
-     `Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / (2 * r)`
+     `Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤ ((Real.pi / (2 * r) : ℝ) : EReal)`
      with **zero** `hjac_le`, `hmeixner`, or `hupper` laundering.
 -/
 
@@ -1406,25 +1406,49 @@ theorem theorem_1_2b_zero_laundering {α₁ r M : ℝ} (N₀ : ℕ) (b : ℕ →
   have hge := meixner_euler_moment_rate_ge_two_div_pi hC_pos hR_pos M₁ hmeix_bd
   linarith
 
-/-- **Theorem 1.2(b) — Unconditional `Filter.liminf` Statement (Eq. 1.16, Item #7)**:
+/-- Nonnegativity of `EReal`-valued `Filter.liminf (b n / n)` for positive Lanczos coefficients. -/
+lemma ereal_liminf_b_div_n_nonneg (b : ℕ → ℝ) (hb_pos : ∀ h ≥ 1, 0 < b h) :
+    (0 : EReal) ≤ Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop := by
+  rw [Filter.liminf_eq]
+  refine le_sSup ?_
+  rw [Set.mem_setOf_eq, Filter.eventually_atTop]
+  exact ⟨1, fun n hn ↦ EReal.coe_le_coe_iff.mpr (div_nonneg (hb_pos n hn).le (Nat.cast_nonneg n))⟩
+
+/-- Scaling a nonnegative `EReal` upper bound by `2`. -/
+lemma ereal_two_mul_le_of_le {x : EReal} {c : ℝ} (hx0 : (0 : EReal) ≤ x) (hx : x ≤ (c : EReal)) :
+    (2 : EReal) * x ≤ ((2 * c : ℝ) : EReal) := by
+  cases x using EReal.rec with
+  | bot => exact absurd hx0 (not_le_of_gt (EReal.bot_lt_coe 0))
+  | top => exact absurd (top_le_iff.mp hx) (EReal.coe_ne_top _)
+  | coe y =>
+    have h2 : (2 : EReal) = ((2 : ℝ) : EReal) := rfl
+    rw [h2, ← EReal.coe_mul, EReal.coe_le_coe_iff]
+    linarith [EReal.coe_le_coe_iff.mp hx]
+
+/-- **Theorem 1.2(b) — Unconditional `EReal` `Filter.liminf` Statement (Eq. 1.16, Item #7)**:
 For ANY positive Lanczos sequence `b : ℕ → ℝ` (`b h > 0` for `h ≥ 1`) whose even Jacobi moments
 satisfy the strip-analytic upper bound `((jacobiMat (2n + 1) b) ^ (2n)) 0 0 ≤ 2 (2n)! r⁻¹^{2n} M`:
-`Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ π / (2 * r)`
-(with ZERO `hmeixner`, ZERO `hjac_le`, and ZERO `hupper` laundering!). -/
+`Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤ ((π / (2 * r) : ℝ) : EReal)`
+(with ZERO `hmeixner`, ZERO `hjac_le`, and ZERO `hupper` laundering, and excluding `b n / n → +∞`!). -/
 theorem theorem_1_2b_liminf_unconditional {r M : ℝ} (b : ℕ → ℝ)
     (hr : 0 < r) (hM : 0 < M)
     (hb_pos : ∀ h ≥ 1, 0 < b h)
     (hmom_ub : ∀ n : ℕ,
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ ≤
         2 * ((2 * n).factorial : ℝ) * r⁻¹ ^ (2 * n) * M) :
-    Filter.liminf (fun n : ℕ ↦ b n / (n : ℝ)) Filter.atTop ≤ Real.pi / (2 * r) := by
+    Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop ≤
+      ((Real.pi / (2 * r) : ℝ) : EReal) := by
   rw [Filter.liminf_eq]
-  apply csSup_le
-  · refine ⟨0, ?_⟩
-    rw [Set.mem_setOf_eq, Filter.eventually_atTop]
-    refine ⟨1, fun n hn ↦ ?_⟩
-    exact div_nonneg (hb_pos n hn).le (Nat.cast_nonneg n)
-  · intro a ha
+  apply sSup_le
+  intro a ha
+  cases a using EReal.rec with
+  | bot => exact bot_le
+  | top =>
+    rw [Set.mem_setOf_eq, Filter.eventually_atTop] at ha
+    rcases ha with ⟨N₁, hN₁⟩
+    exact absurd (top_le_iff.mp (hN₁ N₁ le_rfl)) (EReal.coe_ne_top _)
+  | coe a =>
+    rw [EReal.coe_le_coe_iff]
     by_cases ha0 : a ≤ 0
     · exact le_trans ha0 (by positivity)
     · have ha_pos : 0 < a := lt_of_not_ge ha0
@@ -1436,7 +1460,7 @@ theorem theorem_1_2b_liminf_unconditional {r M : ℝ} (b : ℕ → ℝ)
         have h1 : N₁ ≤ h := le_trans (le_max_left _ _) hh
         have h2 : 1 ≤ h := le_trans (le_max_right _ _) hh
         have hh_pos : (0 : ℝ) < (h : ℝ) := by exact_mod_cast h2
-        exact (le_div_iff₀ hh_pos).mp (hN₁ h h1)
+        exact (le_div_iff₀ hh_pos).mp (EReal.coe_le_coe_iff.mp (hN₁ h h1))
       exact theorem_1_2b_zero_laundering N₀ b ha_pos hr hM hb_pos hb_ge (fun n _ ↦ hmom_ub n)
 
 end SecantMeixnerAndZeroLaunderingThm12b
