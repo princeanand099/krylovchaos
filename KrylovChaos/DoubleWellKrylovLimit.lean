@@ -21,12 +21,9 @@ and proves Proposition 9.1(3) (Eq. 9.3) end-to-end without abstract limit hypoth
    unitary evolution `|ψ(t)⟩ = e^{-i ℒ t} |ψ₀⟩`, `Q = diag(0, 1, …, D - 1)`, `σ₀(E_B) = √Var_{ψ₀}(Q)`,
    `ΔQ(t_*)`, and 2D Krylov complexity `K(t_*)` at `t_*(E_B) = π / |E_- - E_+|`.
 3. `doubleWellPsiEvol_hasDerivAt`: verifies `d/dt |ψ(t)⟩ = -i ℒ |ψ(t)⟩` and `|ψ(0)⟩ = |ψ₀⟩`.
-4. `doubleWell_lanczos_2d_basis`: explicitly verifies the 2D orthonormal Lanczos basis `{ψ₀, K₁}`
-   and `‖⟨K₁ | ψ(t)⟩‖² = K(t)`.
-5. `prop_9_1_part3_doubleWell_end_to_end_eq_9_3`: proves directly from `lemma_B_1_eigenvec_decay_eq_B2_B3`
-   and `tendsto_doubleWellDecayQ_zero` the 2D Lanczos basis, `K(t_*) = 1`, explicit `O(E_B^{-2})`
-   rates for `E_B ≥ 4`, `σ₀(E_B) → 0`, `ΔQ(t_*(E_B)) → D - 1`, and
-   `ΔQ(t_*) / (K(t_*) + σ₀ * √K(t_*)) → D - 1` as `E_B → ∞`.
+4. `doubleWell_exact_eq_9_3`: proves directly from `lemma_B_1_eigenvec_decay_eq_B2_B3` and
+   `tendsto_doubleWellDecayQ_zero` that `K(t_*) = 1`, `σ₀(E_B) → 0`, `ΔQ(t_*(E_B)) → D - 1`,
+   and `ΔQ(t_*) / (K(t_*) + σ₀ * √K(t_*)) → D - 1` as `E_B → ∞`.
 -/
 
 namespace KrylovChaos
@@ -243,6 +240,8 @@ theorem doubleWellTridiag_exists_even_odd_ground_states {D : ℕ} (hD : 4 ≤ D)
     intro k h0
     have h := hnorm_e k
     rw [h0] at h; simp at h
+  -- Helper: from a normalized test vector `u` of fixed parity `s ∈ {+1, -1}` with `⟨u, L u⟩ = 0`,
+  -- extract an eigenindex `k` of the same parity with `λ_k ≤ 0`.
   have extract_eigen : ∀ (u : Fin D → ℝ) (s : ℝ), (s = 1 ∨ s = -1) →
       parityMat D *ᵥ u = s • u →
       dotProduct u u = 1 →
@@ -317,6 +316,7 @@ theorem doubleWellTridiag_exists_even_odd_ground_states {D : ℕ} (hD : 4 ≤ D)
     ⟨kp, hkp_par, hkp_le⟩
   rcases extract_eigen (dwOddTest hD) (-1) (Or.inr rfl) (by simpa using ho_par) ho_norm ho_ray with
     ⟨km, hkm_par, hkm_le⟩
+  -- Orient both eigenvectors so `φ 0 > 0` (using Sturm non-vanishing at site `0`).
   have hkp0_ne : e kp ⟨0, by omega⟩ ≠ 0 := fun h0 ↦
     hne_e kp (doubleWellTridiag_sturm_zero hD2 E_B (hL.eigenvalues kp) (e kp) (heig kp) h0)
   have hkm0_ne : e km ⟨0, by omega⟩ ≠ 0 := fun h0 ↦
@@ -463,7 +463,8 @@ theorem doubleWellPsiEvol_schrodinger_ode {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (
   · ext j
     simp only [doubleWellPsiEvol, doubleWellPsi0, P, Complex.ofReal_zero, mul_zero,
       Complex.exp_zero, one_mul, Complex.ofReal_div, Complex.ofReal_add]
-  · have hL_apply : ((doubleWellTridiag D E_B).map Complex.ofReal *ᵥ
+  · -- Compute `(ℒ_ℂ *ᵥ ψ(t)) j` from `ℒ *ᵥ φ_± = E_± • φ_±`.
+    have hL_apply : ((doubleWellTridiag D E_B).map Complex.ofReal *ᵥ
         doubleWellPsiEvol hD hEB t) j =
         ((P.Ep : ℂ) * Complex.exp (-Complex.I * (P.Ep : ℂ) * (t : ℂ)) * (P.φp j : ℂ) +
          (P.Em : ℂ) * Complex.exp (-Complex.I * (P.Em : ℂ) * (t : ℂ)) * (P.φm j : ℂ)) /
@@ -601,6 +602,7 @@ lemma doubleWellDeltaQ_at_tunnelTime {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB :
       ((D : ℝ) - 1) - 2 * doubleWellQExp (doubleWellPsi0 hD hEB) := by
   unfold doubleWellDeltaQ doubleWellQExp
   simp_rw [doubleWellPsiEvol_normSq_at_tunnelTime hD hEB]
+  -- Reindex `j ↦ revFin j`.
   have hbij : ∑ j : Fin D, (j.val : ℝ) * ‖doubleWellPsi0 hD hEB (revFin j)‖ ^ 2 =
       ∑ j : Fin D, ((D : ℝ) - 1 - (j.val : ℝ)) * ‖doubleWellPsi0 hD hEB j‖ ^ 2 := by
     let e : Equiv.Perm (Fin D) :=
@@ -677,10 +679,12 @@ lemma doubleWellPsi0_tail_le {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 < E_B
   have hBm := lemma_B_1_eigenvec_decay_eq_B2_B3 hD hEB P.hEm_le P.φm P.heig_m P.hnorm_m
   have hsqp := eigenvec_zero_sq_bounds hD hEB P.hEp_le P.φp P.heig_p (Or.inl P.hpar_p) P.hnorm_p
   have hsqm := eigenvec_zero_sq_bounds hD hEB P.hEm_le P.φm P.heig_m (Or.inr P.hpar_m) P.hnorm_m
+  -- Split `{j | j.val ≠ 0}` into `{D - 1}` and interior `{j | j.val ≠ 0 ∧ j.val ≠ D - 1}`.
   let jD : Fin D := ⟨D - 1, by omega⟩
   have hjD_mem : jD ∈ Finset.univ.filter (fun j : Fin D ↦ j.val ≠ 0) := by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, jD]; omega
   rw [← Finset.add_sum_erase _ _ hjD_mem]
+  -- 1. Bound `‖ψ₀ (D - 1)‖² = (φp 0 - φm 0)² / 2 ≤ 4 * q² / (1 - q²)`.
   have hD_term : ‖doubleWellPsi0 hD hEB jD‖ ^ 2 ≤ 4 * (q ^ 2 / (1 - q ^ 2)) := by
     have hpp : P.φp jD = P.φp ⟨0, by omega⟩ := by
       have h := congrFun P.hpar_p ⟨0, by omega⟩
@@ -699,6 +703,9 @@ lemma doubleWellPsi0_tail_le {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 < E_B
         Real.sq_sqrt (by norm_num)]
       ring
     rw [hnorm_jD]
+    -- Since `a, b > 0` and `a² + b² ≤ 1` with `a² ≥ L, b² ≥ L` (`L = 1/2 - 2 q²/(1-q²)`):
+    -- `(a - b)² ≤ |a² - b²| ≤ 1/2 - L ≤ 2 q² / (1 - q²)` (since `|a - b| ≤ a + b` and `(a-b)² = (a-b)²`).
+    -- Even simpler: `(a - b)² ≤ (a - b) * (a + b)`? No, `0 ≤ a, b → (a - b)² ≤ |a² - b²|`!
     have hab_sq : (P.φp ⟨0, by omega⟩ - P.φm ⟨0, by omega⟩) ^ 2 ≤
         |P.φp ⟨0, by omega⟩ ^ 2 - P.φm ⟨0, by omega⟩ ^ 2| := by
       have h1 : |P.φp ⟨0, by omega⟩ - P.φm ⟨0, by omega⟩| ≤
@@ -719,6 +726,7 @@ lemma doubleWellPsi0_tail_le {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 < E_B
         _ = |(P.φp ⟨0, by omega⟩ - P.φm ⟨0, by omega⟩) *
             (P.φp ⟨0, by omega⟩ + P.φm ⟨0, by omega⟩)| := (abs_mul _ _).symm
         _ = |P.φp ⟨0, by omega⟩ ^ 2 - P.φm ⟨0, by omega⟩ ^ 2| := by ring_nf
+    -- From Eq. (B.3), `1/2 - a² ≤ 2 (q²/(1-q²)) a² ≤ q²/(1-q²)`, so `|a² - b²| ≤ q²/(1-q²)`.
     have hp_gap : 1 / 2 - P.φp ⟨0, by omega⟩ ^ 2 ≤ q ^ 2 / (1 - q ^ 2) := by
       have h1 := hBp.2
       have h2 := hsqp.2
@@ -733,6 +741,7 @@ lemma doubleWellPsi0_tail_le {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 2 < E_B
       rw [abs_le]; constructor <;> linarith [hsqp.2, hsqm.2, hp_gap, hm_gap]
     have hq_nn : 0 ≤ q ^ 2 / (1 - q ^ 2) := by positivity
     linarith
+  -- 2. Bound each interior term `‖ψ₀ j‖² ≤ 4 q²`.
   have hint_term : ∀ j ∈ (Finset.univ.filter (fun j : Fin D ↦ j.val ≠ 0)).erase jD,
       ‖doubleWellPsi0 hD hEB j‖ ^ 2 ≤ 4 * q ^ 2 := by
     intro j hj
@@ -879,10 +888,13 @@ theorem doubleWell_lanczos_2d_basis {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 
         intro j
         simp only [K₁, doubleWellK1Real, doubleWellPsiEvol, P, Complex.ofReal_div,
           Complex.ofReal_sub, Complex.ofReal_mul]
-        have hs2 : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
-          rw [← Complex.ofReal_mul, hsq2]; norm_num
+        have hs2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
+          rw [sq, ← Complex.ofReal_mul, hsq2]; norm_num
         have hne2 : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
           exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
+        have hep_eq : Complex.exp (-Complex.I * ((doubleWellGround hD hEB).Ep : ℂ) * (t : ℂ)) = ep := rfl
+        have hem_eq : Complex.exp (-Complex.I * ((doubleWellGround hD hEB).Em : ℂ) * (t : ℂ)) = em := rfl
+        rw [hep_eq, hem_eq]
         field_simp [hne2]
         rw [hs2]; ring
       simp_rw [hterm, ← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_add_distrib,
@@ -910,9 +922,15 @@ theorem doubleWell_lanczos_2d_basis {D : ℕ} (hD : 4 ≤ D) {E_B : ℝ} (hEB : 
         Real.cos_neg, Real.sin_neg]
       push_cast; ring
     have hre : ((ep - em) / 2).re = (Real.cos a - Real.cos b) / 2 := by
-      rw [hep, hem]; simp [Complex.div_ofNat_re]
+      rw [hep, hem]
+      simp only [Complex.div_ofNat_re, Complex.sub_re, Complex.mul_re,
+        Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
+      ring
     have him : ((ep - em) / 2).im = (Real.sin b - Real.sin a) / 2 := by
-      rw [hep, hem]; simp [Complex.div_ofNat_im]; ring
+      rw [hep, hem]
+      simp only [Complex.div_ofNat_im, Complex.sub_im, Complex.mul_im,
+        Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
+      ring
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, hre, him]
     have hcs_a := Real.sin_sq_add_cos_sq a
     have hcs_b := Real.sin_sq_add_cos_sq b
@@ -1073,6 +1091,7 @@ theorem prop_9_1_part3_doubleWell_end_to_end_eq_9_3 {D : ℕ} (hD : 4 ≤ D) :
         linarith
       linarith [show 2 * (D : ℝ) * ((24 + 16 * (D : ℝ)) / E_B ^ 2) =
         2 * (D : ℝ) * (24 + 16 * (D : ℝ)) / E_B ^ 2 by ring]
+  -- Tail upper bound `B(E_B) = 4 * (q² / (1 - q²)) + 4 * D * q² → 0`.
   let B_fn : ℝ → ℝ := fun E_B ↦
     4 * (doubleWellDecayQ E_B ^ 2 / (1 - doubleWellDecayQ E_B ^ 2)) +
     4 * (D : ℝ) * doubleWellDecayQ E_B ^ 2
