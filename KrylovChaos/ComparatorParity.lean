@@ -138,10 +138,11 @@ theorem prop_9_1_part2_bimodal_exact_eq_9_2 {N : ℕ} (hN : 2 ≤ N) :
     rw [hpeak]
     dsimp only [x₀]
     by_cases hs0 : s ⟨0, by omega⟩ = 0
-    · simp only [hs0, ↓reduceIte, one_div, Real.sqrt_inv]
-    · by_cases hs1 : s = bimodalBasis1 hN
-      · simp only [hs0, hs1, ↓reduceIte, sub_zero, zero_div, add_zero, one_div, Real.sqrt_inv]
-      · simp only [hs0, hs1, ↓reduceIte, zero_div, Real.sqrt_zero]
+    · rw [if_pos hs0, if_pos hs0, one_div, Real.sqrt_inv]
+    · rw [if_neg hs0, if_neg hs0]
+      by_cases hs1 : s = bimodalBasis1 hN
+      · rw [if_pos hs1, if_pos hs1]; simp [one_div, Real.sqrt_inv]
+      · rw [if_neg hs1, if_neg hs1]; simp
   have hρHalf_eq : ρHalf = Matrix.diagonal (fun s : QubitIdx N ↦ (bimodalRhoHalfDiag hN s : ℂ)) := by
     dsimp only [ρHalf]; congr 1; funext s; rw [hdiag_eq s]
   have hρQuarter_eq :
@@ -152,26 +153,30 @@ theorem prop_9_1_part2_bimodal_exact_eq_9_2 {N : ℕ} (hN : 2 ≤ N) :
     rw [(eq91WitnessOp_isHermitian x₀).eq, eq91WitnessOp_eq_diagonal, hρHalf_eq]
     simp only [Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal, ← Complex.ofReal_mul,
       Complex.re_sum, Complex.ofReal_re]
-    have hterm : ∀ s : QubitIdx N,
+    have hsum : ∑ s : QubitIdx N,
         bimodalRhoHalfDiag hN s * (if s x₀ = 1 then Real.sqrt 2 else 0) *
           bimodalRhoHalfDiag hN s * (if s x₀ = 1 then Real.sqrt 2 else 0) =
-        if s = bimodalBasis1 hN then (1 : ℝ) else 0 := by
-      intro s
+        ∑ s : QubitIdx N, (if s = bimodalBasis1 hN then (1 : ℝ) else 0) := by
+      refine Finset.sum_congr rfl fun s _ ↦ ?_
       dsimp only [x₀]
       by_cases hs1 : s = bimodalBasis1 hN
       · subst hs1
         have h0 : bimodalBasis1 hN ⟨0, by omega⟩ = 1 := by simp [bimodalBasis1]
         have hne0 : bimodalBasis1 hN ⟨0, by omega⟩ ≠ 0 := by rw [h0]; decide
-        simp only [bimodalRhoHalfDiag, hne0, h0, ↓reduceIte]
+        rw [if_pos rfl, if_pos h0]
+        unfold bimodalRhoHalfDiag
+        rw [if_neg hne0, if_pos rfl]
         have hsq : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
         field_simp [hsq]
       · rw [if_neg hs1]
         by_cases hs0 : s ⟨0, by omega⟩ = 1
         · have hne0 : s ⟨0, by omega⟩ ≠ 0 := by rw [hs0]; decide
-          simp [bimodalRhoHalfDiag, hne0, hs1]
-        · simp [hs0]
-    simp_rw [hterm]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+          unfold bimodalRhoHalfDiag
+          rw [if_neg hne0, if_neg hs1]
+          ring
+        · rw [if_neg hs0]; ring
+    rw [hsum]
+    simp
   · rw [hρHalf_eq, hρQuarter_eq, bimodalJADiag_eq_jBeta_witness hN,
       prop_9_1_bimodal_operator_exact_size hN]
     have hpow_eq : (Real.sqrt ((2 : ℝ) ^ (N + 1)))⁻¹ = (2 : ℝ) ^ (-(((N : ℝ) + 1) / 2)) := by
@@ -482,7 +487,10 @@ theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 
         hK_comp.exists_isMaxOn hKne (continuous_abs.comp Complex.continuous_im).continuousOn
       rcases hexists_R (hK_sub hz₀K) with ⟨R, hR_pos, hzim_lt, hR_lt⟩
       have hK_subR : K ⊆ {w : ℂ | |w.im| < R} := fun z hz ↦ lt_of_le_of_lt (hz₀_max hz) hzim_lt
-      exact (hsub R hR_pos hR_lt).2.tendstoUniformlyOn_of_subset_isCompact hK_subR hK_comp
+      have hluR := (hsub R hR_pos hR_lt).2
+      rw [tendstoLocallyUniformlyOn_iff_forall_isCompact
+        (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)] at hluR
+      exact hluR K hK_subR hK_comp
     · rw [Set.not_nonempty_iff_eq_empty] at hKne
       subst hKne
       exact tendstoUniformlyOn_empty
