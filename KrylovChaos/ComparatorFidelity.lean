@@ -27,6 +27,17 @@ noncomputable def concreteWightmanAutocorr {N : ℕ} {H : QubitOp N} (hH : H.IsH
     (β : ℝ) (W : QubitOp N) (z : ℂ) : ℂ :=
   wightmanInner (gibbsRhoHalf hH β) W (heisenbergEvol hH z W)
 
+private lemma trace_wightman_autocorr_reorder {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (R W P Q : Matrix ι ι ℂ) (hRQ : R * Q = Q * R) (hPR : P * R = R * P) :
+    (R * Wᴴ * R * (P * P * W * (Q * Q))).trace =
+      (R * (Q * (Wᴴ * P)) * R * (P * W * Q)).trace := by
+  calc (R * Wᴴ * R * (P * P * W * (Q * Q))).trace
+      = ((R * Wᴴ * R * P * P * W * Q) * Q).trace := by simp only [Matrix.mul_assoc]
+    _ = (Q * (R * Wᴴ * R * P * P * W * Q)).trace := Matrix.trace_mul_comm _ _
+    _ = ((Q * R) * Wᴴ * (R * P) * (P * W * Q)).trace := by simp only [Matrix.mul_assoc]
+    _ = ((R * Q) * Wᴴ * (P * R) * (P * W * Q)).trace := by rw [← hRQ, ← hPR]
+    _ = (R * (Q * (Wᴴ * P)) * R * (P * W * Q)).trace := by simp only [Matrix.mul_assoc]
+
 /-- Exact complex identity `C_{β,W,N}^W(2 i τ) = (W(iτ) | W(iτ))_β^W`. -/
 theorem concreteWightmanAutocorr_two_I_tau {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
     (β τ : ℝ) (W : QubitOp N) :
@@ -36,10 +47,9 @@ theorem concreteWightmanAutocorr_two_I_tau {N : ℕ} {H : QubitOp N} (hH : H.IsH
         (heisenbergEvol hH ((0 : ℝ) + Complex.I * (τ : ℂ)) W) := by
   unfold concreteWightmanAutocorr wightmanInner heisenbergEvol complexPropagator gibbsRhoHalf
   simp only [Complex.ofReal_zero, zero_add]
-  set c : ℂ := ((Real.sqrt (gibbsPartitionFn hH β))⁻¹ : ℂ)
-  set R : QubitOp N := hermFunc hH (fun E ↦ (Real.exp (-(β / 2) * E) : ℂ))
-  set P : QubitOp N := hermFunc hH (fun E ↦ Complex.exp (Complex.I * (Complex.I * (τ : ℂ)) * (E : ℂ)))
-  set Q : QubitOp N := hermFunc hH (fun E ↦ Complex.exp (Complex.I * -(Complex.I * (τ : ℂ)) * (E : ℂ)))
+  let R : QubitOp N := hermFunc hH (fun E ↦ (Real.exp (-(β / 2) * E) : ℂ))
+  let P : QubitOp N := hermFunc hH (fun E ↦ Complex.exp (Complex.I * (Complex.I * (τ : ℂ)) * (E : ℂ)))
+  let Q : QubitOp N := hermFunc hH (fun E ↦ Complex.exp (Complex.I * -(Complex.I * (τ : ℂ)) * (E : ℂ)))
   have hP_herm : Pᴴ = P := by
     dsimp only [P]
     rw [hermFunc_conjTranspose]
@@ -64,16 +74,15 @@ theorem concreteWightmanAutocorr_two_I_tau {N : ℕ} {H : QubitOp N} (hH : H.IsH
     dsimp only [R, Q]; rw [hermFunc_mul, hermFunc_mul]; congr 1; funext E; ring
   have hPR : P * R = R * P := by
     dsimp only [P, R]; rw [hermFunc_mul, hermFunc_mul]; congr 1; funext E; ring
-  rw [← hPP, ← hQQ]
-  rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hP_herm, hQ_herm]
+  change (((Real.sqrt (gibbsPartitionFn hH β))⁻¹ : ℂ) • R * Wᴴ *
+      (((Real.sqrt (gibbsPartitionFn hH β))⁻¹ : ℂ) • R) *
+      (hermFunc hH (fun E ↦ Complex.exp (Complex.I * (2 * Complex.I * (τ : ℂ)) * (E : ℂ))) * W *
+        hermFunc hH (fun E ↦ Complex.exp (Complex.I * -(2 * Complex.I * (τ : ℂ)) * (E : ℂ))))).trace =
+    (((Real.sqrt (gibbsPartitionFn hH β))⁻¹ : ℂ) • R * (P * W * Q)ᴴ *
+      (((Real.sqrt (gibbsPartitionFn hH β))⁻¹ : ℂ) • R) * (P * W * Q)).trace
+  rw [← hPP, ← hQQ, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hP_herm, hQ_herm]
   simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
-  congr 1; congr 1
-  calc (R * Wᴴ * R * (P * P * W * (Q * Q))).trace
-      = ((R * Wᴴ * R * P * P * W * Q) * Q).trace := by simp only [Matrix.mul_assoc]
-    _ = (Q * (R * Wᴴ * R * P * P * W * Q)).trace := Matrix.trace_mul_comm _ _
-    _ = ((Q * R) * Wᴴ * (R * P) * (P * W * Q)).trace := by simp only [Matrix.mul_assoc]
-    _ = ((R * Q) * Wᴴ * (P * R) * (P * W * Q)).trace := by rw [← hRQ, ← hPR]
-    _ = (R * (Q * (Wᴴ * P)) * R * (P * W * Q)).trace := by simp only [Matrix.mul_assoc]
+  rw [trace_wightman_autocorr_reorder R W P Q hRQ hPR]
 
 /-- Real-part identity `Re C_{β,W,N}^W(2 i τ) = ‖W(iτ)‖_{β,W}²`. -/
 theorem concreteWightmanAutocorr_two_I_tau_re {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
@@ -124,8 +133,10 @@ private lemma gibbsWightmanNormSq_one {N : ℕ} {H : QubitOp N} (hH : H.IsHermit
   have htr : (hermFunc hH (fun E ↦ (Real.exp (-(β / 2) * E) : ℂ) *
       (Real.exp (-(β / 2) * E) : ℂ))).trace = (gibbsPartitionFn hH β : ℂ) := by
     unfold hermFunc gibbsPartitionFn
-    rw [Matrix.trace_mul_cycle, Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.prop,
-      Matrix.one_mul, Matrix.trace_diagonal, Complex.ofReal_sum]
+    dsimp only
+    have hUU' : (hH.eigenvectorUnitary : QubitOp N)ᴴ * (hH.eigenvectorUnitary : QubitOp N) = 1 :=
+      Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.prop
+    rw [Matrix.trace_mul_cycle, hUU', Matrix.one_mul, Matrix.trace_diagonal, Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [← Complex.ofReal_mul, ← Real.exp_add]
     congr 2; ring
@@ -134,7 +145,7 @@ private lemma gibbsWightmanNormSq_one {N : ℕ} {H : QubitOp N} (hH : H.IsHermit
     Finset.sum_pos (fun i _ ↦ Real.exp_pos _) Finset.univ_nonempty
   have hsq : ((Real.sqrt (gibbsPartitionFn hH β))⁻¹ : ℂ) *
       (((Real.sqrt (gibbsPartitionFn hH β))⁻¹ : ℂ) * (gibbsPartitionFn hH β : ℂ)) = 1 := by
-    rw [← mul_assoc, ← Complex.ofReal_mul, ← Complex.ofReal_mul]
+    rw [← mul_assoc, ← Complex.ofReal_inv, ← Complex.ofReal_mul, ← Complex.ofReal_mul]
     norm_cast
     rw [← sq, inv_pow, Real.sq_sqrt hZpos.le, inv_mul_cancel₀ hZpos.ne']
   rw [hsq, Complex.one_re]
@@ -143,6 +154,9 @@ private lemma integral_cosh_spectralMeasure_one {N : ℕ} {H : QubitOp N} (hH : 
     (β : ℝ) :
     ∫ ω : ℝ, Real.cosh (1 * ω) ∂(concreteWightmanSpectralMeasure hH β (1 : QubitOp N)) = 1 := by
   rw [integral_concreteWightmanSpectralMeasure hH β 1]
+  simp only [smul_eq_mul]
+  have hUU' : (hH.eigenvectorUnitary : QubitOp N)ᴴ * (hH.eigenvectorUnitary : QubitOp N) = 1 :=
+    Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.prop
   have hsum : ∑ a : QubitIdx N, ∑ b : QubitIdx N,
       wightmanSpectralWeight hH β (1 : QubitOp N) a b *
         Real.cosh (1 * (hH.eigenvalues a - hH.eigenvalues b)) =
@@ -154,20 +168,21 @@ private lemma integral_cosh_spectralMeasure_one {N : ℕ} {H : QubitOp N} (hH : 
     · have hw0 : wightmanSpectralWeight hH β (1 : QubitOp N) a b = 0 := by
         unfold wightmanSpectralWeight
         dsimp only
-        rw [Matrix.mul_one, Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.prop,
-          Matrix.one_apply_ne hab, norm_zero, sq, mul_zero, mul_zero]
+        rw [Matrix.mul_one, hUU', Matrix.one_apply_ne hab, norm_zero, sq, mul_zero, mul_zero]
       rw [hw0, zero_mul]
   rw [hsum]
   have h1 := concreteWightmanNormAtShift_eq_spectralMeasure hH Matrix.isHermitian_one β 0
   rw [integral_concreteWightmanSpectralMeasure hH β 1] at h1
-  simp only [mul_zero, zero_mul, Real.exp_zero, mul_one] at h1
+  simp only [smul_eq_mul, mul_zero, zero_mul, Real.exp_zero, mul_one] at h1
   have h0 : concreteWightmanNormAtShift hH β (1 : QubitOp N) 0 0 = 1 := by
     unfold concreteWightmanNormAtShift heisenbergEvol complexPropagator
     simp only [Complex.ofReal_zero, mul_zero, add_zero, neg_zero, zero_mul, Complex.exp_zero]
     have hid : hermFunc hH (fun _ ↦ (1 : ℂ)) = 1 := by
       unfold hermFunc
-      rw [Matrix.diagonal_one, Matrix.mul_one]
-      exact Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.prop
+      dsimp only
+      have hUU : (hH.eigenvectorUnitary : QubitOp N) * (hH.eigenvectorUnitary : QubitOp N)ᴴ = 1 :=
+        Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.prop
+      rw [Matrix.diagonal_one, Matrix.mul_one, hUU]
     rw [hid, Matrix.one_mul, Matrix.mul_one]
     exact gibbsWightmanNormSq_one hH β
   linarith
@@ -226,8 +241,10 @@ private lemma concreteWightmanSpectralMeasure_univ_toReal {N : ℕ} {H : QubitOp
     simp only [Complex.ofReal_zero, mul_zero, add_zero, neg_zero, zero_mul, Complex.exp_zero]
     have hid : hermFunc hH (fun _ ↦ (1 : ℂ)) = 1 := by
       unfold hermFunc
-      rw [Matrix.diagonal_one, Matrix.mul_one]
-      exact Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.prop
+      dsimp only
+      have hUU : (hH.eigenvectorUnitary : QubitOp N) * (hH.eigenvectorUnitary : QubitOp N)ᴴ = 1 :=
+        Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.prop
+      rw [Matrix.diagonal_one, Matrix.mul_one, hUU]
     rw [hid, Matrix.one_mul, Matrix.mul_one]
   rw [h0] at h
   have hint : ∫ ω : ℝ, Real.exp (-2 * 0 * ω) ∂(concreteWightmanSpectralMeasure hH β W) =
@@ -244,6 +261,7 @@ private lemma integral_gaussianSmearedMeasure (ν : Measure ℝ) [IsFiniteMeasur
   rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop)
     (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
+  dsimp only
   rw [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul]
 
 private lemma isFiniteMeasure_gaussianSmearedMeasure (ν : Measure ℝ) [IsFiniteMeasure ν]
