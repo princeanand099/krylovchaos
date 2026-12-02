@@ -13,6 +13,7 @@ import KrylovChaos.CausalNormBounds
 import KrylovChaos.ClassicalIsing
 import KrylovChaos.ClassicalIsingConcrete
 import KrylovChaos.ClusterCumulantAndDecoupling
+import KrylovChaos.ComparatorParity
 import KrylovChaos.ConcreteCombinatorics
 import KrylovChaos.ConcreteEndToEndWiring
 import KrylovChaos.ConcreteOTOCStrip
