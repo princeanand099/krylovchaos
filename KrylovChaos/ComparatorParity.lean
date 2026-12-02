@@ -44,7 +44,7 @@ theorem prop_9_1_part1_spectral_measure_eq_gaussian {N : ℕ} {H : QubitOp N} (h
     lintegral_dirac' _ (hf_meas.indicator hs)]
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
   by_cases hmem : hH.eigenvalues a - hH.eigenvalues b ∈ s
-  · simp only [Set.indicator_of_mem hmem, mul_one]
+  · simp only [Set.indicator_of_mem hmem, Pi.one_apply, one_mul, mul_one]
     rw [prop_9_1_part1_spectral_density, ENNReal.ofReal_mul (Real.exp_pos _).le, mul_comm]
   · simp [Set.indicator_of_notMem hmem]
 
@@ -136,7 +136,8 @@ theorem prop_9_1_part2_bimodal_exact_eq_9_2 {N : ℕ} (hN : 2 ≤ N) :
     intro s
     unfold eq91BimodalProb bimodalRhoHalfDiag
     rw [hpeak]
-    by_cases hs0 : s x₀ = 0
+    dsimp only [x₀]
+    by_cases hs0 : s ⟨0, by omega⟩ = 0
     · simp only [hs0, ↓reduceIte, one_div, Real.sqrt_inv]
     · by_cases hs1 : s = bimodalBasis1 hN
       · simp only [hs0, hs1, ↓reduceIte, sub_zero, zero_div, add_zero, one_div, Real.sqrt_inv]
@@ -156,20 +157,21 @@ theorem prop_9_1_part2_bimodal_exact_eq_9_2 {N : ℕ} (hN : 2 ≤ N) :
           bimodalRhoHalfDiag hN s * (if s x₀ = 1 then Real.sqrt 2 else 0) =
         if s = bimodalBasis1 hN then (1 : ℝ) else 0 := by
       intro s
+      dsimp only [x₀]
       by_cases hs1 : s = bimodalBasis1 hN
       · subst hs1
-        have h0 : bimodalBasis1 hN x₀ = 1 := by simp [bimodalBasis1, x₀]
-        have hne0 : bimodalBasis1 hN x₀ ≠ 0 := by rw [h0]; decide
+        have h0 : bimodalBasis1 hN ⟨0, by omega⟩ = 1 := by simp [bimodalBasis1]
+        have hne0 : bimodalBasis1 hN ⟨0, by omega⟩ ≠ 0 := by rw [h0]; decide
         simp only [bimodalRhoHalfDiag, hne0, h0, ↓reduceIte]
         have hsq : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
         field_simp [hsq]
       · rw [if_neg hs1]
-        by_cases hs0 : s x₀ = 1
-        · have hne0 : s x₀ ≠ 0 := by rw [hs0]; decide
+        by_cases hs0 : s ⟨0, by omega⟩ = 1
+        · have hne0 : s ⟨0, by omega⟩ ≠ 0 := by rw [hs0]; decide
           simp [bimodalRhoHalfDiag, hne0, hs1]
         · simp [hs0]
     simp_rw [hterm]
-    simp
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   · rw [hρHalf_eq, hρQuarter_eq, bimodalJADiag_eq_jBeta_witness hN,
       prop_9_1_bimodal_operator_exact_size hN]
     have hpow_eq : (Real.sqrt ((2 : ℝ) ^ (N + 1)))⁻¹ = (2 : ℝ) ^ (-(((N : ℝ) + 1) / 2)) := by
@@ -412,6 +414,20 @@ theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 
     convert h1 using 2; ring
   have hS_ge : ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC := by
     dsimp only [S_OTOC]; rw [halfEReal_max]; exact le_trans hSW_ge (le_max_left _ _)
+  have hexists_R : ∀ {z : ℂ}, z ∈ stripEReal S_OTOC →
+      ∃ R : ℝ, 0 < R ∧ |z.im| < R ∧ (R : EReal) < S_OTOC := by
+    intro z hz
+    cases hS : S_OTOC using EReal.rec with
+    | bot =>
+      rw [stripEReal, Set.mem_setOf_eq, hS] at hz
+      exact absurd hz (not_lt_of_ge bot_le)
+    | top =>
+      exact ⟨|z.im| + 1, by linarith [abs_nonneg z.im], by linarith, EReal.coe_lt_top _⟩
+    | coe s =>
+      rw [stripEReal, Set.mem_setOf_eq, hS] at hz
+      have hlt : |z.im| < s := EReal.coe_lt_coe_iff.mp hz
+      exact ⟨(|z.im| + s) / 2, by linarith [abs_nonneg z.im], by linarith,
+        EReal.coe_lt_coe_iff.mpr (by linarith)⟩
   have hsub : ∀ R : ℝ, 0 < R → (R : EReal) < S_OTOC →
       DifferentiableOn ℂ F {z : ℂ | |z.im| < R} ∧
       TendstoLocallyUniformlyOn (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F atTop
@@ -452,7 +468,7 @@ theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 
     exact hG_unif.congr_right fun z hz ↦ (hFG hz).symm
   have hdiff : DifferentiableOn ℂ F (stripEReal S_OTOC) := by
     intro z hz
-    rcases exists_real_between_abs_im hz with ⟨R, hR_pos, hzim_lt, hR_lt⟩
+    rcases hexists_R hz with ⟨R, hR_pos, hzim_lt, hR_lt⟩
     have hR_open : IsOpen {w : ℂ | |w.im| < R} :=
       isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const
     have hzR : z ∈ {w : ℂ | |w.im| < R} := hzim_lt
@@ -464,7 +480,7 @@ theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 
     by_cases hKne : K.Nonempty
     · obtain ⟨z₀, hz₀K, hz₀_max⟩ :=
         hK_comp.exists_isMaxOn hKne (continuous_abs.comp Complex.continuous_im).continuousOn
-      rcases exists_real_between_abs_im (hK_sub hz₀K) with ⟨R, hR_pos, hzim_lt, hR_lt⟩
+      rcases hexists_R (hK_sub hz₀K) with ⟨R, hR_pos, hzim_lt, hR_lt⟩
       have hK_subR : K ⊆ {w : ℂ | |w.im| < R} := fun z hz ↦ lt_of_le_of_lt (hz₀_max hz) hzim_lt
       exact (hsub R hR_pos hR_lt).2.tendstoUniformlyOn_of_subset_isCompact hK_subR hK_comp
     · rw [Set.not_nonempty_iff_eq_empty] at hKne
