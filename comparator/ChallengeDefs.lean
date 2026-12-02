@@ -663,4 +663,8 @@ noncomputable def eq91BimodalLambdaMSS (N : ℕ) (x₀ : Fin N) (ε : ℝ) (s : 
     r = (hsInner (jBeta ρQuarter A) (totalSizeOp (jBeta ρQuarter A))).re -
         (hsInner ρHalf (totalSizeOp ρHalf)).re }
 
+/-- Exact 1-local witness `A = √2 |1⟩⟨1|_{x₀} = (√2 / 2) (I - Z_{x₀}) ∈ filtrationSubmodule N 1`. -/
+noncomputable def eq91WitnessOp {N : ℕ} (x₀ : Fin N) : QubitOp N :=
+  (((Real.sqrt 2 / 2 : ℝ) : ℂ)) • ((1 : QubitOp N) - pauliSite x₀ 3)
+
 end ChallengeDefs

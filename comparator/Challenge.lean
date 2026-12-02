@@ -10,7 +10,7 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 /-!
 # Locked Headline Theorem Statements for `KrylovChaos` (`comparator` Challenge)
 
-Contains strictly the 21 concrete headline theorem signatures corresponding to
+Contains strictly the 25 concrete headline theorem signatures corresponding to
 *Finite-Temperature Bounds on Operator Growth and Quantum Chaos* (Prince Anand, 2026):
 Theorems 1.1(a)–(b), 1.2(a)–(c), 1.3(a)–(c), Propositions 8.1 and 8.3, and
 Proposition 9.1(1)–(3).
@@ -285,6 +285,91 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
             (Filter.liminf (fun k ↦ ((concreteTimeOrderedT (hH (φ k)) β (W (φ k)) (V (φ k)) t τ : ℝ) : EReal)) Filter.atTop))) := by
   sorry
 
+theorem theorem_1_2c_majorana_thermo_limit_otoc_strip_three_way {r sW sV : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W C_V : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W) (hCV : 0 ≤ C_V)
+    (E : (n : ℕ) → Finset (Finset (Fin (2 * n))))
+    (hcard : ∀ n, ∀ X ∈ E n, X.card ≤ r)
+    (h : (n : ℕ) → Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ n X, h n X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : ∀ n, (∑ X ∈ E n, h n X).IsHermitian)
+    (hsite : ∀ n, ∀ x : Fin (2 * n), ∑ X ∈ (E n).filter (fun X ↦ x ∈ X), opNorm (h n X) ≤ Jsite)
+    (U_W U_V : (n : ℕ) → Finset (Fin (2 * n)))
+    (hUW : ∀ n, (U_W n).card ≤ sW) (hUV : ∀ n, (U_V n).card ≤ sV)
+    (W V : (n : ℕ) → QubitOp n)
+    (hWherm : ∀ n, (W n).IsHermitian) (hVherm : ∀ n, (V n).IsHermitian)
+    (hW : ∀ n, W n ∈ majoranaSupportedSubmodule n (U_W n))
+    (hV : ∀ n, V n ∈ majoranaSupportedSubmodule n (U_V n))
+    (hW_norm : ∀ n, opNorm (W n) ≤ C_W) (hV_norm : ∀ n, opNorm (V n) ≤ C_V)
+    (F_real : ℝ → ℂ)
+    (hreal_lim : ∀ t : ℝ, Filter.Tendsto (fun n ↦ concreteOTOC (hH n) β (W n) (V n) (t : ℂ))
+      Filter.atTop (nhds (F_real t))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let S : ℝ := β / 4 + κ / 2
+    ∃ F : ℂ → ℂ,
+      DifferentiableOn ℂ F {z : ℂ | |z.im| < S} ∧
+      (∀ t : ℝ, F (t : ℂ) = F_real t) ∧
+      TendstoLocallyUniformlyOn (fun n z ↦ concreteOTOC (hH n) β (W n) (V n) z) F Filter.atTop
+        {z : ℂ | |z.im| < S} ∧
+      (∀ (t τ : ℝ), |τ| < S →
+        ‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ ≤
+          min (Filter.liminf (fun n ↦ (opNorm (V n)) ^ 2 *
+                concreteWightmanNormAtShift (hH n) β (W n) τ 0) Filter.atTop)
+            (min (Filter.liminf (fun n ↦ (opNorm (W n)) ^ 2 *
+                  concreteWightmanNormAtShift (hH n) β (V n) τ 0) Filter.atTop)
+              (Filter.liminf (fun n ↦ concreteTimeOrderedT (hH n) β (W n) (V n) t τ) Filter.atTop))) := by
+  sorry
+
+theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
+    {Jsite β C_W C_V : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W) (hCV : 0 ≤ C_V)
+    (E : (n : ℕ) → Finset (Finset (Fin (2 * n))))
+    (hcard : ∀ n, ∀ X ∈ E n, X.card ≤ r)
+    (h : (n : ℕ) → Finset (Fin (2 * n)) → QubitOp n)
+    (hsupp : ∀ n X, h n X ∈ majoranaEvenSupportedSubmodule n X)
+    (hH : ∀ n, (∑ X ∈ E n, h n X).IsHermitian)
+    (hsite : ∀ n, ∀ x : Fin (2 * n), ∑ X ∈ (E n).filter (fun X ↦ x ∈ X), opNorm (h n X) ≤ Jsite)
+    (U_W U_V : (n : ℕ) → Finset (Fin (2 * n)))
+    (hUW : ∀ n, (U_W n).card ≤ sW) (hUV : ∀ n, (U_V n).card ≤ sV)
+    (W V : (n : ℕ) → QubitOp n)
+    (hWherm : ∀ n, (W n).IsHermitian) (hVherm : ∀ n, (V n).IsHermitian)
+    (hW : ∀ n, W n ∈ majoranaSupportedSubmodule n (U_W n))
+    (hV : ∀ n, V n ∈ majoranaSupportedSubmodule n (U_V n))
+    (hW_norm : ∀ n, opNorm (W n) ≤ C_W) (hV_norm : ∀ n, opNorm (V n) ≤ C_V)
+    (μ_W μ_V : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ_W] [MeasureTheory.IsFiniteMeasure μ_V]
+    (hweakW : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (W n)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ_W)))
+    (hweakV : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun n ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH n) β (V n)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ_V)))
+    (φ : ℕ → ℕ)
+    (hshift_unif : ∀ R : ℝ, 0 < R →
+      (R : EReal) < halfEReal (max (holoStripHalfWidth μ_W) (holoStripHalfWidth μ_V)) →
+      (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
+        concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 ≤ B) ∨
+      (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
+        concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 ≤ B))
+    (F_real : ℝ → ℂ)
+    (hreal_lim : ∀ t : ℝ, Filter.Tendsto (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) (t : ℂ))
+      Filter.atTop (nhds (F_real t))) :
+    let κ : ℝ := 1 / (2 * ((r - 1 : ℕ) : ℝ) * Jsite)
+    let rW : EReal := holoStripHalfWidth μ_W
+    let rV : EReal := holoStripHalfWidth μ_V
+    let S_OTOC : EReal := halfEReal (max rW rV)
+    let F : ℂ → ℂ := fun z ↦ Filter.limUnder Filter.atTop (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z)
+    ((β / 4 + κ / 2 : ℝ) : EReal) ≤ S_OTOC ∧
+    DifferentiableOn ℂ F (stripEReal S_OTOC) ∧
+    (∀ t : ℝ, F (t : ℂ) = F_real t) ∧
+    TendstoLocallyUniformlyOn (fun k z ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) z) F Filter.atTop
+      (stripEReal S_OTOC) ∧
+    (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < S_OTOC →
+      ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) ≤
+        min (Filter.liminf (fun k ↦ (((opNorm (V (φ k))) ^ 2 *
+              concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 : ℝ) : EReal)) Filter.atTop)
+          (min (Filter.liminf (fun k ↦ (((opNorm (W (φ k))) ^ 2 *
+                concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 : ℝ) : EReal)) Filter.atTop)
+            (Filter.liminf (fun k ↦ ((concreteTimeOrderedT (hH (φ k)) β (W (φ k)) (V (φ k)) t τ : ℝ) : EReal)) Filter.atTop))) := by
+  sorry
+
 theorem theorem_1_3a_high_temp_eq_1_20 {N r : ℕ} (hr : 2 ≤ r)
     (E : Finset (Finset (Fin N))) (hne : ∀ X ∈ E, X.Nonempty)
     (hcard : ∀ X ∈ E, X.card ≤ r)
@@ -418,15 +503,25 @@ theorem prop_9_1_part1_infinite_vol_entire (μ : MeasureTheory.Measure ℝ) [Mea
     holoStripHalfWidth (gaussianSmearedMeasure μ σ) = ⊤ := by
   sorry
 
+theorem prop_9_1_part1_spectral_measure_eq_gaussian {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    {β σ : ℝ} (hσ : 0 < σ) (W₀ : QubitOp N) :
+    concreteWightmanSpectralMeasure hH β (gaussianSmearBochner hH σ W₀) =
+      gaussianSmearedMeasure (concreteWightmanSpectralMeasure hH β W₀) σ := by
+  sorry
+
 theorem prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0
     (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ]
     {σ : ℝ} (hσ : 0 < σ)
-    (hZ : 0 < (μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2))) Set.univ).toReal)
+    (hZ : 0 < (gaussianSmearedMeasure μ σ Set.univ).toReal)
     (b : ℕ → ℝ) (hb_pos : ∀ h ≥ 1, 0 < b h)
     (hmom_eq : ∀ n : ℕ,
-      let μ_σ := μ.withDensity (fun ω : ℝ ↦ ENNReal.ofReal (Real.exp (-(σ ^ 2) * ω ^ 2)))
+      let μ_σ := gaussianSmearedMeasure μ σ
       ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
         (μ_σ Set.univ).toReal⁻¹ * ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ) :
+    (∀ n : ℕ, 1 ≤ n →
+      let C' : ℝ := (μ Set.univ).toReal / (gaussianSmearedMeasure μ σ Set.univ).toReal
+      (∏ k ∈ Finset.range n, b (k + 1)) ^ ((1 : ℝ) / (n : ℝ)) ≤
+        (Real.sqrt C' / (σ * Real.sqrt (Real.exp 1))) * Real.sqrt (n : ℝ)) ∧
     Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = 0 := by
   sorry
 
@@ -434,6 +529,7 @@ theorem prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO
     {β σ lamL F_d M_bound : ℝ} (hσ : 0 < σ) (hlam : 0 < lamL) (hM : 0 ≤ M_bound)
     (N : ℝ → ℕ) (H W₀ V : (ε : ℝ) → QubitOp (N ε))
     (hH : ∀ ε, (H ε).IsHermitian)
+    (hW₀ : ∀ ε, (W₀ ε).IsHermitian) (hV : ∀ ε, (V ε).IsHermitian)
     (t Δt C_R : ℝ → ℝ)
     (hΔ_tend : Filter.Tendsto Δt (nhdsWithin 0 (Set.Ioi 0)) Filter.atTop)
     (hCR_nn : ∀ᶠ ε in nhdsWithin 0 (Set.Ioi 0), 0 ≤ C_R ε)
@@ -449,9 +545,24 @@ theorem prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO
         |(concreteTwoTimeOTOC (hH ε) β (W₀ ε) (V ε) (t ε + s₁) (t ε + s₂)).re -
           (F_d - ε * Real.exp (lamL * (t ε + (s₁ + s₂) / 2)))| ≤ C_R ε) :
     Asymptotics.IsLittleO (nhdsWithin 0 (Set.Ioi 0))
-      (fun ε ↦ (concreteOTOC (hH ε) β (gaussianSmearBochner (hH ε) σ (W₀ ε)) (V ε) ((t ε : ℝ) : ℂ)).re -
-        (F_d - ε * Real.exp (σ ^ 2 * lamL ^ 2 / 4) * Real.exp (lamL * t ε)))
+      (fun ε ↦ concreteOTOC (hH ε) β (gaussianSmearBochner (hH ε) σ (W₀ ε)) (V ε) ((t ε : ℝ) : ℂ) -
+        ((F_d - ε * Real.exp (σ ^ 2 * lamL ^ 2 / 4) * Real.exp (lamL * t ε) : ℝ) : ℂ))
       (fun ε ↦ ε * Real.exp (lamL * t ε)) := by
+  sorry
+
+theorem prop_9_1_part2_bimodal_exact_eq_9_2 {N : ℕ} (hN : 2 ≤ N) :
+    let x₀ : Fin N := ⟨0, by omega⟩
+    let A : QubitOp N := eq91WitnessOp x₀
+    let ρHalf : QubitOp N :=
+      Matrix.diagonal (fun idx ↦ (Real.sqrt (eq91BimodalProb N x₀ 0 idx) : ℂ))
+    let ρQuarter : QubitOp N :=
+      Matrix.diagonal (fun idx ↦ (Real.sqrt (Real.sqrt (eq91BimodalProb N x₀ 0 idx)) : ℂ))
+    A.IsHermitian ∧
+    A ∈ filtrationSubmodule N 1 ∧
+    (wightmanInner ρHalf A A).re = 1 ∧
+    (hsInner (jBeta ρQuarter A) (totalSizeOp (jBeta ρQuarter A))).re -
+      (hsInner ρHalf (totalSizeOp ρHalf)).re =
+      ((N : ℝ) - 1) / 4 + (2 : ℝ) ^ (-(((N : ℝ) + 1) / 2)) := by
   sorry
 
 theorem prop_9_1_part2_eq91_violates_H2_eventually {δ C₁ C₂ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
