@@ -1,0 +1,1307 @@
+COMMIT=312f7f539ef8c4658edc59e024ced72c2131d60f
+TIMESTAMP=2026-12-02T10:35:42Z
+=== 1. LAKE BUILD ===
+⚠ [3238/3296] Replayed KrylovChaos.Basic
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.Calculus.Deriv.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3239/3296] Replayed KrylovChaos.ProductState
+warning: KrylovChaos/ProductState.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ProductState.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ProductState.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3240/3296] Replayed KrylovChaos.WightmanIsometry
+warning: KrylovChaos/WightmanIsometry.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanIsometry.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanIsometry.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanIsometry.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3241/3296] Replayed KrylovChaos.QubitAlgebra
+warning: KrylovChaos/QubitAlgebra.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/QubitAlgebra.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/QubitAlgebra.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3242/3296] Replayed KrylovChaos.ManyBodySetup
+warning: KrylovChaos/ManyBodySetup.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ManyBodySetup.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ManyBodySetup.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3351/3560] Replayed KrylovChaos.GibbsConstruction
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3352/3560] Replayed KrylovChaos.DepolarizedFrame
+warning: KrylovChaos/DepolarizedFrame.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DepolarizedFrame.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DepolarizedFrame.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DepolarizedFrame.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3357/3560] Replayed KrylovChaos.KrylovTail
+warning: KrylovChaos/KrylovTail.lean: imports `Mathlib.Analysis.Calculus.Deriv.Comp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KrylovTail.lean: imports `Mathlib.Analysis.Calculus.Deriv.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KrylovTail.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KrylovTail.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3361/3560] Replayed KrylovChaos.CarlemanJacobi
+warning: KrylovChaos/CarlemanJacobi.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CarlemanJacobi.lean: imports `Mathlib.Analysis.PSeries` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CarlemanJacobi.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3362/3560] Replayed KrylovChaos.Filtration
+warning: KrylovChaos/Filtration.lean: imports `Mathlib.Analysis.InnerProductSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Filtration.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Filtration.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3363/3560] Replayed KrylovChaos.VitaliAnalytic
+warning: KrylovChaos/VitaliAnalytic.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/VitaliAnalytic.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/VitaliAnalytic.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3605/3726] Replayed KrylovChaos.SpectralDyck
+warning: KrylovChaos/SpectralDyck.lean: imports `Mathlib.Analysis.SpecialFunctions.Gamma.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralDyck.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralDyck.lean: imports `Mathlib.MeasureTheory.Integral.Gamma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralDyck.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3606/3726] Replayed KrylovChaos.GlauberDecoupling
+warning: KrylovChaos/GlauberDecoupling.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GlauberDecoupling.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GlauberDecoupling.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3607/3726] Replayed KrylovChaos.KoteckyPreiss
+warning: KrylovChaos/KoteckyPreiss.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KoteckyPreiss.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KoteckyPreiss.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3608/3726] Replayed KrylovChaos.PolymerTrees
+warning: KrylovChaos/PolymerTrees.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/PolymerTrees.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3609/3726] Replayed KrylovChaos.ClassicalIsing
+warning: KrylovChaos/ClassicalIsing.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ClassicalIsing.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: KrylovChaos/ClassicalIsing.lean:98:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/ClassicalIsing.lean:98:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/ClassicalIsing.lean:98:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/ClassicalIsing.lean:98:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [3610/3726] Replayed KrylovChaos.ArakiOneDim
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3611/3726] Replayed KrylovChaos.StructuralNecessity
+warning: KrylovChaos/StructuralNecessity.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/StructuralNecessity.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/StructuralNecessity.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3612/3726] Replayed KrylovChaos.OperatorBridges
+warning: KrylovChaos/OperatorBridges.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3613/3726] Replayed KrylovChaos.ConcreteCombinatorics
+warning: KrylovChaos/ConcreteCombinatorics.lean: imports `Mathlib.Data.Finset.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ConcreteCombinatorics.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ConcreteCombinatorics.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3614/3726] Replayed KrylovChaos.HighTempConditioning
+warning: KrylovChaos/HighTempConditioning.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3615/3726] Replayed KrylovChaos.HighTempReversePoincare
+warning: KrylovChaos/HighTempReversePoincare.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3616/3726] Replayed KrylovChaos.SupportAndDualFrame
+warning: KrylovChaos/SupportAndDualFrame.lean: imports `Mathlib.Analysis.Normed.Operator.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SupportAndDualFrame.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3617/3726] Replayed KrylovChaos.PolymerExpansionConcrete
+warning: KrylovChaos/PolymerExpansionConcrete.lean: imports `Mathlib.Topology.Order.IntermediateValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3618/3726] Replayed KrylovChaos.Lemma72Concrete
+warning: KrylovChaos/Lemma72Concrete.lean: imports `Mathlib.Topology.Order.IntermediateValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3619/3726] Replayed KrylovChaos.OperatorGlauberAndLanczosFiltration
+warning: KrylovChaos/OperatorGlauberAndLanczosFiltration.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/OperatorGlauberAndLanczosFiltration.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3620/3726] Replayed KrylovChaos.WightmanProjectors
+warning: KrylovChaos/WightmanProjectors.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanProjectors.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanProjectors.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3621/3726] Replayed KrylovChaos.ConcreteEndToEndWiring
+warning: KrylovChaos/ConcreteEndToEndWiring.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ConcreteEndToEndWiring.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3626/3726] Replayed KrylovChaos.SpectralSmearingAndDoubleWell
+warning: KrylovChaos/SpectralSmearingAndDoubleWell.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralSmearingAndDoubleWell.lean: imports `Mathlib.Data.Matrix.Block` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralSmearingAndDoubleWell.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3627/3726] Replayed KrylovChaos.Theorem12Concrete
+warning: KrylovChaos/Theorem12Concrete.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Theorem12Concrete.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Theorem12Concrete.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3629/3726] Replayed KrylovChaos.ClassicalIsingConcrete
+warning: KrylovChaos/ClassicalIsingConcrete.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3630/3726] Replayed KrylovChaos.Milestone3Bridges
+warning: KrylovChaos/Milestone3Bridges.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3631/3726] Replayed KrylovChaos.MajoranaAlgebra
+warning: KrylovChaos/MajoranaAlgebra.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MajoranaAlgebra.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MajoranaAlgebra.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3632/3726] Replayed KrylovChaos.CausalNormBounds
+warning: KrylovChaos/CausalNormBounds.lean: imports `Mathlib.Analysis.Normed.Algebra.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CausalNormBounds.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CausalNormBounds.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CausalNormBounds.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3633/3726] Replayed KrylovChaos.LanczosMoments
+warning: KrylovChaos/LanczosMoments.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/LanczosMoments.lean: imports `Mathlib.MeasureTheory.Integral.Gamma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/LanczosMoments.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3634/3726] Replayed KrylovChaos.JacobiSemigroup
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Analysis.InnerProductSpace.Adjoint` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Analysis.InnerProductSpace.Calculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Analysis.Normed.Algebra.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3635/3726] Replayed KrylovChaos.SpectralMeasure
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.Calculus.IteratedDeriv.Defs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3636/3726] Replayed KrylovChaos.BimodalExact
+warning: KrylovChaos/BimodalExact.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/BimodalExact.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/BimodalExact.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3637/3726] Replayed KrylovChaos.EndToEndTheorems
+warning: KrylovChaos/EndToEndTheorems.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/EndToEndTheorems.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3638/3726] Replayed KrylovChaos.Theorem11bConcrete
+warning: KrylovChaos/Theorem11bConcrete.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3639/3726] Replayed KrylovChaos.ProductStateDerivation
+warning: KrylovChaos/ProductStateDerivation.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ProductStateDerivation.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ProductStateDerivation.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3640/3726] Replayed KrylovChaos.ProductStateMultiSite
+warning: KrylovChaos/ProductStateMultiSite.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3641/3726] Replayed KrylovChaos.ProductStateLambdaMSS
+warning: KrylovChaos/ProductStateLambdaMSS.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3642/3726] Replayed KrylovChaos.Milestone1CoreRemediation
+warning: KrylovChaos/Milestone1CoreRemediation.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3643/3726] Replayed KrylovChaos.Milestone3Sections678
+warning: KrylovChaos/Milestone3Sections678.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3680/3726] Replayed KrylovChaos.Milestone2AnalyticFoundations
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Def` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.MeasureTheory.Integral.DominatedConvergence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3681/3726] Replayed KrylovChaos.Milestone2SpectralAndVitali
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Analysis.Analytic.IsolatedZeros` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3682/3726] Replayed KrylovChaos.TimeOrderedOTOC
+warning: KrylovChaos/TimeOrderedOTOC.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3683/3726] Replayed KrylovChaos.AllTimeLiebRobinson
+warning: KrylovChaos/AllTimeLiebRobinson.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/AllTimeLiebRobinson.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3684/3726] Replayed KrylovChaos.HighTempPolymerZ
+warning: KrylovChaos/HighTempPolymerZ.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/HighTempPolymerZ.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/HighTempPolymerZ.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/HighTempPolymerZ.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3686/3726] Replayed KrylovChaos.HighTempParams
+warning: KrylovChaos/HighTempParams.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3687/3726] Replayed KrylovChaos.ShiftedThermalSize
+warning: KrylovChaos/ShiftedThermalSize.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3689/3726] Replayed KrylovChaos.HighTempChaosBound
+warning: KrylovChaos/HighTempChaosBound.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/HighTempChaosBound.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3690/3726] Replayed KrylovChaos.HighTempChaosFull
+warning: KrylovChaos/HighTempChaosFull.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3691/3726] Replayed KrylovChaos.ConcreteSpectralStrip
+warning: KrylovChaos/ConcreteSpectralStrip.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ConcreteSpectralStrip.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3693/3726] Replayed KrylovChaos.ArakiOneDimAllTemp
+warning: KrylovChaos/ArakiOneDimAllTemp.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3694/3726] Replayed KrylovChaos.Milestone1Majorana
+warning: KrylovChaos/Milestone1Majorana.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3695/3726] Replayed KrylovChaos.HighTempSharpBounds
+warning: KrylovChaos/HighTempSharpBounds.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3697/3726] Replayed KrylovChaos.Milestone4StructuralNecessity
+warning: KrylovChaos/Milestone4StructuralNecessity.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3701/3726] Replayed KrylovChaos.Milestone4Section9AppB
+warning: KrylovChaos/Milestone4Section9AppB.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone4Section9AppB.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone4Section9AppB.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone4Section9AppB.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3702/3726] Replayed KrylovChaos.DoubleWellTunneling
+warning: KrylovChaos/DoubleWellTunneling.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellTunneling.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellTunneling.lean: imports `Mathlib.LinearAlgebra.Dimension.Finrank` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellTunneling.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3703/3726] Replayed KrylovChaos.GaussianSmearingBridge
+warning: KrylovChaos/GaussianSmearingBridge.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GaussianSmearingBridge.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GaussianSmearingBridge.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GaussianSmearingBridge.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3704/3726] Replayed KrylovChaos.BimodalFullRank
+warning: KrylovChaos/BimodalFullRank.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/BimodalFullRank.lean:194:21: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: KrylovChaos/BimodalFullRank.lean:246:21: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: KrylovChaos/BimodalFullRank.lean:345:65: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: KrylovChaos/BimodalFullRank.lean:375:61: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3705/3726] Replayed KrylovChaos.DoubleWellKrylovLimit
+warning: KrylovChaos/DoubleWellKrylovLimit.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellKrylovLimit.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellKrylovLimit.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellKrylovLimit.lean:294:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: KrylovChaos/DoubleWellKrylovLimit.lean:297:22: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3706/3726] Replayed KrylovChaos.Section9EndToEnd
+warning: KrylovChaos/Section9EndToEnd.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: KrylovChaos/Section9EndToEnd.lean:1485:20: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [3708/3726] Replayed KrylovChaos.Cor65LatticeBound
+warning: KrylovChaos/Cor65LatticeBound.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Cor65LatticeBound.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3715/3726] Replayed KrylovChaos.InfiniteChainLimit
+warning: KrylovChaos/InfiniteChainLimit.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/InfiniteChainLimit.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/InfiniteChainLimit.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3716/3726] Replayed KrylovChaos.Milestone1InfiniteChain
+warning: KrylovChaos/Milestone1InfiniteChain.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone1InfiniteChain.lean: imports `Mathlib.MeasureTheory.Integral.DominatedConvergence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone1InfiniteChain.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone1InfiniteChain.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3717/3726] Replayed KrylovChaos.InfiniteChainUnconditional
+warning: KrylovChaos/InfiniteChainUnconditional.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3718/3726] Replayed KrylovChaos.MeixnerMomentIdentity
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.Complex.RemovableSingularity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.Calculus.IteratedDeriv.Defs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: KrylovChaos/MeixnerMomentIdentity.lean:964:44: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/MeixnerMomentIdentity.lean:967:44: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/MeixnerMomentIdentity.lean:1037:24: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [3719/3726] Replayed KrylovChaos.ProductExpCumulant
+warning: KrylovChaos/ProductExpCumulant.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3721/3726] Replayed KrylovChaos.ThermodynamicKMS
+warning: KrylovChaos/ThermodynamicKMS.lean: imports `Mathlib.Topology.Compactness.Compact` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ThermodynamicKMS.lean: imports `Mathlib.Topology.MetricSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ThermodynamicKMS.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3724/3726] Built ChallengeDefs (3.5s)
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Analytic.IsolatedZeros` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.Comp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.IteratedDeriv.Defs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.RemovableSingularity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Adjoint` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Calculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Normed.Algebra.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Normed.Operator.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.PSeries` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Gamma.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Finset.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Matrix.Block` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.LinearAlgebra.Dimension.Finrank` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.DominatedConvergence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.Gamma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Def` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.Compactness.Compact` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.MetricSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.Order.IntermediateValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [3725/3726] Built Solution (4.9s)
+Build completed successfully (3726 jobs).
+LAKE_BUILD_EXIT=0
+=== 2. STATIC HYGIENE CHECK ===
+HYGIENE_CHECK_PASSED (0 forbidden constructs)
+=== 3. AXIOM AUDIT ===
+'KrylovChaos.theorem_1_1a_finite_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_finite_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_infinite_tail_and_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1b_static_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_3_product_state_static_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_laplace_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_lanczos_rate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_otoc_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_4_decoupling_combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3a_reverse_poincare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_mss_lyapunov_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_3_product_bernoulli_reverse_poincare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_bimodal_exact_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_double_well_tunneling_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.carleman_deficiency_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.kotecky_preiss_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.vitali_strip_uniform_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.araki_1d_entire_expansional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.eq_2_8_hs_commutator_size_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_2_3_full_qubit_thermal_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_2_3_part1_qubit_eq_2_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_2_3_full_majorana_thermal_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_2_3_part2_majorana_eq_2_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gsBasis_wightman_orthonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gsBasis_derives_singleSiteM' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.totalSizeOp_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_4_2_operator_thermal_size_truncation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_1_loewner_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.jacobiMat_moment_eq_dyck_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_5_1_moment_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.meixner_sech_moment_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.meixner_euler_moment_rate_ge_two_div_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_zero_laundering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_liminf_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.exp_conj_eq_tsum_adPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_2_1_causal_norm_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_2_1_single_site_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_2_1_r_local_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_bimodal_operator_exact_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.eq_5_1_wightman_fourier_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.eq_5_2_strip_laplace_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.eq_5_2_strip_cosh_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_end_to_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.jacobiUnitary_norm_preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.jacobiWavefn_ode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_infinite_fatou_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.qubitLocalInteractionDecomp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1b_end_to_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.jacobiWavefn_coord_cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.infiniteKrylovWavefn_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_infinite_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.finiteKMS_entire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.finiteKMS_boundary_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.finiteKMS_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.thermo_limit_state_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.thermo_limit_kms_boundary_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.localHamiltonianGibbs_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lanczos_three_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_3_concrete_product_state_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_3_lambdaMSS_product_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_3_lambdaMSS_general_product_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_3_concrete_convex_mixture_reverse_poincare' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.lemma_A_1_concrete_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_A_1_polymer_to_bintree_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_A_2_concrete_causal_seq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_A_2_root_reversal_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_A_3_concrete_unordered_tree_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_spectral_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_subgaussian_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_B_1_barrier_neumann_tunneling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_concrete_strip_cosh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_concrete_exp_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_concrete_eq52_trace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_concrete_eq53_opNorm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_concrete_eq54_r_local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_6_1_concrete_wightman_commutator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_2_concrete_high_temp_glauber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_3_operator_conditioning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_3_operator_best_approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_3_operator_filtration_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3a_concrete_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3b_concrete_CW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.quantumRelEntropy_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gibbs_variational_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.hsNormSq_siteSizeOp_jBeta_eq_comm_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lanczosTrunc_mem_filtration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_infinite_exact_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_1_concrete_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_1_part2_concrete_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_4_2_concrete_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_4_2_mss_thermal_size_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_2_2_part3_lanczos_state_invariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_2_2_part3_complexity_invariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_concrete_qubit_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_concrete_qubit_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1b_concrete_qubit_thermal_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_limsup_rate_bound_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.infinite_krylov_ode_l2_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.wightmanAutocorr_eq_integral_spectralMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lintegral_cosh_le_of_weak_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.wightmanAutocorr_measure_differentiableOn_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteOTOC_norm_le_wightmanNormSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.otoc_strip_holomorphic_of_locally_uniform_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_1_concrete_1d_glauber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.mssThermalSize_eq_I_add_II_add_III' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.latticeBall_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.cor_6_5_causal_ball_sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3b_concrete_eq122' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.isingHamiltonian_isHermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.diagOp_wightmanNormSq_eq_classical_L2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_entire_autocorr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_liminf_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part2_bimodal_theta_N' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.twoLevel_tunneling_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part3_tunneling_time_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.depol_global_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.depolDualWeight_mul_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.norm_depolDualWeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.opNorm_polyOp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.norm_polyWeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.depolDualWeight_exp_eq_polymerZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_2_concrete_positive_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_2_concrete_rho_half_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3a_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3b_CW_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prodDepolNormSq_matComm_supportedOn_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.hasSum_heisenbergEvol_adPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.fwdCausalSum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.fwdCausalSum_general_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.revCausalSum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3b_otocI_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_concrete_end_to_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.power_series_schwarz_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.normalizedTrace_mul_of_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_6_3_trace_polymer_kp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gibbsRelEntropy_unitary_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gibbsRelEntropy_heisenberg_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gibbsRelEntropy_le_log_of_renyi2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_4_2_concrete_entropic_decoupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lieb_robinson_concrete_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.opNorm_boundaryOp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.heisenbergEvol_concrete_norm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.infinite_krylov_ode_of_pointwise_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.infinite_krylov_ode_carleman_l2_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.infinite_krylov_ode_linear_growth_l2_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_limsup_rate_bound_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_infinite_fatou_exact_single_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_2_2_part1_jBeta_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.isEvenParity_concreteGibbsRhoQuarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_2_3_part2_majorana_from_even_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1b_family_concrete_qubit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.arbitraryProdGibbsData_rho_eq_kronOp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_3_lambdaMSS_arbitrary_product_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_A_3_multiType_unordered_tree_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.majoranaString_even_disjoint_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.majorana_comm_mem_filtration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.majorana_lanczosOp_mem_filtration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_1_part1_majorana' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_4_2_majorana_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1b_majorana_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_1_part2_majorana' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1b_family_majorana' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.integrable_cosh_of_lintegral_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_thermo_limit_eq_1_15_and_rW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.wightmanStripHalfWidth_ge_beta_half_add_kappa' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concrete_lanczos_moment_eq_jacobi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_from_strip_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteWightmanNormAtShift_time_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteOTOC_swap_symmetry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteOTOC_three_way_eq_1_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.vitali_montel_strip_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_2_exact_three_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_2_concrete_r_local_scoped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_6_3_schwarz_order_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_6_3_twoType_polymer_tree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_4_part1_genuine_eq_6_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gibbsRelEntropy_le_log_of_renyi2_singular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.hsNormSq_mul_le_opNorm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.hsNormSq_mul_right_le_opNorm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.rhoO_op_relEntropy_le_two_log_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.wightmanNormSq_le_opNorm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.cor_6_5_all_time_lattice_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_3_part1_general_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3b_concrete_exact_54_216' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_family_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_1_araki_1d_exact_eq_8_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_3_classical_ising_reverse_poincare_eq_8_4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.diagIsing_wightmanNormSq_eq_classical_L2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_liminf_zero_from_gaussian_measure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.prop_9_1_part1_otoc_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part2_violates_H2_all_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_B_1_doubleWell_splitting_from_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part3_concrete_2d_krylov_eq_9_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteOTOC_norm_le_timeOrderedT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_concrete_eq_1_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.matComm_jBeta_eq_shiftedCommX_add_thermalDressY' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_4_part1_shifted_eq_6_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.highTempBetaWC_discharges_params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_2_high_temp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3a_high_temp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3b_high_temp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.opNorm_le_add_integral_of_deriv_comm_herm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lieb_robinson_integral_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.all_time_lieb_robinson_factorial_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.all_time_lieb_robinson_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.integral_gaussianKernel_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.integral_gaussianKernel_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_fixed_sigma_otoc_lyapunov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part2_bimodal_direct_H2_violation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.doubleWellTridiag_sturm_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.doubleWellTridiag_eigenspace_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.doubleWellTridiag_eigenvec_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.doubleWellTridiag_rayleigh_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_B_1_eigenvec_decay_eq_B2_B3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part3_exact_D_limit_eq_9_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.tendsto_doubleWellDecayQ_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.polymerZ_nonvanishing_and_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.cauchy_order2_schwarz_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.normalizedTrace_tsum_exp_eq_polymerZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_6_3_combined_cumulant_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gibbsRelEntropy_nonneg_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.gibbs_variational_bound_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.entropic_decoupling_single_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.hasSum_trace_bgShell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.bgShell_local_decomp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_4_part2_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_eq_1_24_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_unconditional_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.cor_6_5_all_time_eq_6_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.heisenbergEvol_1d_all_temp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.opNorm_heisenbergEvol_pauliSite_1d_all_temp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_1_araki_1d_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.jacobiWavefn_neg_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.infiniteKrylovWavefn_tendsto_all_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.realInfiniteKrylovWavefn_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_infinite_chain_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.iteratedDeriv_inv_cosh_zero_eq_jacobiMat_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.integral_cos_mul_inv_cosh_pi_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.jacobiMat_meixner_unit_moment_eq_sech_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.jacobiMat_meixner_even_moment_eq_sech_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_5_1_eq_5_5_exact_sech_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_concrete_spectralMeasure_cosh_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.holoStripHalfWidth_finite_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_concrete_family_holoStrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concrete_adPowOp_eq_spectralMeasure_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.thermo_limit_lanczos_moment_eq_spectralMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.holoStrip_even_moment_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_from_holoStripHalfWidth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.differentiable_concreteOTOC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteWightmanNormAtShift_eq_spectralMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteWightmanNormAtShift_eq_autocorr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_general_otoc_strip_analyticity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_thermo_limit_otoc_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_concrete_family_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_2_sharp_r_local_high_temp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_3_part1_multisite_eq_7_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_1_araki_1d_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.isingPhiMaxExact_le_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_8_2_ising_hs_mixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_3_ising_explicit_eq_8_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.diagIsing_wightmanQ_eq_classical_degreeFiltrationQ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.diagIsing_glauberGen_eq_classical_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_3_quantum_diag_ising_reverse_poincare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1b_family_concrete_qubit_bounded_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1b_family_majorana_2n_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_6_4_part2_extended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_2_1_qubit_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3a_high_temp_two_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteOTOC_gaussianSmearBochner_eq_2d_conv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteOTOC_gaussianSmearBochner_re_eq_2d_conv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_concrete_2d_otoc_smearing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_geom_mean_sqrt_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.eq91WitnessOp_wightmanNormSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.eq91Bimodal_mssThermalSize_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.eq91Bimodal_lambdaMSS_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part2_eq91_violates_H2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.doubleWell_lanczos_orthonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.doubleWell_lanczos_tridiag_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.doubleWell_krylov_complexity_from_lanczos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_B_1_bulk_eigenvalues_in_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_general_otoc_strip_three_way' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_thermo_limit_otoc_strip_three_way' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_from_holoStripHalfWidth_ereal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_from_holoStripHalfWidth_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part3_doubleWell_end_to_end_eq_9_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_2_high_temp_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3a_high_temp_eq_1_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_general_otoc_strip_max_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.iteratedDeriv_holo_eq_spectral_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.iteratedDeriv_even_holo_eq_spectral_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.holoStrip_even_moment_bound_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_from_holoStripHalfWidth_unconditional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.prop_8_1_araki_1d_independent_r_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.isingPhiMaxExact_le_linear_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_3_ising_explicit_eq_8_4_cosh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_8_3_ising_explicit_eq_8_4_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.normalizedTrace_exp_mul_exp_eq_polymerZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_6_3_product_exp_cumulant_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.integral_exp_abs_le_of_weak_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_concrete_family_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_convergent_rate_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_one_sided_W_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_one_sided_V_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_general_otoc_strip_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_infinite_vol_entire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_geom_mean_sqrt_n_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteOTOC_im_eq_zero_of_isHermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.concreteOTOC_gaussianSmearBochner_im_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_3_multisite_conditioning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_7_3_part1_eq_7_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.sum_multiTypeConnectedPolymers_le_treeSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_A_3_multiType_connected_polymer_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_2_1_majorana_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2a_majorana_family_holoStrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_majorana_rate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_majorana_otoc_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.bimodalRhoHalfDiag_sq_eq_bimodalState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.bimodalJADiag_eq_jBeta_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part2_eq91_violates_H2_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_B_1_eq_B2_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part3_explicit_inv_EB_sq_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_B_1_part1_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3b_static_high_temp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3b_high_temp_clean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.one_le_C_O_of_wightmanNormSq_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_sSup_lyapunov_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_concrete_family_with_eq_1_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_4_3_lambdaMSS_arbitrary_product_state_normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.lambdaMSS_eq_sSup_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_A_3_multiType_connected_polymer_sum_eq_A4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_majorana_general_otoc_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_convergent_rate_chain_ereal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_concrete_qubit_family_rate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_1a_infinite_chain_complete_ereal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.zdL1Ball_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.cor_6_5_all_time_Zd_lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.prop_9_1_part1_concrete_2d_otoc_isLittleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_2_1_majorana_exp_bound_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_2_1_majorana_imag_time_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2b_majorana_family_rate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.doubleWellTridiag_eigenvalues_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_B_1_part1_complete_with_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_concrete_2d_otoc_smearing_complex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.prop_9_1_part1_geom_mean_sqrt_n_normalized_no_b0' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.theorem_1_1a_limsup_rate_bound_nonneg_ereal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.theorem_1_2b_from_holoStripHalfWidth_ereal_nonneg_beta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.theorem_1_2b_concrete_qubit_family_rate_bound_nonneg_beta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.theorem_1_2b_majorana_family_rate_bound_nonneg_beta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KrylovChaos.concreteWightmanNormAtShift_neg_tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_concrete_eq_1_15_even_tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_2c_general_otoc_strip_tightened' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.theorem_1_3c_unified_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KrylovChaos.lemma_8_2_ising_hs_mixture_eq_8_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+=== 4. LAKE COMPARATOR ===
+Resolving dependencies
+Building Challenge
+⚠ [3633/3635] Replayed ChallengeDefs
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Analytic.IsolatedZeros` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.Comp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.IteratedDeriv.Defs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.RemovableSingularity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Adjoint` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Calculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Normed.Algebra.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Normed.Operator.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.PSeries` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Gamma.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Finset.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Matrix.Block` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.LinearAlgebra.Dimension.Finrank` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.DominatedConvergence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.Gamma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Def` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.Compactness.Compact` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.MetricSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.Order.IntermediateValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3634/3635] Built Challenge (3.4s)
+warning: comparator/Challenge.lean: imports `Mathlib.Analysis.Calculus.Deriv.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/Challenge.lean: imports `Mathlib.Analysis.InnerProductSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/Challenge.lean:21:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:49:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:72:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:95:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:118:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:141:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:168:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:195:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:204:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:237:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:288:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:322:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:373:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:388:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:403:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:421:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:461:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:482:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:499:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:506:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:512:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:533:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:558:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:573:8: declaration uses `sorry`
+warning: comparator/Challenge.lean:580:8: declaration uses `sorry`
+Build completed successfully (3635 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, theorem_1_1a_infinite_chain_complete_ereal, theorem_1_1b_family_concrete_qubit_bounded_s, theorem_1_1b_family_majorana_2n_normalized, theorem_1_2a_concrete_family_exp_bound, theorem_1_2a_majorana_family_holoStrip, theorem_1_2b_concrete_qubit_family_rate_bound_nonneg_beta, theorem_1_2b_majorana_family_rate_bound_nonneg_beta, theorem_1_2c_concrete_eq_1_15_even_tau, theorem_1_2c_thermo_limit_otoc_strip_three_way, theorem_1_2c_general_otoc_strip_complete, theorem_1_2c_majorana_thermo_limit_otoc_strip_three_way, theorem_1_2c_majorana_general_otoc_strip_complete, theorem_1_3a_high_temp_eq_1_20, theorem_1_3b_static_high_temp, theorem_1_3b_high_temp_clean, theorem_1_3c_unified_complete, prop_8_1_araki_1d_independent_r_R, prop_8_3_ising_explicit_eq_8_4_cosh, prop_9_1_part1_infinite_vol_entire, prop_9_1_part1_spectral_measure_eq_gaussian, prop_9_1_part1_concrete_gaussian_lanczos_rate, prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO, prop_9_1_part2_bimodal_exact_eq_9_2, prop_9_1_part2_eq91_violates_H2_eventually, prop_9_1_part3_doubleWell_end_to_end_eq_9_3, propext, Classical.choice, Quot.sound, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+⚠ [3632/3710] Replayed ChallengeDefs
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Analytic.IsolatedZeros` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.Comp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.Deriv.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.IteratedDeriv.Defs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Complex.RemovableSingularity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Adjoint` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Calculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Normed.Algebra.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.Normed.Operator.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.PSeries` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Gamma.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Finset.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Matrix.Block` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.LinearAlgebra.Dimension.Finrank` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.DominatedConvergence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.Gamma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Def` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.Compactness.Compact` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.MetricSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: comparator/ChallengeDefs.lean: imports `Mathlib.Topology.Order.IntermediateValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3633/3710] Replayed KrylovChaos.Basic
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.Calculus.Deriv.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Basic.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3634/3710] Replayed KrylovChaos.ProductState
+warning: KrylovChaos/ProductState.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ProductState.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ProductState.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3635/3710] Replayed KrylovChaos.WightmanIsometry
+warning: KrylovChaos/WightmanIsometry.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanIsometry.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanIsometry.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanIsometry.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3636/3710] Replayed KrylovChaos.QubitAlgebra
+warning: KrylovChaos/QubitAlgebra.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/QubitAlgebra.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/QubitAlgebra.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3637/3710] Replayed KrylovChaos.ManyBodySetup
+warning: KrylovChaos/ManyBodySetup.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ManyBodySetup.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ManyBodySetup.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3638/3710] Replayed KrylovChaos.GibbsConstruction
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GibbsConstruction.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3639/3710] Replayed KrylovChaos.DepolarizedFrame
+warning: KrylovChaos/DepolarizedFrame.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DepolarizedFrame.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DepolarizedFrame.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DepolarizedFrame.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3640/3710] Replayed KrylovChaos.KrylovTail
+warning: KrylovChaos/KrylovTail.lean: imports `Mathlib.Analysis.Calculus.Deriv.Comp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KrylovTail.lean: imports `Mathlib.Analysis.Calculus.Deriv.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KrylovTail.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KrylovTail.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3641/3710] Replayed KrylovChaos.CarlemanJacobi
+warning: KrylovChaos/CarlemanJacobi.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CarlemanJacobi.lean: imports `Mathlib.Analysis.PSeries` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CarlemanJacobi.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3642/3710] Replayed KrylovChaos.Filtration
+warning: KrylovChaos/Filtration.lean: imports `Mathlib.Analysis.InnerProductSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Filtration.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Filtration.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3643/3710] Replayed KrylovChaos.VitaliAnalytic
+warning: KrylovChaos/VitaliAnalytic.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/VitaliAnalytic.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/VitaliAnalytic.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3644/3710] Replayed KrylovChaos.SpectralDyck
+warning: KrylovChaos/SpectralDyck.lean: imports `Mathlib.Analysis.SpecialFunctions.Gamma.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralDyck.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralDyck.lean: imports `Mathlib.MeasureTheory.Integral.Gamma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralDyck.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3645/3710] Replayed KrylovChaos.GlauberDecoupling
+warning: KrylovChaos/GlauberDecoupling.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GlauberDecoupling.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GlauberDecoupling.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3646/3710] Replayed KrylovChaos.KoteckyPreiss
+warning: KrylovChaos/KoteckyPreiss.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KoteckyPreiss.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/KoteckyPreiss.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3647/3710] Replayed KrylovChaos.PolymerTrees
+warning: KrylovChaos/PolymerTrees.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/PolymerTrees.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3648/3710] Replayed KrylovChaos.ClassicalIsing
+warning: KrylovChaos/ClassicalIsing.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ClassicalIsing.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: KrylovChaos/ClassicalIsing.lean:98:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/ClassicalIsing.lean:98:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/ClassicalIsing.lean:98:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/ClassicalIsing.lean:98:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [3649/3710] Replayed KrylovChaos.ArakiOneDim
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ArakiOneDim.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3650/3710] Replayed KrylovChaos.StructuralNecessity
+warning: KrylovChaos/StructuralNecessity.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/StructuralNecessity.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/StructuralNecessity.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3651/3710] Replayed KrylovChaos.OperatorBridges
+warning: KrylovChaos/OperatorBridges.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3652/3710] Replayed KrylovChaos.ConcreteCombinatorics
+warning: KrylovChaos/ConcreteCombinatorics.lean: imports `Mathlib.Data.Finset.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ConcreteCombinatorics.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ConcreteCombinatorics.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3653/3710] Replayed KrylovChaos.HighTempConditioning
+warning: KrylovChaos/HighTempConditioning.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3654/3710] Replayed KrylovChaos.HighTempReversePoincare
+warning: KrylovChaos/HighTempReversePoincare.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3655/3710] Replayed KrylovChaos.SupportAndDualFrame
+warning: KrylovChaos/SupportAndDualFrame.lean: imports `Mathlib.Analysis.Normed.Operator.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SupportAndDualFrame.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3656/3710] Replayed KrylovChaos.PolymerExpansionConcrete
+warning: KrylovChaos/PolymerExpansionConcrete.lean: imports `Mathlib.Topology.Order.IntermediateValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3657/3710] Replayed KrylovChaos.Lemma72Concrete
+warning: KrylovChaos/Lemma72Concrete.lean: imports `Mathlib.Topology.Order.IntermediateValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3658/3710] Replayed KrylovChaos.OperatorGlauberAndLanczosFiltration
+warning: KrylovChaos/OperatorGlauberAndLanczosFiltration.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/OperatorGlauberAndLanczosFiltration.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3659/3710] Replayed KrylovChaos.WightmanProjectors
+warning: KrylovChaos/WightmanProjectors.lean: imports `Mathlib.Analysis.InnerProductSpace.Projection.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanProjectors.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/WightmanProjectors.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3660/3710] Replayed KrylovChaos.ConcreteEndToEndWiring
+warning: KrylovChaos/ConcreteEndToEndWiring.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ConcreteEndToEndWiring.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3665/3710] Replayed KrylovChaos.SpectralSmearingAndDoubleWell
+warning: KrylovChaos/SpectralSmearingAndDoubleWell.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralSmearingAndDoubleWell.lean: imports `Mathlib.Data.Matrix.Block` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralSmearingAndDoubleWell.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3666/3710] Replayed KrylovChaos.Theorem12Concrete
+warning: KrylovChaos/Theorem12Concrete.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Theorem12Concrete.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Theorem12Concrete.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3668/3710] Replayed KrylovChaos.ClassicalIsingConcrete
+warning: KrylovChaos/ClassicalIsingConcrete.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3669/3710] Replayed KrylovChaos.Milestone3Bridges
+warning: KrylovChaos/Milestone3Bridges.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3670/3710] Replayed KrylovChaos.MajoranaAlgebra
+warning: KrylovChaos/MajoranaAlgebra.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MajoranaAlgebra.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MajoranaAlgebra.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3671/3710] Replayed KrylovChaos.CausalNormBounds
+warning: KrylovChaos/CausalNormBounds.lean: imports `Mathlib.Analysis.Normed.Algebra.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CausalNormBounds.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CausalNormBounds.lean: imports `Mathlib.Data.Nat.Choose.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/CausalNormBounds.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3672/3710] Replayed KrylovChaos.LanczosMoments
+warning: KrylovChaos/LanczosMoments.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/LanczosMoments.lean: imports `Mathlib.MeasureTheory.Integral.Gamma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/LanczosMoments.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3673/3710] Replayed KrylovChaos.JacobiSemigroup
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Analysis.InnerProductSpace.Adjoint` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Analysis.InnerProductSpace.Calculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Analysis.Normed.Algebra.Exponential` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/JacobiSemigroup.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3674/3710] Replayed KrylovChaos.SpectralMeasure
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.SpecialFunctions.ExpDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Analysis.Calculus.IteratedDeriv.Defs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/SpectralMeasure.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3675/3710] Replayed KrylovChaos.BimodalExact
+warning: KrylovChaos/BimodalExact.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/BimodalExact.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/BimodalExact.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3676/3710] Replayed KrylovChaos.EndToEndTheorems
+warning: KrylovChaos/EndToEndTheorems.lean: imports `Mathlib.Analysis.InnerProductSpace.PiL2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/EndToEndTheorems.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3677/3710] Replayed KrylovChaos.Theorem11bConcrete
+warning: KrylovChaos/Theorem11bConcrete.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3678/3710] Replayed KrylovChaos.ProductStateDerivation
+warning: KrylovChaos/ProductStateDerivation.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ProductStateDerivation.lean: imports `Mathlib.LinearAlgebra.Matrix.Trace` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ProductStateDerivation.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3679/3710] Replayed KrylovChaos.ProductStateMultiSite
+warning: KrylovChaos/ProductStateMultiSite.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3680/3710] Replayed KrylovChaos.ProductStateLambdaMSS
+warning: KrylovChaos/ProductStateLambdaMSS.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3681/3710] Replayed KrylovChaos.Milestone1CoreRemediation
+warning: KrylovChaos/Milestone1CoreRemediation.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3682/3710] Replayed KrylovChaos.Milestone3Sections678
+warning: KrylovChaos/Milestone3Sections678.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3683/3710] Replayed KrylovChaos.Milestone2AnalyticFoundations
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Def` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.MeasureTheory.Measure.Dirac.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.MeasureTheory.Integral.DominatedConvergence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2AnalyticFoundations.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3684/3710] Replayed KrylovChaos.Milestone2SpectralAndVitali
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Analysis.Analytic.IsolatedZeros` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone2SpectralAndVitali.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3685/3710] Replayed KrylovChaos.TimeOrderedOTOC
+warning: KrylovChaos/TimeOrderedOTOC.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3686/3710] Replayed KrylovChaos.AllTimeLiebRobinson
+warning: KrylovChaos/AllTimeLiebRobinson.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/AllTimeLiebRobinson.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3687/3710] Replayed KrylovChaos.HighTempPolymerZ
+warning: KrylovChaos/HighTempPolymerZ.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/HighTempPolymerZ.lean: imports `Mathlib.Analysis.Complex.LocallyUniformLimit` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/HighTempPolymerZ.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/HighTempPolymerZ.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3689/3710] Replayed KrylovChaos.HighTempParams
+warning: KrylovChaos/HighTempParams.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3690/3710] Replayed KrylovChaos.ShiftedThermalSize
+warning: KrylovChaos/ShiftedThermalSize.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3692/3710] Replayed KrylovChaos.HighTempChaosBound
+warning: KrylovChaos/HighTempChaosBound.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/HighTempChaosBound.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3693/3710] Replayed KrylovChaos.HighTempChaosFull
+warning: KrylovChaos/HighTempChaosFull.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3694/3710] Replayed KrylovChaos.ConcreteSpectralStrip
+warning: KrylovChaos/ConcreteSpectralStrip.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ConcreteSpectralStrip.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3696/3710] Replayed KrylovChaos.ArakiOneDimAllTemp
+warning: KrylovChaos/ArakiOneDimAllTemp.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3697/3710] Replayed KrylovChaos.Milestone1Majorana
+warning: KrylovChaos/Milestone1Majorana.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3698/3710] Replayed KrylovChaos.HighTempSharpBounds
+warning: KrylovChaos/HighTempSharpBounds.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3700/3710] Replayed KrylovChaos.Milestone4StructuralNecessity
+warning: KrylovChaos/Milestone4StructuralNecessity.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3701/3710] Replayed KrylovChaos.Milestone4Section9AppB
+warning: KrylovChaos/Milestone4Section9AppB.lean: imports `Mathlib.MeasureTheory.Integral.Bochner.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone4Section9AppB.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone4Section9AppB.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone4Section9AppB.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3702/3710] Replayed KrylovChaos.DoubleWellTunneling
+warning: KrylovChaos/DoubleWellTunneling.lean: imports `Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellTunneling.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellTunneling.lean: imports `Mathlib.LinearAlgebra.Dimension.Finrank` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellTunneling.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3703/3710] Replayed KrylovChaos.GaussianSmearingBridge
+warning: KrylovChaos/GaussianSmearingBridge.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GaussianSmearingBridge.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GaussianSmearingBridge.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/GaussianSmearingBridge.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3704/3710] Replayed KrylovChaos.BimodalFullRank
+warning: KrylovChaos/BimodalFullRank.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/BimodalFullRank.lean:194:21: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: KrylovChaos/BimodalFullRank.lean:246:21: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: KrylovChaos/BimodalFullRank.lean:345:65: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: KrylovChaos/BimodalFullRank.lean:375:61: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3705/3710] Replayed KrylovChaos.DoubleWellKrylovLimit
+warning: KrylovChaos/DoubleWellKrylovLimit.lean: imports `Mathlib.Analysis.Matrix.Spectrum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellKrylovLimit.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellKrylovLimit.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/DoubleWellKrylovLimit.lean:294:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: KrylovChaos/DoubleWellKrylovLimit.lean:297:22: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3706/3710] Replayed KrylovChaos.Section9EndToEnd
+warning: KrylovChaos/Section9EndToEnd.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: KrylovChaos/Section9EndToEnd.lean:1485:20: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [3708/3710] Replayed KrylovChaos.Cor65LatticeBound
+warning: KrylovChaos/Cor65LatticeBound.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Cor65LatticeBound.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3716/3725] Replayed KrylovChaos.InfiniteChainLimit
+warning: KrylovChaos/InfiniteChainLimit.lean: imports `Mathlib.Analysis.Calculus.MeanValue` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/InfiniteChainLimit.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/InfiniteChainLimit.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3717/3725] Replayed KrylovChaos.Milestone1InfiniteChain
+warning: KrylovChaos/Milestone1InfiniteChain.lean: imports `Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone1InfiniteChain.lean: imports `Mathlib.MeasureTheory.Integral.DominatedConvergence` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone1InfiniteChain.lean: imports `Mathlib.Analysis.SpecificLimits.Normed` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/Milestone1InfiniteChain.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3718/3725] Replayed KrylovChaos.InfiniteChainUnconditional
+warning: KrylovChaos/InfiniteChainUnconditional.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3719/3725] Replayed KrylovChaos.MeixnerMomentIdentity
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.Complex.CauchyIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.Complex.RemovableSingularity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.Calculus.ParametricIntegral` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.Calculus.IteratedDeriv.Defs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.MeasureTheory.Integral.IntegralEqImproper` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/MeixnerMomentIdentity.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: KrylovChaos/MeixnerMomentIdentity.lean:964:44: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/MeixnerMomentIdentity.lean:967:44: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: KrylovChaos/MeixnerMomentIdentity.lean:1037:24: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [3720/3725] Replayed KrylovChaos.ProductExpCumulant
+warning: KrylovChaos/ProductExpCumulant.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3722/3725] Replayed KrylovChaos.ThermodynamicKMS
+warning: KrylovChaos/ThermodynamicKMS.lean: imports `Mathlib.Topology.Compactness.Compact` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ThermodynamicKMS.lean: imports `Mathlib.Topology.MetricSpace.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: KrylovChaos/ThermodynamicKMS.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (3725 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, theorem_1_1a_infinite_chain_complete_ereal, theorem_1_1b_family_concrete_qubit_bounded_s, theorem_1_1b_family_majorana_2n_normalized, theorem_1_2a_concrete_family_exp_bound, theorem_1_2a_majorana_family_holoStrip, theorem_1_2b_concrete_qubit_family_rate_bound_nonneg_beta, theorem_1_2b_majorana_family_rate_bound_nonneg_beta, theorem_1_2c_concrete_eq_1_15_even_tau, theorem_1_2c_thermo_limit_otoc_strip_three_way, theorem_1_2c_general_otoc_strip_complete, theorem_1_2c_majorana_thermo_limit_otoc_strip_three_way, theorem_1_2c_majorana_general_otoc_strip_complete, theorem_1_3a_high_temp_eq_1_20, theorem_1_3b_static_high_temp, theorem_1_3b_high_temp_clean, theorem_1_3c_unified_complete, prop_8_1_araki_1d_independent_r_R, prop_8_3_ising_explicit_eq_8_4_cosh, prop_9_1_part1_infinite_vol_entire, prop_9_1_part1_spectral_measure_eq_gaussian, prop_9_1_part1_concrete_gaussian_lanczos_rate, prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO, prop_9_1_part2_bimodal_exact_eq_9_2, prop_9_1_part2_eq91_violates_H2_eventually, prop_9_1_part3_doubleWell_end_to_end_eq_9_3, propext, Classical.choice, Quot.sound, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+LAKE_COMPARATOR_EXIT=0
