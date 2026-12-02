@@ -150,6 +150,7 @@ theorem prop_9_1_part2_bimodal_exact_eq_9_2 {N : ℕ} (hN : 2 ≤ N) :
     dsimp only [ρQuarter]; congr 1; funext s; rw [hdiag_eq s]
   refine ⟨eq91WitnessOp_isHermitian x₀, eq91WitnessOp_mem_filtration x₀, ?_, ?_⟩
   · unfold wightmanInner
+    dsimp only [A]
     rw [(eq91WitnessOp_isHermitian x₀).eq, eq91WitnessOp_eq_diagonal, hρHalf_eq]
     simp only [Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal, ← Complex.ofReal_mul,
       Complex.re_sum, Complex.ofReal_re]
@@ -487,10 +488,10 @@ theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 
         hK_comp.exists_isMaxOn hKne (continuous_abs.comp Complex.continuous_im).continuousOn
       rcases hexists_R (hK_sub hz₀K) with ⟨R, hR_pos, hzim_lt, hR_lt⟩
       have hK_subR : K ⊆ {w : ℂ | |w.im| < R} := fun z hz ↦ lt_of_le_of_lt (hz₀_max hz) hzim_lt
-      have hluR := (hsub R hR_pos hR_lt).2
-      rw [tendstoLocallyUniformlyOn_iff_forall_isCompact
-        (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const)] at hluR
-      exact hluR K hK_subR hK_comp
+      have hR_open : IsOpen {z : ℂ | |z.im| < R} :=
+        isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const
+      exact (tendstoLocallyUniformlyOn_iff_forall_isCompact hR_open).mp
+        (hsub R hR_pos hR_lt).2 K hK_subR hK_comp
     · rw [Set.not_nonempty_iff_eq_empty] at hKne
       subst hKne
       exact tendstoUniformlyOn_empty
