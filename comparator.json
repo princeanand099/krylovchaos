@@ -22,7 +22,7 @@
     "prop_8_3_ising_explicit_eq_8_4_cosh",
     "prop_9_1_part1_infinite_vol_entire",
     "prop_9_1_part1_spectral_measure_eq_gaussian",
-    "prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0",
+    "prop_9_1_part1_concrete_gaussian_lanczos_rate",
     "prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO",
     "prop_9_1_part2_bimodal_exact_eq_9_2",
     "prop_9_1_part2_eq91_violates_H2_eventually",

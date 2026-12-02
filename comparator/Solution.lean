@@ -47,6 +47,12 @@ private lemma concreteKrylovComplexity_eq {N : ℕ} {H : QubitOp N} (hH : H.IsHe
   rw [concreteLanczosOp_eq]
   rfl
 
+private lemma concreteWightmanAutocorr_two_I_tau_re_eq {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β τ : ℝ) (W : QubitOp N) :
+    (ChallengeDefs.concreteWightmanAutocorr hH β W (2 * Complex.I * (τ : ℂ))).re =
+      ChallengeDefs.concreteWightmanNormAtShift hH β W τ 0 :=
+  KrylovChaos.concreteWightmanAutocorr_two_I_tau_re hH β τ W
+
 theorem theorem_1_1a_infinite_chain_complete_ereal (b : ℕ → ℝ) {α γ : ℝ}
     (hα : 0 < α) (hγ : 0 ≤ γ)
     (hb0 : b 0 = 0)
@@ -240,10 +246,11 @@ theorem theorem_1_2c_concrete_eq_1_15_even_tau {N : ℕ} {H W V : QubitOp N}
     (hH : H.IsHermitian) (hW : W.IsHermitian) (hV : V.IsHermitian) (β t τ : ℝ) :
     let z : ℂ := (t : ℂ) + Complex.I * (τ : ℂ)
     ‖concreteOTOC hH β W V z‖ ≤
-      min ((opNorm V) ^ 2 * concreteWightmanNormAtShift hH β W τ 0)
-        (min ((opNorm W) ^ 2 * concreteWightmanNormAtShift hH β V τ 0)
-          (concreteTimeOrderedT hH β W V t τ)) :=
-  KrylovChaos.theorem_1_2c_concrete_eq_1_15_even_tau hH hW hV β t τ
+      min ((opNorm V) ^ 2 * (concreteWightmanAutocorr hH β W (2 * Complex.I * (τ : ℂ))).re)
+        (min ((opNorm W) ^ 2 * (concreteWightmanAutocorr hH β V (2 * Complex.I * (τ : ℂ))).re)
+          (concreteTimeOrderedT hH β W V t τ)) := by
+  simp_rw [concreteWightmanAutocorr_two_I_tau_re_eq]
+  exact KrylovChaos.theorem_1_2c_concrete_eq_1_15_even_tau hH hW hV β t τ
 
 theorem theorem_1_2c_thermo_limit_otoc_strip_three_way {r sW sV : ℕ} (hr : 2 ≤ r)
     {Jsite β C_W C_V : ℝ} (hJ : 0 < Jsite) (hβ : 0 ≤ β) (hCW : 0 ≤ C_W) (hCV : 0 ≤ C_V)
@@ -272,11 +279,12 @@ theorem theorem_1_2c_thermo_limit_otoc_strip_three_way {r sW sV : ℕ} (hr : 2 �
       (∀ (t τ : ℝ), |τ| < S →
         ‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ ≤
           min (Filter.liminf (fun N ↦ (opNorm (V N)) ^ 2 *
-                concreteWightmanNormAtShift (hH N) β (W N) τ 0) Filter.atTop)
+                (concreteWightmanAutocorr (hH N) β (W N) (2 * Complex.I * (τ : ℂ))).re) Filter.atTop)
             (min (Filter.liminf (fun N ↦ (opNorm (W N)) ^ 2 *
-                  concreteWightmanNormAtShift (hH N) β (V N) τ 0) Filter.atTop)
-              (Filter.liminf (fun N ↦ concreteTimeOrderedT (hH N) β (W N) (V N) t τ) Filter.atTop))) :=
-  KrylovChaos.theorem_1_2c_thermo_limit_otoc_strip_three_way hr hJ hβ hCW hCV E hcard h hsupp hH hsite
+                  (concreteWightmanAutocorr (hH N) β (V N) (2 * Complex.I * (τ : ℂ))).re) Filter.atTop)
+              (Filter.liminf (fun N ↦ concreteTimeOrderedT (hH N) β (W N) (V N) t τ) Filter.atTop))) := by
+  simp_rw [concreteWightmanAutocorr_two_I_tau_re_eq]
+  exact KrylovChaos.theorem_1_2c_thermo_limit_otoc_strip_three_way hr hJ hβ hCW hCV E hcard h hsupp hH hsite
     U_W U_V hUW hUV W V hWherm hVherm hW hV hW_norm hV_norm F_real hreal_lim
 
 theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
@@ -305,9 +313,9 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     (hshift_unif : ∀ R : ℝ, 0 < R →
       (R : EReal) < halfEReal (max (holoStripHalfWidth μ_W) (holoStripHalfWidth μ_V)) →
       (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
-        concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 ≤ B) ∨
+        (concreteWightmanAutocorr (hH (φ k)) β (W (φ k)) (2 * Complex.I * (τ : ℂ))).re ≤ B) ∨
       (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
-        concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 ≤ B))
+        (concreteWightmanAutocorr (hH (φ k)) β (V (φ k)) (2 * Complex.I * (τ : ℂ))).re ≤ B))
     (F_real : ℝ → ℂ)
     (hreal_lim : ∀ t : ℝ, Filter.Tendsto (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) (t : ℂ))
       Filter.atTop (nhds (F_real t))) :
@@ -324,11 +332,12 @@ theorem theorem_1_2c_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
     (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < S_OTOC →
       ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) ≤
         min (Filter.liminf (fun k ↦ (((opNorm (V (φ k))) ^ 2 *
-              concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 : ℝ) : EReal)) Filter.atTop)
+              (concreteWightmanAutocorr (hH (φ k)) β (W (φ k)) (2 * Complex.I * (τ : ℂ))).re : ℝ) : EReal)) Filter.atTop)
           (min (Filter.liminf (fun k ↦ (((opNorm (W (φ k))) ^ 2 *
-                concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 : ℝ) : EReal)) Filter.atTop)
-            (Filter.liminf (fun k ↦ ((concreteTimeOrderedT (hH (φ k)) β (W (φ k)) (V (φ k)) t τ : ℝ) : EReal)) Filter.atTop))) :=
-  KrylovChaos.theorem_1_2c_general_otoc_strip_complete hr hJ hβ hCW hCV E hcard h hsupp hH hsite
+                (concreteWightmanAutocorr (hH (φ k)) β (V (φ k)) (2 * Complex.I * (τ : ℂ))).re : ℝ) : EReal)) Filter.atTop)
+            (Filter.liminf (fun k ↦ ((concreteTimeOrderedT (hH (φ k)) β (W (φ k)) (V (φ k)) t τ : ℝ) : EReal)) Filter.atTop))) := by
+  simp_rw [concreteWightmanAutocorr_two_I_tau_re_eq] at hshift_unif ⊢
+  exact KrylovChaos.theorem_1_2c_general_otoc_strip_complete hr hJ hβ hCW hCV E hcard h hsupp hH hsite
     U_W U_V hUW hUV W V hWherm hVherm hW hV hW_norm hV_norm μ_W μ_V hweakW hweakV
     φ hshift_unif F_real hreal_lim
 
@@ -360,11 +369,12 @@ theorem theorem_1_2c_majorana_thermo_limit_otoc_strip_three_way {r sW sV : ℕ} 
       (∀ (t τ : ℝ), |τ| < S →
         ‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ ≤
           min (Filter.liminf (fun n ↦ (opNorm (V n)) ^ 2 *
-                concreteWightmanNormAtShift (hH n) β (W n) τ 0) Filter.atTop)
+                (concreteWightmanAutocorr (hH n) β (W n) (2 * Complex.I * (τ : ℂ))).re) Filter.atTop)
             (min (Filter.liminf (fun n ↦ (opNorm (W n)) ^ 2 *
-                  concreteWightmanNormAtShift (hH n) β (V n) τ 0) Filter.atTop)
-              (Filter.liminf (fun n ↦ concreteTimeOrderedT (hH n) β (W n) (V n) t τ) Filter.atTop))) :=
-  KrylovChaos.theorem_1_2c_majorana_thermo_limit_otoc_strip_three_way hr hJ hβ hCW hCV E hcard h hsupp
+                  (concreteWightmanAutocorr (hH n) β (V n) (2 * Complex.I * (τ : ℂ))).re) Filter.atTop)
+              (Filter.liminf (fun n ↦ concreteTimeOrderedT (hH n) β (W n) (V n) t τ) Filter.atTop))) := by
+  simp_rw [concreteWightmanAutocorr_two_I_tau_re_eq]
+  exact KrylovChaos.theorem_1_2c_majorana_thermo_limit_otoc_strip_three_way hr hJ hβ hCW hCV E hcard h hsupp
     hH hsite U_W U_V hUW hUV W V hWherm hVherm hW hV hW_norm hV_norm F_real hreal_lim
 
 theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 2 ≤ r)
@@ -393,9 +403,9 @@ theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 
     (hshift_unif : ∀ R : ℝ, 0 < R →
       (R : EReal) < halfEReal (max (holoStripHalfWidth μ_W) (holoStripHalfWidth μ_V)) →
       (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
-        concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 ≤ B) ∨
+        (concreteWightmanAutocorr (hH (φ k)) β (W (φ k)) (2 * Complex.I * (τ : ℂ))).re ≤ B) ∨
       (∃ B : ℝ, ∀ k, ∀ τ : ℝ, |τ| ≤ R →
-        concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 ≤ B))
+        (concreteWightmanAutocorr (hH (φ k)) β (V (φ k)) (2 * Complex.I * (τ : ℂ))).re ≤ B))
     (F_real : ℝ → ℂ)
     (hreal_lim : ∀ t : ℝ, Filter.Tendsto (fun k ↦ concreteOTOC (hH (φ k)) β (W (φ k)) (V (φ k)) (t : ℂ))
       Filter.atTop (nhds (F_real t))) :
@@ -412,11 +422,12 @@ theorem theorem_1_2c_majorana_general_otoc_strip_complete {r sW sV : ℕ} (hr : 
     (∀ (t τ : ℝ), ((|τ| : ℝ) : EReal) < S_OTOC →
       ((‖F ((t : ℂ) + Complex.I * (τ : ℂ))‖ : ℝ) : EReal) ≤
         min (Filter.liminf (fun k ↦ (((opNorm (V (φ k))) ^ 2 *
-              concreteWightmanNormAtShift (hH (φ k)) β (W (φ k)) τ 0 : ℝ) : EReal)) Filter.atTop)
+              (concreteWightmanAutocorr (hH (φ k)) β (W (φ k)) (2 * Complex.I * (τ : ℂ))).re : ℝ) : EReal)) Filter.atTop)
           (min (Filter.liminf (fun k ↦ (((opNorm (W (φ k))) ^ 2 *
-                concreteWightmanNormAtShift (hH (φ k)) β (V (φ k)) τ 0 : ℝ) : EReal)) Filter.atTop)
-            (Filter.liminf (fun k ↦ ((concreteTimeOrderedT (hH (φ k)) β (W (φ k)) (V (φ k)) t τ : ℝ) : EReal)) Filter.atTop))) :=
-  KrylovChaos.theorem_1_2c_majorana_general_otoc_strip_complete hr hJ hβ hCW hCV E hcard h hsupp
+                (concreteWightmanAutocorr (hH (φ k)) β (V (φ k)) (2 * Complex.I * (τ : ℂ))).re : ℝ) : EReal)) Filter.atTop)
+            (Filter.liminf (fun k ↦ ((concreteTimeOrderedT (hH (φ k)) β (W (φ k)) (V (φ k)) t τ : ℝ) : EReal)) Filter.atTop))) := by
+  simp_rw [concreteWightmanAutocorr_two_I_tau_re_eq] at hshift_unif ⊢
+  exact KrylovChaos.theorem_1_2c_majorana_general_otoc_strip_complete hr hJ hβ hCW hCV E hcard h hsupp
     hH hsite U_W U_V hUW hUV W V hWherm hVherm hW hV hW_norm hV_norm μ_W μ_V hweakW hweakV φ
     hshift_unif F_real hreal_lim
 
@@ -581,21 +592,29 @@ theorem prop_9_1_part1_spectral_measure_eq_gaussian {N : ℕ} {H : QubitOp N} (h
       gaussianSmearedMeasure (concreteWightmanSpectralMeasure hH β W₀) σ :=
   KrylovChaos.prop_9_1_part1_spectral_measure_eq_gaussian hH hσ W₀
 
-theorem prop_9_1_part1_liminf_zero_from_gaussian_measure_normalized_no_b0
+theorem prop_9_1_part1_concrete_gaussian_lanczos_rate
+    {β σ C₀ : ℝ} (hσ : 0 < σ) (hC₀ : 0 ≤ C₀)
+    (H W₀ : (N : ℕ) → QubitOp N)
+    (hH : ∀ N, (H N).IsHermitian) (hW₀ : ∀ N, (W₀ N).IsHermitian)
+    (hW₀_norm : ∀ N, concreteGibbsWightmanNormSq (hH N) β (W₀ N) ≤ C₀)
     (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ]
-    {σ : ℝ} (hσ : 0 < σ)
+    (hweak : ∀ f : ℝ → ℝ, Continuous f → HasCompactSupport f →
+      Filter.Tendsto (fun N ↦ ∫ ω, f ω ∂(concreteWightmanSpectralMeasure (hH N) β (W₀ N)))
+        Filter.atTop (nhds (∫ ω, f ω ∂μ)))
     (hZ : 0 < (gaussianSmearedMeasure μ σ Set.univ).toReal)
-    (b : ℕ → ℝ) (hb_pos : ∀ h ≥ 1, 0 < b h)
-    (hmom_eq : ∀ n : ℕ,
-      let μ_σ := gaussianSmearedMeasure μ σ
-      ((jacobiMat (2 * n + 1) b) ^ (2 * n)) ⟨0, Nat.succ_pos _⟩ ⟨0, Nat.succ_pos _⟩ =
-        (μ_σ Set.univ).toReal⁻¹ * ∫ ω : ℝ, ω ^ (2 * n) ∂μ_σ) :
+    (b_inf : ℕ → ℝ) (hb_pos : ∀ k ≥ 1, 0 < b_inf k)
+    (hb_tend : ∀ k : ℕ, Filter.Tendsto
+      (fun N ↦ concreteLanczosCoeff (hH N) β (gaussianSmearBochner (hH N) σ (W₀ N)) k)
+      Filter.atTop (nhds (b_inf k))) :
     (∀ n : ℕ, 1 ≤ n →
       let C' : ℝ := (μ Set.univ).toReal / (gaussianSmearedMeasure μ σ Set.univ).toReal
-      (∏ k ∈ Finset.range n, b (k + 1)) ^ ((1 : ℝ) / (n : ℝ)) ≤
+      (∏ k ∈ Finset.range n, b_inf (k + 1)) ^ ((1 : ℝ) / (n : ℝ)) ≤
         (Real.sqrt C' / (σ * Real.sqrt (Real.exp 1))) * Real.sqrt (n : ℝ)) ∧
-    Filter.liminf (fun n : ℕ ↦ ((b n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = 0 :=
-  KrylovChaos.prop_9_1_part1_geom_mean_and_liminf_zero μ hσ hZ b hb_pos hmom_eq
+    Filter.liminf (fun n : ℕ ↦ ((b_inf n / (n : ℝ) : ℝ) : EReal)) Filter.atTop = 0 :=
+  KrylovChaos.prop_9_1_part1_concrete_gaussian_lanczos_rate hσ hC₀ H W₀ hH hW₀ hW₀_norm
+    μ hweak hZ b_inf hb_pos
+    (fun k ↦ (hb_tend k).congr
+      (fun N ↦ concreteLanczosCoeff_eq (hH N) β (gaussianSmearBochner (hH N) σ (W₀ N)) k))
 
 theorem prop_9_1_part1_concrete_2d_otoc_scrambling_window_isLittleO
     {β σ lamL F_d M_bound : ℝ} (hσ : 0 < σ) (hlam : 0 < lamL) (hM : 0 ≤ M_bound)

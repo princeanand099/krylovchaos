@@ -355,6 +355,11 @@ noncomputable def concreteOTOC {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
   let A := jBeta (gibbsRhoQuarter hH β) (heisenbergEvol hH z W) * V
   Matrix.trace (A * A)
 
+/-- Analytically continued Wightman autocorrelation function `C_{β,W,N}^W(z) = (W | W(z))_β^W`. -/
+noncomputable def concreteWightmanAutocorr {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
+    (β : ℝ) (W : QubitOp N) (z : ℂ) : ℂ :=
+  concreteGibbsWightmanInner hH β W (heisenbergEvol hH z W)
+
 /-- Concrete shifted Wightman squared norm `‖W(t + i τ)‖_{β,W}²`. -/
 noncomputable def concreteWightmanNormAtShift {N : ℕ} {H : QubitOp N} (hH : H.IsHermitian)
     (β : ℝ) (W : QubitOp N) (τ t : ℝ) : ℝ :=
@@ -662,6 +667,7 @@ noncomputable def eq91BimodalLambdaMSS (N : ℕ) (x₀ : Fin N) (ε : ℝ) (s : 
     (wightmanInner ρHalf A A).re = 1 ∧
     r = (hsInner (jBeta ρQuarter A) (totalSizeOp (jBeta ρQuarter A))).re -
         (hsInner ρHalf (totalSizeOp ρHalf)).re }
+
 
 /-- Exact 1-local witness `A = √2 |1⟩⟨1|_{x₀} = (√2 / 2) (I - Z_{x₀}) ∈ filtrationSubmodule N 1`. -/
 noncomputable def eq91WitnessOp {N : ℕ} (x₀ : Fin N) : QubitOp N :=
